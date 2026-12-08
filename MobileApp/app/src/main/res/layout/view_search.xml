@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fitsSystemWindows="true"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/fundo">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="2dp"
+        android:text="Pesquisa"
+        android:textColor="@color/texto"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="10dp"
+        android:text="Consulte registos por número, BI ou nome"
+        android:textColor="@color/texto_sec"
+        android:textSize="12sp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fillViewport="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:background="@drawable/card_background">
+
+            <TextView style="@style/FieldLabel" android:layout_marginTop="0dp" android:text="NÚMERO DE REGISTO / ID" />
+            <EditText
+                android:id="@+id/edtNumeroRegisto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Ex.: 1101-00-1332-04-00-2026"
+                android:inputType="text"
+                android:textSize="14sp"
+                android:padding="12dp"
+                android:background="@drawable/edit_text_bg" />
+
+            <TextView style="@style/FieldLabel" android:text="NÚMERO DE BI" />
+            <EditText
+                android:id="@+id/edtNumeroBI"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Documento de identificação"
+                android:inputType="text"
+                android:textSize="14sp"
+                android:padding="12dp"
+                android:background="@drawable/edit_text_bg" />
+
+            <TextView style="@style/FieldLabel" android:text="NOME / ALCUNHA" />
+            <EditText
+                android:id="@+id/edtNome"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Nome completo ou alcunha"
+                android:inputType="text"
+                android:textSize="14sp"
+                android:padding="12dp"
+                android:background="@drawable/edit_text_bg" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="18dp">
+
+                <Button
+                    android:id="@+id/btnPesquisar"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/btn_primario"
+                    android:text="PESQUISAR"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.06"
+                    android:minHeight="48dp" />
+
+                <Button
+                    android:id="@+id/btnLimparPesquisa"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/btn_secundario"
+                    android:text="LIMPAR"
+                    android:textColor="@color/texto_sec"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.06"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnLerBI"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/btn_secundario"
+                android:text="LER CÓDIGO DE BARRAS / QR (BI)"
+                android:textColor="#C2410C"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.04"
+                android:minHeight="46dp" />
+
+            <TextView
+                android:id="@+id/txtPesquisaInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/texto_sec"
+                android:textSize="12.5sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerPesquisa"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="12dp" />
+</LinearLayout>

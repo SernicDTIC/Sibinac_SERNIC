@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fitsSystemWindows="true"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/fundo">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Nova Ocorrência"
+            android:textColor="@color/texto"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="12dp"
+            android:text="Captura de ocorrência em campo"
+            android:textColor="@color/texto_sec"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/card_background"
+            android:padding="16dp"
+            android:layout_marginTop="4dp">
+
+            <TextView style="@style/FieldLabel" android:layout_marginTop="0dp" android:text="TIPO DE OCORRÊNCIA" />
+            <Spinner
+                android:id="@+id/spinnerTipo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/edit_text_bg"
+                android:padding="10dp" />
+
+            <TextView style="@style/FieldLabel" android:text="TÍTULO *" />
+            <EditText
+                android:id="@+id/edtTitulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Resumo da ocorrência"
+                android:inputType="text"
+                android:textSize="14sp"
+                android:padding="12dp"
+                android:background="@drawable/edit_text_bg" />
+
+            <TextView style="@style/FieldLabel" android:text="Nº DE REGISTO ASSOCIADO (OPCIONAL)" />
+            <EditText
+                android:id="@+id/edtNumeroRegisto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Registo relacionado, se existir"
+                android:inputType="text"
+                android:textSize="14sp"
+                android:padding="12dp"
+                android:background="@drawable/edit_text_bg" />
+
+            <TextView style="@style/FieldLabel" android:text="UNIDADE / ESQUADRA / DESTINO" />
+            <EditText
+                android:id="@+id/edtUnidade"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Ex.: Esquadra de Inhambane"
+                android:inputType="text"
+                android:textSize="14sp"
+                android:padding="12dp"
+                android:background="@drawable/edit_text_bg" />
+
+            <TextView style="@style/FieldLabel" android:text="PRIORIDADE" />
+            <Spinner
+                android:id="@+id/spinnerPrioridade"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/edit_text_bg"
+                android:padding="10dp" />
+
+            <TextView style="@style/FieldLabel" android:text="OBSERVAÇÕES *" />
+            <EditText
+                android:id="@+id/edtObservacoes"
+                android:layout_width="match_parent"
+                android:layout_height="140dp"
+                android:gravity="top"
+                android:hint="Descreva os factos observados…"
+                android:inputType="textMultiLine"
+                android:textSize="14sp"
+                android:padding="12dp"
+                android:background="@drawable/edit_text_obrigatorio" />
+
+            <TextView style="@style/FieldLabel" android:text="FOTOGRAFIA" />
+            <Button
+                android:id="@+id/btnFoto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/btn_secundario"
+                android:text="CAPTURAR FOTOGRAFIA"
+                android:textColor="@color/texto_sec"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.05"
+                android:minHeight="46dp" />
+
+            <ImageView
+                android:id="@+id/imgFoto"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/card_background"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/txtFoto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Nenhuma fotografia capturada"
+                android:textColor="@color/texto_fraco"
+                android:textSize="12sp" />
+
+            <TextView style="@style/FieldLabel" android:text="LOCALIZAÇÃO" />
+            <Button
+                android:id="@+id/btnLocalizacao"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/btn_secundario"
+                android:text="OBTER LOCALIZAÇÃO"
+                android:textColor="@color/texto_sec"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.05"
+                android:minHeight="46dp" />
+
+            <TextView
+                android:id="@+id/txtLocalizacao"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Localização não obtida"
+                android:textColor="@color/texto_fraco"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/txtErro"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/erro_background"
+                android:padding="10dp"
+                android:textColor="@color/vermelho"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnRonda"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/btn_secundario"
+                    android:text="REGISTAR RONDA (GPS)"
+                    android:textColor="#C2410C"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.04"
+                    android:minHeight="46dp" />
+
+                <Button
+                    android:id="@+id/btnNota"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/btn_secundario"
+                    android:text="ENVIAR NOTA"
+                    android:textColor="#4B5563"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.04"
+                    android:minHeight="46dp" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnGuardar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/btn_primario"
+                android:text="GUARDAR E SINCRONIZAR"
+                android:textColor="#FFFFFF"
+                android:textSize="13.5sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.06"
+                android:minHeight="50dp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

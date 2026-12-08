@@ -1,0 +1,301 @@
+using System;
+using System.ComponentModel;
+using System.Drawing;
+using System.Windows.Forms;
+using SibinacDesktop.Models;
+
+namespace SibinacDesktop.Forms.Modules;
+
+public class FormSelecaoWorkflow : Form
+{
+	private readonly ModuloSistema _modulo;
+
+	private readonly Usuario _utilizador;
+
+	private string _workflowSelecionado = "Captura de Boletim";
+
+	private IContainer components;
+
+	private TableLayoutPanel tblPrincipal;
+
+	private Panel pnlBarraTopo;
+
+	private Label lblTituloTopo;
+
+	private Label lblSubTituloTopo;
+
+	private Label lblSessaoTopo;
+
+	private Panel pnlConteudo;
+
+	private TableLayoutPanel tblWorkflow;
+
+	private Label lblInstrucao;
+
+	private CardButton _btnCaptura;
+
+	private CardButton _btnAcessoLegitimo;
+
+	private Panel pnlRodape;
+
+	private Button _btnRegisto;
+
+	public FormSelecaoWorkflow()
+	{
+		InitializeComponent();
+	}
+
+	public FormSelecaoWorkflow(ModuloSistema modulo, Usuario utilizador)
+		: this()
+	{
+		_modulo = modulo;
+		_utilizador = utilizador;
+	}
+
+	private void FormSelecaoWorkflow_Load(object sender, EventArgs e)
+	{
+		if (!DesignMode)
+		{
+			AtualizarTextos();
+			SelecionarWorkflow(_workflowSelecionado);
+		}
+	}
+
+	private void AtualizarTextos()
+	{
+		string text = _modulo?.Titulo ?? "Seleção de WorkFlow";
+		Text = "SIBINAC — " + text;
+		lblTituloTopo.Text = "SELEÇÃO DE WORKFLOW";
+		lblSubTituloTopo.Text = _modulo?.Descricao ?? "";
+		string text2 = _utilizador?.NomeExibicao ?? "—";
+		string text3 = _utilizador?.Perfil ?? "—";
+		lblSessaoTopo.Text = "Sessão: " + text2 + " • " + text3;
+		lblInstrucao.Text = "Seleccione o workflow de trabalho e confirme com «Registo».";
+	}
+
+	private void SelecionarWorkflow(string workflow)
+	{
+		_workflowSelecionado = workflow;
+		bool flag = string.Equals(workflow, "Captura de Boletim", StringComparison.OrdinalIgnoreCase);
+		_btnCaptura.SetSelecionado(flag);
+		_btnAcessoLegitimo.SetSelecionado(!flag);
+	}
+
+	private void BtnCaptura_Click(object sender, EventArgs e)
+	{
+		SelecionarWorkflow("Captura de Boletim");
+	}
+
+	private void BtnAcessoLegitimo_Click(object sender, EventArgs e)
+	{
+		SelecionarWorkflow("Acesso Legítimo");
+	}
+
+	private void BtnRegisto_Click(object sender, EventArgs e)
+	{
+		if (string.Equals(_workflowSelecionado, "Captura de Boletim", StringComparison.OrdinalIgnoreCase))
+		{
+			Rectangle workingArea = Screen.FromPoint(Point.Empty).WorkingArea;
+			Rectangle area = new Rectangle(workingArea.Left + 132, workingArea.Top, Math.Max(400, workingArea.Width - 132), workingArea.Height);
+			FormCapturaBoletim formCapturaBoletim = new FormCapturaBoletim(_utilizador);
+			formCapturaBoletim.ConfigurarArea(area);
+			formCapturaBoletim.Show();
+			Close();
+		}
+		else
+		{
+			MessageBox.Show("O workflow «Acesso Legítimo» será implementado em breve.", "SIBINAC — WorkFlow", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
+		}
+	}
+
+	protected override void Dispose(bool disposing)
+	{
+		if (disposing && components != null)
+		{
+			components.Dispose();
+		}
+		base.Dispose(disposing);
+	}
+
+	private void InitializeComponent()
+	{
+		System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(SibinacDesktop.Forms.Modules.FormSelecaoWorkflow));
+		this.tblPrincipal = new System.Windows.Forms.TableLayoutPanel();
+		this.pnlBarraTopo = new System.Windows.Forms.Panel();
+		this.lblSessaoTopo = new System.Windows.Forms.Label();
+		this.lblSubTituloTopo = new System.Windows.Forms.Label();
+		this.lblTituloTopo = new System.Windows.Forms.Label();
+		this.pnlConteudo = new System.Windows.Forms.Panel();
+		this.tblWorkflow = new System.Windows.Forms.TableLayoutPanel();
+		this.lblInstrucao = new System.Windows.Forms.Label();
+		this._btnCaptura = new SibinacDesktop.Forms.Modules.CardButton();
+		this._btnAcessoLegitimo = new SibinacDesktop.Forms.Modules.CardButton();
+		this.pnlRodape = new System.Windows.Forms.Panel();
+		this._btnRegisto = new System.Windows.Forms.Button();
+		this.tblPrincipal.SuspendLayout();
+		this.pnlBarraTopo.SuspendLayout();
+		this.pnlConteudo.SuspendLayout();
+		this.tblWorkflow.SuspendLayout();
+		this.pnlRodape.SuspendLayout();
+		base.SuspendLayout();
+		this.tblPrincipal.ColumnCount = 1;
+		this.tblPrincipal.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100f));
+		this.tblPrincipal.Controls.Add(this.pnlBarraTopo, 0, 0);
+		this.tblPrincipal.Controls.Add(this.pnlConteudo, 0, 1);
+		this.tblPrincipal.Controls.Add(this.pnlRodape, 0, 2);
+		this.tblPrincipal.Dock = System.Windows.Forms.DockStyle.Fill;
+		this.tblPrincipal.Location = new System.Drawing.Point(0, 0);
+		this.tblPrincipal.Name = "tblPrincipal";
+		this.tblPrincipal.RowCount = 3;
+		this.tblPrincipal.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 76f));
+		this.tblPrincipal.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100f));
+		this.tblPrincipal.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 110f));
+		this.tblPrincipal.Size = new System.Drawing.Size(900, 620);
+		this.tblPrincipal.TabIndex = 0;
+		this.pnlBarraTopo.BackColor = System.Drawing.Color.FromArgb(15, 35, 60);
+		this.pnlBarraTopo.Controls.Add(this.lblSessaoTopo);
+		this.pnlBarraTopo.Controls.Add(this.lblSubTituloTopo);
+		this.pnlBarraTopo.Controls.Add(this.lblTituloTopo);
+		this.pnlBarraTopo.Dock = System.Windows.Forms.DockStyle.Fill;
+		this.pnlBarraTopo.Location = new System.Drawing.Point(3, 3);
+		this.pnlBarraTopo.Name = "pnlBarraTopo";
+		this.pnlBarraTopo.Size = new System.Drawing.Size(894, 70);
+		this.pnlBarraTopo.TabIndex = 0;
+		this.lblSessaoTopo.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+		this.lblSessaoTopo.AutoSize = true;
+		this.lblSessaoTopo.Font = new System.Drawing.Font("Segoe UI", 9f, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
+		this.lblSessaoTopo.ForeColor = System.Drawing.Color.FromArgb(190, 205, 224);
+		this.lblSessaoTopo.Location = new System.Drawing.Point(650, 30);
+		this.lblSessaoTopo.Name = "lblSessaoTopo";
+		this.lblSessaoTopo.Size = new System.Drawing.Size(60, 15);
+		this.lblSessaoTopo.TabIndex = 2;
+		this.lblSessaoTopo.Text = "Sessão: —";
+		this.lblSubTituloTopo.AutoSize = true;
+		this.lblSubTituloTopo.Font = new System.Drawing.Font("Segoe UI", 9f, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
+		this.lblSubTituloTopo.ForeColor = System.Drawing.Color.FromArgb(212, 160, 23);
+		this.lblSubTituloTopo.Location = new System.Drawing.Point(24, 46);
+		this.lblSubTituloTopo.Name = "lblSubTituloTopo";
+		this.lblSubTituloTopo.Size = new System.Drawing.Size(99, 15);
+		this.lblSubTituloTopo.TabIndex = 1;
+		this.lblSubTituloTopo.Text = "Latente • Boletins";
+		this.lblTituloTopo.AutoSize = true;
+		this.lblTituloTopo.Font = new System.Drawing.Font("Segoe UI Semibold", 15f, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);
+		this.lblTituloTopo.ForeColor = System.Drawing.Color.White;
+		this.lblTituloTopo.Location = new System.Drawing.Point(24, 16);
+		this.lblTituloTopo.Name = "lblTituloTopo";
+		this.lblTituloTopo.Size = new System.Drawing.Size(240, 28);
+		this.lblTituloTopo.TabIndex = 0;
+		this.lblTituloTopo.Text = "SELEÇÃO DE WORKFLOW";
+		this.pnlConteudo.BackColor = System.Drawing.Color.FromArgb(241, 244, 248);
+		this.pnlConteudo.Controls.Add(this.tblWorkflow);
+		this.pnlConteudo.Dock = System.Windows.Forms.DockStyle.Fill;
+		this.pnlConteudo.Location = new System.Drawing.Point(3, 79);
+		this.pnlConteudo.Name = "pnlConteudo";
+		this.pnlConteudo.Padding = new System.Windows.Forms.Padding(24);
+		this.pnlConteudo.Size = new System.Drawing.Size(894, 428);
+		this.pnlConteudo.TabIndex = 1;
+		this.tblWorkflow.ColumnCount = 2;
+		this.tblWorkflow.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50f));
+		this.tblWorkflow.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50f));
+		this.tblWorkflow.Controls.Add(this.lblInstrucao, 0, 0);
+		this.tblWorkflow.Controls.Add(this._btnCaptura, 0, 1);
+		this.tblWorkflow.Controls.Add(this._btnAcessoLegitimo, 1, 1);
+		this.tblWorkflow.Dock = System.Windows.Forms.DockStyle.Fill;
+		this.tblWorkflow.Location = new System.Drawing.Point(24, 24);
+		this.tblWorkflow.Name = "tblWorkflow";
+		this.tblWorkflow.RowCount = 2;
+		this.tblWorkflow.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 34f));
+		this.tblWorkflow.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100f));
+		this.tblWorkflow.Size = new System.Drawing.Size(846, 380);
+		this.tblWorkflow.TabIndex = 0;
+		this.lblInstrucao.Anchor = System.Windows.Forms.AnchorStyles.None;
+		this.lblInstrucao.AutoSize = true;
+		this.tblWorkflow.SetColumnSpan(this.lblInstrucao, 2);
+		this.lblInstrucao.Font = new System.Drawing.Font("Segoe UI", 10f, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
+		this.lblInstrucao.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
+		this.lblInstrucao.Location = new System.Drawing.Point(352, 7);
+		this.lblInstrucao.Name = "lblInstrucao";
+		this.lblInstrucao.Size = new System.Drawing.Size(142, 19);
+		this.lblInstrucao.TabIndex = 0;
+		this.lblInstrucao.Text = "Seleccione o workflow";
+		this._btnCaptura.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+		this._btnCaptura.BackColor = System.Drawing.Color.Transparent;
+		this._btnCaptura.Codigo = "CAPTURA";
+		this._btnCaptura.Cursor = System.Windows.Forms.Cursors.Hand;
+		this._btnCaptura.Descricao = "Registo e captura de novo boletim de impressões latentes.";
+		this._btnCaptura.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+		this._btnCaptura.Font = new System.Drawing.Font("Segoe UI", 9f);
+		this._btnCaptura.Icone = "\ue896";
+		this._btnCaptura.Location = new System.Drawing.Point(10, 44);
+		this._btnCaptura.Margin = new System.Windows.Forms.Padding(10);
+		this._btnCaptura.Name = "_btnCaptura";
+		this._btnCaptura.Simbolo = "\ue896";
+		this._btnCaptura.Size = new System.Drawing.Size(403, 326);
+		this._btnCaptura.TabIndex = 1;
+		this._btnCaptura.TabStop = false;
+		this._btnCaptura.Titulo = "Captura de Boletim";
+		this._btnCaptura.UseVisualStyleBackColor = false;
+		this._btnCaptura.Click += new System.EventHandler(this.BtnCaptura_Click);
+		this._btnAcessoLegitimo.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+		this._btnAcessoLegitimo.BackColor = System.Drawing.Color.Transparent;
+		this._btnAcessoLegitimo.Codigo = "ACESSO";
+		this._btnAcessoLegitimo.Cursor = System.Windows.Forms.Cursors.Hand;
+		this._btnAcessoLegitimo.Descricao = "Consulta e acesso legítimo a boletins já registados.";
+		this._btnAcessoLegitimo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+		this._btnAcessoLegitimo.Font = new System.Drawing.Font("Segoe UI", 9f);
+		this._btnAcessoLegitimo.Icone = "\ue8c8";
+		this._btnAcessoLegitimo.Location = new System.Drawing.Point(433, 44);
+		this._btnAcessoLegitimo.Margin = new System.Windows.Forms.Padding(10);
+		this._btnAcessoLegitimo.Name = "_btnAcessoLegitimo";
+		this._btnAcessoLegitimo.Simbolo = "\ue8c8";
+		this._btnAcessoLegitimo.Size = new System.Drawing.Size(403, 326);
+		this._btnAcessoLegitimo.TabIndex = 2;
+		this._btnAcessoLegitimo.TabStop = false;
+		this._btnAcessoLegitimo.Titulo = "Acesso Legítimo";
+		this._btnAcessoLegitimo.UseVisualStyleBackColor = false;
+		this._btnAcessoLegitimo.Click += new System.EventHandler(this.BtnAcessoLegitimo_Click);
+		this.pnlRodape.BackColor = System.Drawing.Color.Transparent;
+		this.pnlRodape.Controls.Add(this._btnRegisto);
+		this.pnlRodape.Dock = System.Windows.Forms.DockStyle.Fill;
+		this.pnlRodape.Location = new System.Drawing.Point(3, 513);
+		this.pnlRodape.Name = "pnlRodape";
+		this.pnlRodape.Padding = new System.Windows.Forms.Padding(24, 0, 24, 0);
+		this.pnlRodape.Size = new System.Drawing.Size(894, 104);
+		this.pnlRodape.TabIndex = 2;
+		this._btnRegisto.Anchor = System.Windows.Forms.AnchorStyles.None;
+		this._btnRegisto.BackColor = System.Drawing.Color.FromArgb(2, 132, 199);
+		this._btnRegisto.Cursor = System.Windows.Forms.Cursors.Hand;
+		this._btnRegisto.FlatAppearance.BorderSize = 0;
+		this._btnRegisto.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+		this._btnRegisto.Font = new System.Drawing.Font("Segoe UI Semibold", 13f, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);
+		this._btnRegisto.ForeColor = System.Drawing.Color.White;
+		this._btnRegisto.Location = new System.Drawing.Point(330, 32);
+		this._btnRegisto.Name = "_btnRegisto";
+		this._btnRegisto.Size = new System.Drawing.Size(240, 48);
+		this._btnRegisto.TabIndex = 0;
+		this._btnRegisto.Text = "REGISTO";
+		this._btnRegisto.UseVisualStyleBackColor = false;
+		this._btnRegisto.Click += new System.EventHandler(this.BtnRegisto_Click);
+		base.AutoScaleDimensions = new System.Drawing.SizeF(7f, 15f);
+		base.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+		this.BackColor = System.Drawing.Color.FromArgb(241, 244, 248);
+		base.ClientSize = new System.Drawing.Size(900, 620);
+		base.Controls.Add(this.tblPrincipal);
+		this.Font = new System.Drawing.Font("Segoe UI", 9f);
+		base.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
+		base.MaximizeBox = false;
+		this.MinimumSize = new System.Drawing.Size(700, 480);
+		base.Name = "FormSelecaoWorkflow";
+		base.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+		this.Text = "SIBINAC — Seleção de WorkFlow";
+		base.Load += new System.EventHandler(this.FormSelecaoWorkflow_Load);
+		this.tblPrincipal.ResumeLayout(false);
+		this.pnlBarraTopo.ResumeLayout(false);
+		this.pnlBarraTopo.PerformLayout();
+		this.pnlConteudo.ResumeLayout(false);
+		this.tblWorkflow.ResumeLayout(false);
+		this.tblWorkflow.PerformLayout();
+		this.pnlRodape.ResumeLayout(false);
+		base.ResumeLayout(false);
+	}
+}

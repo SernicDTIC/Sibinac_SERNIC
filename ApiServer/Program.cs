@@ -1,0 +1,858 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using Sibinac.Api.Data;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddCors(options =>
+    options.AddDefaultPolicy(policy => policy
+        .AllowAnyOrigin()
+        .AllowAnyMethod()
+        .AllowAnyHeader()));
+
+var app = builder.Build();
+app.UseCors();
+
+// Resolve e inicializa a base de dados partilhada
+var dbPathConfig = builder.Configuration["Database:Path"];
+Database.ConfigurarCaminho(dbPathConfig);
+Database.Inicializar();
+app.Logger.LogInformation("SIBINAC API — BD: {Path}", Database.DbPath);
+
+// ---------------------------------------------------------------------
+// Helpers de sessão e níveis de acesso
+// ---------------------------------------------------------------------
+
+static Dictionary<string, object?>? UtilizadorAutenticado(HttpContext ctx)
+{
+    var token = ExtrairToken(ctx);
+    if (string.IsNullOrEmpty(token)) return null;
+    return Database.ObterUtilizadorPorToken(token);
+}
+
+static string? ExtrairToken(HttpContext ctx)
+{
+    var auth = ctx.Request.Headers.Authorization.ToString();
+    if (auth.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        return auth["Bearer ".Length..].Trim();
+
+    if (ctx.Request.Headers.TryGetValue("X-Session-Token", out var valores))
+        return valores.ToString();
+
+    if (ctx.Request.Query.TryGetValue("token", out var q))
+        return q.ToString();
+
+    return null;
+}
+
+/// <summary>
+/// Nível de acesso derivado do perfil (guardado na BD em usuarios.perfil).
+/// 5=SuperAdmin (vê tudo), 4=Administrador (todo o web + manutenção no desktop),
+/// 3=Expert (área Pessoa no desktop), 2=Operador (aquisição de boletim em Latente),
+/// 1=Consulta (web só leitura).
+/// </summary>
+static int NivelDoPerfil(string? perfil)
+{
+    var p = (perfil ?? "").ToLowerInvariant();
+    if (p.Contains("super") && (p.Contains("admin") || p.Contains("administrador"))) return 5;
+    if (p.Contains("administrador") || p.Contains("admin") ||
+        p.Contains("gestor") || p.Contains("gerente") ||
+        p.Contains("coordenador") || p.Contains("supervisor")) return 4;
+    if (p.Contains("expert")) return 3;
+    if (p.Contains("operador") || p.Contains("analista") ||
+        p.Contains("perito") || p.Contains("tecnico") || p.Contains("especialista")) return 2;
+    return 1;
+}
+
+static string NomeNivel(int nivel) => nivel switch
+{
+    5 => "SuperAdmin",
+    4 => "Administrador",
+    3 => "Expert",
+    2 => "Operador",
+    _ => "Consulta"
+};
+
+static int NivelUtilizador(Dictionary<string, object?> usuario)
+{
+    var perfil = usuario.TryGetValue("perfil", out var p) ? p?.ToString() : null;
+    return NivelDoPerfil(perfil);
+}
+
+static IResult? ExigirNivel(HttpContext ctx, int nivelMinimo, string operacao)
+{
+    var usuario = UtilizadorAutenticado(ctx);
+    if (usuario == null) return NaoAutorizado();
+    if (NivelUtilizador(usuario) < nivelMinimo)
+    {
+        Database.RegistarAuditoria(
+            Convert.ToInt32(usuario["id"]),
+            usuario.TryGetValue("username", out var un) ? un?.ToString() : null,
+            "ACESSO_NEGADO",
+            $"operacao={operacao}; nivel={NivelUtilizador(usuario)}; minimo={nivelMinimo}");
+        return Results.Json(new { success = false, erro = "O seu nível de acesso não permite esta operação." }, statusCode: 403);
+    }
+    return null;
+}
+
+static object UtilizadorPublico(Dictionary<string, object?> u)
+{
+    var perfil = u.TryGetValue("perfil", out var p) ? p?.ToString() : null;
+    var nivel = NivelDoPerfil(perfil);
+    var nome = u.TryGetValue("nome", out var n) ? n?.ToString() : null;
+    var username = u.TryGetValue("username", out var x) ? x?.ToString() : null;
+
+    return new
+    {
+        id = u.TryGetValue("id", out var id) ? id : null,
+        username,
+        nome,
+        nomeExibicao = string.IsNullOrWhiteSpace(nome) ? username : nome,
+        perfil,
+        email = u.TryGetValue("email", out var e) ? e : null,
+        nivel,
+        nivelNome = NomeNivel(nivel)
+    };
+}
+
+static IResult NaoAutorizado() =>
+    Results.Json(new { success = false, erro = "Sessão inválida ou expirada." }, statusCode: 401);
+
+// ---------------------------------------------------------------------
+// Autenticação
+// ---------------------------------------------------------------------
+
+app.MapPost("/api/auth/login", async (HttpContext ctx) =>
+{
+    Dictionary<string, JsonElement>? dados;
+    try
+    {
+        dados = await JsonSerializer.DeserializeAsync<Dictionary<string, JsonElement>>(ctx.Request.Body);
+    }
+    catch
+    {
+        return Results.Json(new { success = false, erro = "Pedido inválido." }, statusCode: 400);
+    }
+
+    var username = dados != null && dados.TryGetValue("username", out var u) ? u.GetString() : null;
+    var password = dados != null && dados.TryGetValue("password", out var p) ? p.GetString() : null;
+
+    var usuario = Database.ValidarCredenciais(username, password);
+    if (usuario == null)
+    {
+        Database.RegistarAuditoria(null, username, "LOGIN_FALHADO", $"username={username}");
+        return Results.Json(new { success = false, erro = "Credenciais inválidas." }, statusCode: 401);
+    }
+
+    var token = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N");
+    Database.RegistarSessao(Convert.ToInt32(usuario["id"]), token);
+    Database.RegistarAuditoria(Convert.ToInt32(usuario["id"]), username, "LOGIN");
+
+    // Ponte para a app desktop: replica o login no AuthApiService local
+    // (127.0.0.1:47832) para que os módulos desktop desbloqueiem como antes.
+    var authUrl = builder.Configuration["Desktop:AuthUrl"] ?? "http://127.0.0.1:47832/api/auth/login";
+    _ = Task.Run(async () =>
+    {
+        try
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+            var payload = JsonSerializer.Serialize(new { username, password });
+            await http.PostAsync(authUrl, new StringContent(payload, Encoding.UTF8, "application/json"));
+        }
+        catch { /* desktop offline — a sessão web central mantém-se válida */ }
+    });
+
+    return Results.Json(new
+    {
+        success = true,
+        token,
+        usuario = UtilizadorPublico(usuario)
+    });
+});
+
+app.MapGet("/api/auth/ping", () => Results.Json(new { success = true }));
+
+app.MapGet("/api/auth/me", (HttpContext ctx) =>
+{
+    var usuario = UtilizadorAutenticado(ctx);
+    if (usuario == null) return NaoAutorizado();
+    return Results.Json(new { success = true, autenticado = true, usuario = UtilizadorPublico(usuario) });
+});
+
+app.MapPost("/api/auth/logout", (HttpContext ctx) =>
+{
+    var token = ExtrairToken(ctx);
+    if (!string.IsNullOrEmpty(token))
+    {
+        var usuario = UtilizadorAutenticado(ctx);
+        Database.InvalidarSessao(token);
+        Database.RegistarAuditoria(
+            usuario != null ? Convert.ToInt32(usuario["id"]) : null,
+            usuario?.TryGetValue("username", out var un) == true ? un?.ToString() : null,
+            "LOGOUT");
+    }
+    return Results.Json(new { success = true });
+});
+
+// ---------------------------------------------------------------------
+// Registos — pesquisa e ficha (Fase 1)
+// ---------------------------------------------------------------------
+
+app.MapGet("/api/registos/pesquisa", (HttpContext ctx,
+    string? numeroRegisto, string? numeroBI, string? nome, string? numeroAuto,
+    string? numeroProcesso, string? tipoRegisto, string? infracao, string? estado,
+    int? limite, int? offset) =>
+{
+    var usuario = UtilizadorAutenticado(ctx);
+    if (usuario == null) return NaoAutorizado();
+
+    var lim = Math.Clamp(limite ?? 50, 1, 200);
+    var off = Math.Max(offset ?? 0, 0);
+
+    var (itens, total) = Database.PesquisarRegistos(
+        numeroRegisto, numeroBI, nome, numeroAuto, numeroProcesso,
+        tipoRegisto, infracao, estado, lim, off);
+
+    Database.RegistarAuditoria(
+        Convert.ToInt32(usuario["id"]),
+        usuario.TryGetValue("username", out var un) ? un?.ToString() : null,
+        "PESQUISA_REGISTOS",
+        $"criterios: nr={numeroRegisto} bi={numeroBI} nome={nome} auto={numeroAuto} proc={numeroProcesso} tipo={tipoRegisto} infr={infracao} estado={estado} -> {total} resultados");
+
+    return Results.Json(new { success = true, total, limite = lim, offset = off, itens });
+});
+
+app.MapGet("/api/registos/tipos", (HttpContext ctx) =>
+{
+    var usuario = UtilizadorAutenticado(ctx);
+    if (usuario == null) return NaoAutorizado();
+    return Results.Json(new { success = true, tipos = Database.TiposRegisto(), infracoes = Database.Infracoes() });
+});
+
+app.MapGet("/api/registos/{numeroRegisto}", (HttpContext ctx, string numeroRegisto) =>
+{
+    var usuario = UtilizadorAutenticado(ctx);
+    if (usuario == null) return NaoAutorizado();
+
+    var detalhe = Database.ObterRegistoDetalhe(numeroRegisto);
+    if (detalhe == null)
+        return Results.Json(new { success = false, erro = "Registo não encontrado." }, statusCode: 404);
+
+    Database.RegistarAuditoria(
+        Convert.ToInt32(usuario["id"]),
+        usuario.TryGetValue("username", out var un) ? un?.ToString() : null,
+        "CONSULTA_REGISTO",
+        $"numero_registo={numeroRegisto}");
+
+    return Results.Json(new { success = true, registo = detalhe });
+});
+
+// Serve a imagem de um slot de boletim (ficheiro em disco — a BD guarda só metadados).
+app.MapGet("/api/imagens/{numeroRegisto}/{slot}", (HttpContext ctx, string numeroRegisto, string slot) =>
+{
+    var usuario = UtilizadorAutenticado(ctx);
+    if (usuario == null) return NaoAutorizado();
+
+    var caminho = Database.ObterCaminhoImagem(numeroRegisto, slot);
+    if (string.IsNullOrWhiteSpace(caminho) || !File.Exists(caminho))
+        return Results.Json(new { success = false, erro = "Imagem não encontrada." }, statusCode: 404);
+
+    // Segurança: só serve ficheiros dentro da pasta Boletins (junto à BD)
+    var pastaDb = Path.GetDirectoryName(Database.DbPath) ?? "";
+    var baseDir = Path.GetFullPath(Path.Combine(pastaDb, "Boletins"));
+    var ficheiro = Path.GetFullPath(caminho);
+    if (!ficheiro.StartsWith(baseDir + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+        return Results.Json(new { success = false, erro = "Caminho inválido." }, statusCode: 403);
+
+    var ext = Path.GetExtension(ficheiro).ToLowerInvariant();
+    var contentType = ext switch
+    {
+        ".png" => "image/png",
+        ".jpg" or ".jpeg" => "image/jpeg",
+        ".gif" => "image/gif",
+        ".bmp" => "image/bmp",
+        ".tif" or ".tiff" => "image/tiff",
+        ".webp" => "image/webp",
+        _ => "application/octet-stream"
+    };
+
+    return Results.File(ficheiro, contentType, enableRangeProcessing: true);
+});
+
+// ---------------------------------------------------------------------
+// App Android — alertas, ocorrências offline e acompanhamento
+// ---------------------------------------------------------------------
+
+static string? CampoFormulario(IFormCollection form, string nome)
+{
+    if (!form.TryGetValue(nome, out var valor)) return null;
+    var texto = valor.ToString();
+    return string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
+}
+
+static double? NumeroFormulario(IFormCollection form, string nome)
+{
+    var texto = CampoFormulario(form, nome);
+    return double.TryParse(texto, NumberStyles.Float, CultureInfo.InvariantCulture, out var numero)
+        ? numero
+        : null;
+}
+
+static bool IdOcorrenciaValido(string? id) =>
+    !string.IsNullOrWhiteSpace(id) &&
+    id.Length <= 100 &&
+    id.All(c => char.IsLetterOrDigit(c) || c is '-' or '_' or '.');
+
+static string ResolverPastaUploads(string? configurado)
+{
+    if (!string.IsNullOrWhiteSpace(configurado))
+        return Path.GetFullPath(configurado);
+    return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Data", "ocorrencias"));
+}
+
+async Task<string> GuardarFotoOcorrencia(IFormFile foto, string id)
+{
+    var configurado = builder.Configuration["Mobile:UploadsPath"];
+    var pasta = ResolverPastaUploads(configurado);
+    Directory.CreateDirectory(pasta);
+
+    var extensao = Path.GetExtension(foto.FileName);
+    if (string.IsNullOrWhiteSpace(extensao)) extensao = ".jpg";
+    if (extensao.Length > 10) extensao = ".jpg";
+    var nomeFicheiro = $"{id}-{Guid.NewGuid():N}{extensao.ToLowerInvariant()}";
+    var caminho = Path.Combine(pasta, nomeFicheiro);
+
+    await using var stream = File.Create(caminho);
+    await foto.CopyToAsync(stream);
+    return caminho;
+}
+
+app.MapGet("/api/mobile/alertas", (HttpContext ctx, int? limite) =>
+{
+    var negado = ExigirNivel(ctx, 1, "CONSULTA_ALERTAS_MOBILE");
+    if (negado != null) return negado;
+
+    var usuario = UtilizadorAutenticado(ctx)!;
+    var itens = Database.ListarAlertasMobile(limite ?? 50);
+    Database.RegistarAuditoria(
+        Convert.ToInt32(usuario["id"]),
+        usuario.TryGetValue("username", out var un) ? un?.ToString() : null,
+        "CONSULTA_ALERTAS_MOBILE",
+        $"total={itens.Count}");
+
+    return Results.Json(new { success = true, total = itens.Count, alertas = itens });
+});
+
+app.MapGet("/api/mobile/ocorrencias", (HttpContext ctx, int? limite, int? offset) =>
+{
+    var negado = ExigirNivel(ctx, 1, "CONSULTA_OCORRENCIAS_MOBILE");
+    if (negado != null) return negado;
+
+    var usuario = UtilizadorAutenticado(ctx)!;
+    var nivel = NivelUtilizador(usuario);
+    var verTodas = nivel >= 3;
+    var itens = Database.ListarOcorrenciasMobile(
+        Convert.ToInt32(usuario["id"]), verTodas, limite ?? 50, offset ?? 0);
+
+    Database.RegistarAuditoria(
+        Convert.ToInt32(usuario["id"]),
+        usuario.TryGetValue("username", out var un) ? un?.ToString() : null,
+        "CONSULTA_OCORRENCIAS_MOBILE",
+        $"total={itens.Count}; verTodas={verTodas}");
+
+    return Results.Json(new { success = true, total = itens.Count, verTodas, itens });
+});
+
+app.MapPost("/api/mobile/ocorrencias", async (HttpContext ctx) =>
+{
+    var negado = ExigirNivel(ctx, 2, "CRIAR_OCORRENCIA_MOBILE");
+    if (negado != null) return negado;
+
+    if (!ctx.Request.HasFormContentType)
+        return Results.Json(new { success = false, erro = "Envie a ocorrência como multipart/form-data." }, statusCode: 400);
+
+    var usuario = UtilizadorAutenticado(ctx)!;
+    var form = await ctx.Request.ReadFormAsync();
+
+    var id = CampoFormulario(form, "id");
+    var tipo = CampoFormulario(form, "tipo");
+    var titulo = CampoFormulario(form, "titulo");
+    var numeroRegisto = CampoFormulario(form, "numeroRegisto");
+    var unidade = CampoFormulario(form, "unidade");
+    var observacoes = CampoFormulario(form, "observacoes");
+    var prioridade = CampoFormulario(form, "prioridade") ?? "Normal";
+    var criadoEm = CampoFormulario(form, "criadoEmDispositivo");
+
+    if (!IdOcorrenciaValido(id))
+        return Results.Json(new { success = false, erro = "Identificador de ocorrência inválido." }, statusCode: 400);
+    if (string.IsNullOrWhiteSpace(titulo))
+        return Results.Json(new { success = false, erro = "O título da ocorrência é obrigatório." }, statusCode: 400);
+    if (string.IsNullOrWhiteSpace(observacoes))
+        return Results.Json(new { success = false, erro = "As observações são obrigatórias." }, statusCode: 400);
+    if (prioridade.Length > 20)
+        return Results.Json(new { success = false, erro = "Prioridade inválida." }, statusCode: 400);
+
+    var foto = form.Files.GetFile("foto") ?? form.Files.GetFile("imagem");
+    string? fotoPath = null;
+    string? fotoNome = null;
+    long? fotoTamanho = null;
+
+    if (foto != null && foto.Length > 0)
+    {
+        if (foto.Length > 15 * 1024 * 1024)
+            return Results.Json(new { success = false, erro = "A fotografia excede o limite de 15 MB." }, statusCode: 400);
+
+        fotoPath = await GuardarFotoOcorrencia(foto, id!);
+        fotoNome = foto.FileName;
+        fotoTamanho = foto.Length;
+    }
+
+    var (ocorrencia, duplicada) = Database.RegistarOcorrenciaMobile(
+        id!, tipo, titulo, numeroRegisto, unidade, observacoes,
+        NumeroFormulario(form, "latitude"), NumeroFormulario(form, "longitude"),
+        NumeroFormulario(form, "precisaoMetros"), prioridade,
+        fotoNome, fotoPath, fotoTamanho, criadoEm,
+        Convert.ToInt32(usuario["id"]),
+        usuario.TryGetValue("username", out var un) ? un?.ToString() : null);
+
+    Database.RegistarAuditoria(
+        Convert.ToInt32(usuario["id"]),
+        usuario.TryGetValue("username", out var username) ? username?.ToString() : null,
+        duplicada ? "OCORRENCIA_MOBILE_REENVIADA" : "OCORRENCIA_MOBILE_CRIADA",
+        $"id={id}; nr={numeroRegisto}; prioridade={prioridade}; foto={(foto != null ? "sim" : "não")}");
+
+    return Results.Json(new { success = true, duplicada, ocorrencia }, statusCode: duplicada ? 200 : 201);
+});
+
+app.MapGet("/api/mobile/ocorrencias/{id}", (HttpContext ctx, string id) =>
+{
+    var negado = ExigirNivel(ctx, 1, "CONSULTA_OCORRENCIA_MOBILE");
+    if (negado != null) return negado;
+
+    var usuario = UtilizadorAutenticado(ctx)!;
+    var dados = Database.ObterOcorrenciaMobilePublica(id);
+    if (dados == null)
+        return Results.Json(new { success = false, erro = "Ocorrência não encontrada." }, statusCode: 404);
+
+    if (dados.TryGetValue("ocorrencia", out var obj) && obj is Dictionary<string, object?> ocorrencia &&
+        NivelUtilizador(usuario) < 3 &&
+        (!ocorrencia.TryGetValue("usuario_id", out var uid) || Convert.ToInt32(uid) != Convert.ToInt32(usuario["id"])))
+    {
+        return Results.Json(new { success = false, erro = "Sem permissão para consultar esta ocorrência." }, statusCode: 403);
+    }
+
+    Database.RegistarAuditoria(
+        Convert.ToInt32(usuario["id"]),
+        usuario.TryGetValue("username", out var un) ? un?.ToString() : null,
+        "CONSULTA_OCORRENCIA_MOBILE",
+        $"id={id}");
+
+    var resposta = new Dictionary<string, object?>(dados) { ["success"] = true };
+    return Results.Json(resposta);
+});
+
+app.MapPost("/api/mobile/ocorrencias/{id}/estado", async (HttpContext ctx, string id) =>
+{
+    var negado = ExigirNivel(ctx, 3, "ALTERAR_ESTADO_OCORRENCIA_MOBILE");
+    if (negado != null) return negado;
+
+    Dictionary<string, JsonElement>? dados;
+    try
+    {
+        dados = await JsonSerializer.DeserializeAsync<Dictionary<string, JsonElement>>(ctx.Request.Body);
+    }
+    catch
+    {
+        return Results.Json(new { success = false, erro = "Pedido inválido." }, statusCode: 400);
+    }
+
+    var status = dados != null && dados.TryGetValue("status", out var st) ? st.GetString() : null;
+    var detalhe = dados != null && dados.TryGetValue("detalhe", out var dt) ? dt.GetString() : null;
+    if (string.IsNullOrWhiteSpace(status))
+        return Results.Json(new { success = false, erro = "O novo estado é obrigatório." }, statusCode: 400);
+
+    var usuario = UtilizadorAutenticado(ctx)!;
+    var ok = Database.AlterarEstadoOcorrenciaMobile(
+        id, status.Trim(), Convert.ToInt32(usuario["id"]),
+        usuario.TryGetValue("username", out var un) ? un?.ToString() : null,
+        detalhe);
+
+    if (!ok)
+        return Results.Json(new { success = false, erro = "Ocorrência não encontrada ou estado inválido." }, statusCode: 404);
+
+    Database.RegistarAuditoria(
+        Convert.ToInt32(usuario["id"]),
+        usuario.TryGetValue("username", out var username) ? username?.ToString() : null,
+        "ALTERAR_ESTADO_OCORRENCIA_MOBILE",
+        $"id={id}; status={status}");
+
+    return Results.Json(new { success = true });
+});
+
+app.MapGet("/api/mobile/ocorrencias/{id}/foto", (HttpContext ctx, string id) =>
+{
+    var negado = ExigirNivel(ctx, 1, "CONSULTA_FOTO_OCORRENCIA_MOBILE");
+    if (negado != null) return negado;
+
+    var usuario = UtilizadorAutenticado(ctx)!;
+    var dados = Database.ObterOcorrenciaMobilePublica(id);
+    if (dados == null)
+        return Results.Json(new { success = false, erro = "Ocorrência não encontrada." }, statusCode: 404);
+
+    if (dados.TryGetValue("ocorrencia", out var obj) && obj is Dictionary<string, object?> ocorrencia &&
+        NivelUtilizador(usuario) < 3 &&
+        (!ocorrencia.TryGetValue("usuario_id", out var uid) || Convert.ToInt32(uid) != Convert.ToInt32(usuario["id"])))
+    {
+        return Results.Json(new { success = false, erro = "Sem permissão para consultar esta fotografia." }, statusCode: 403);
+    }
+
+    var caminho = Database.ObterCaminhoFotoOcorrencia(id);
+    if (string.IsNullOrWhiteSpace(caminho) || !File.Exists(caminho))
+        return Results.Json(new { success = false, erro = "Fotografia não disponível." }, statusCode: 404);
+
+    var contentType = Path.GetExtension(caminho).ToLowerInvariant() switch
+    {
+        ".png" => "image/png",
+        ".webp" => "image/webp",
+        ".gif" => "image/gif",
+        ".bmp" => "image/bmp",
+        _ => "image/jpeg"
+    };
+
+    return Results.File(caminho, contentType);
+});
+
+app.MapGet("/api/mobile/registos/{numeroRegisto}/estado", (HttpContext ctx, string numeroRegisto) =>
+{
+    var negado = ExigirNivel(ctx, 1, "CONSULTA_ESTADO_REGISTO_MOBILE");
+    if (negado != null) return negado;
+
+    var usuario = UtilizadorAutenticado(ctx)!;
+    var estado = Database.ObterEstadoRegistoMobile(numeroRegisto);
+    if (estado == null)
+        return Results.Json(new { success = false, erro = "Registo não encontrado." }, statusCode: 404);
+
+    Database.RegistarAuditoria(
+        Convert.ToInt32(usuario["id"]),
+        usuario.TryGetValue("username", out var un) ? un?.ToString() : null,
+        "CONSULTA_ESTADO_REGISTO_MOBILE",
+        $"numero_registo={numeroRegisto}");
+
+    return Results.Json(new { success = true, estado });
+});
+
+// ---------------------------------------------------------------------
+// Dashboard, fila operacional, relatórios, administração e tabelas de apoio
+// ---------------------------------------------------------------------
+
+static async Task<Dictionary<string, JsonElement>?> LerCorpo(HttpContext ctx)
+{
+    try
+    {
+        return await JsonSerializer.DeserializeAsync<Dictionary<string, JsonElement>>(ctx.Request.Body);
+    }
+    catch
+    {
+        return null;
+    }
+}
+
+static string UsuarioAtual(HttpContext ctx, out int id)
+{
+    var u = UtilizadorAutenticado(ctx);
+    id = u != null ? Convert.ToInt32(u["id"]) : 0;
+    return u != null && u.TryGetValue("username", out var un) ? un?.ToString() ?? "" : "";
+}
+
+app.MapGet("/api/dashboard", (HttpContext ctx) =>
+{
+    if (UtilizadorAutenticado(ctx) == null) return NaoAutorizado();
+    return Results.Json(new { success = true, dashboard = Database.ObterDashboard() });
+});
+
+app.MapGet("/api/fila", (HttpContext ctx) =>
+{
+    var negado = ExigirNivel(ctx, 4, "FILA_OPERACIONAL");
+    if (negado != null) return negado;
+    var username = UsuarioAtual(ctx, out var id);
+    Database.RegistarAuditoria(id, username, "CONSULTA_FILA");
+    return Results.Json(new { success = true, fila = Database.FilaOperacional() });
+});
+
+app.MapPost("/api/fila/{numeroRegisto}/estado", async (HttpContext ctx, string numeroRegisto) =>
+{
+    var negado = ExigirNivel(ctx, 4, "ALTERAR_ESTADO_FILA");
+    if (negado != null) return negado;
+
+    var dados = await LerCorpo(ctx);
+    var estado = dados != null && dados.TryGetValue("estado", out var st) ? st.GetString() : null;
+    if (string.IsNullOrWhiteSpace(estado))
+        return Results.Json(new { success = false, erro = "O novo estado é obrigatório." }, statusCode: 400);
+
+    if (!Database.AlterarEstadoBoletim(numeroRegisto, estado))
+        return Results.Json(new { success = false, erro = "Registo não encontrado ou estado inválido." }, statusCode: 404);
+
+    var username = UsuarioAtual(ctx, out var id);
+    Database.RegistarAuditoria(id, username, "ALTERAR_ESTADO_FILA", $"numero_registo={numeroRegisto}; estado={estado}");
+    return Results.Json(new { success = true });
+});
+
+app.MapGet("/api/relatorios/resumo", (HttpContext ctx,
+    string? de, string? ate, string? tipoRegisto, string? estado) =>
+{
+    var negado = ExigirNivel(ctx, 4, "RELATORIOS");
+    if (negado != null) return negado;
+    var username = UsuarioAtual(ctx, out var id);
+    Database.RegistarAuditoria(id, username, "RELATORIOS",
+        $"de={de} ate={ate} tipo={tipoRegisto} estado={estado}");
+    return Results.Json(new
+    {
+        success = true,
+        relatorio = Database.ResumoRelatorios(de, ate, tipoRegisto, estado)
+    });
+});
+
+app.MapGet("/api/relatorios/exportar", (HttpContext ctx,
+    string? de, string? ate, string? tipoRegisto, string? estado) =>
+{
+    var negado = ExigirNivel(ctx, 4, "EXPORTAR_RELATORIO");
+    if (negado != null) return negado;
+    var username = UsuarioAtual(ctx, out var id);
+    Database.RegistarAuditoria(id, username, "EXPORTAR_RELATORIO",
+        $"de={de} ate={ate} tipo={tipoRegisto} estado={estado}");
+
+    var csv = Database.ExportarRelatoriosCsv(de, ate, tipoRegisto, estado);
+    var nome = $"sibinac-relatorio-{DateTime.Now:yyyyMMdd-HHmmss}.csv";
+    return Results.Json(new { success = true, csv, nome });
+});
+
+app.MapGet("/api/admin/usuarios", (HttpContext ctx) =>
+{
+    var negado = ExigirNivel(ctx, 4, "ADMIN_USUARIOS");
+    if (negado != null) return negado;
+    return Results.Json(new { success = true, usuarios = Database.ListarUsuarios() });
+});
+
+app.MapPost("/api/admin/usuarios", async (HttpContext ctx) =>
+{
+    var negado = ExigirNivel(ctx, 4, "ADMIN_CRIAR_USUARIO");
+    if (negado != null) return negado;
+
+    var dados = await LerCorpo(ctx);
+    var username = dados != null && dados.TryGetValue("username", out var u) ? u.GetString() : null;
+    var password = dados != null && dados.TryGetValue("password", out var p) ? p.GetString() : null;
+    var nome = dados != null && dados.TryGetValue("nome", out var n) ? n.GetString() : null;
+    var perfil = dados != null && dados.TryGetValue("perfil", out var pe) ? pe.GetString() : null;
+    var email = dados != null && dados.TryGetValue("email", out var e) ? e.GetString() : null;
+
+    if (string.IsNullOrWhiteSpace(username) || username.Trim().Length > 50)
+        return Results.Json(new { success = false, erro = "Nome de utilizador inválido." }, statusCode: 400);
+    if (string.IsNullOrWhiteSpace(password) || password.Length < 6)
+        return Results.Json(new { success = false, erro = "A palavra-passe deve ter pelo menos 6 caracteres." }, statusCode: 400);
+    if (string.IsNullOrWhiteSpace(nome))
+        return Results.Json(new { success = false, erro = "O nome é obrigatório." }, statusCode: 400);
+    if (string.IsNullOrWhiteSpace(perfil))
+        return Results.Json(new { success = false, erro = "O perfil é obrigatório." }, statusCode: 400);
+
+    var criado = Database.CriarUsuario(username, password, nome, perfil, email);
+    if (criado == null)
+        return Results.Json(new { success = false, erro = "Já existe um utilizador com esse nome." }, statusCode: 409);
+
+    var quem = UsuarioAtual(ctx, out var idAdmin);
+    Database.RegistarAuditoria(idAdmin, quem, "ADMIN_CRIAR_USUARIO", $"username={username.Trim()}; perfil={perfil.Trim()}");
+    return Results.Json(new { success = true, usuario = criado }, statusCode: 201);
+});
+
+app.MapPut("/api/admin/usuarios/{id:int}", async (HttpContext ctx, int id) =>
+{
+    var negado = ExigirNivel(ctx, 4, "ADMIN_EDITAR_USUARIO");
+    if (negado != null) return negado;
+
+    var dados = await LerCorpo(ctx);
+    string? nome = dados != null && dados.TryGetValue("nome", out var n) ? n.GetString() : null;
+    string? perfil = dados != null && dados.TryGetValue("perfil", out var p) ? p.GetString() : null;
+    string? email = dados != null && dados.TryGetValue("email", out var e) ? e.GetString() : null;
+    bool? ativo = null;
+    if (dados != null && dados.TryGetValue("ativo", out var a) &&
+        (a.ValueKind == JsonValueKind.True || a.ValueKind == JsonValueKind.False))
+        ativo = a.GetBoolean();
+
+    if (!Database.UtilizadorExiste(id))
+        return Results.Json(new { success = false, erro = "Utilizador não encontrado." }, statusCode: 404);
+
+    if (!Database.AtualizarUsuario(id, nome, perfil, email, ativo))
+        return Results.Json(new { success = false, erro = "Falha ao atualizar o utilizador." }, statusCode: 500);
+
+    var quem = UsuarioAtual(ctx, out var idAdmin);
+    Database.RegistarAuditoria(idAdmin, quem, "ADMIN_EDITAR_USUARIO",
+        $"id={id}; nome={nome}; perfil={perfil}; ativo={ativo}");
+    return Results.Json(new { success = true });
+});
+
+app.MapPost("/api/admin/usuarios/{id:int}/senha", async (HttpContext ctx, int id) =>
+{
+    var negado = ExigirNivel(ctx, 4, "ADMIN_REPOR_SENHA");
+    if (negado != null) return negado;
+
+    var dados = await LerCorpo(ctx);
+    var password = dados != null && dados.TryGetValue("password", out var p) ? p.GetString() : null;
+    if (string.IsNullOrWhiteSpace(password) || password.Length < 6)
+        return Results.Json(new { success = false, erro = "A palavra-passe deve ter pelo menos 6 caracteres." }, statusCode: 400);
+
+    if (!Database.AtualizarUsuario(id, null, null, null, null) || !Database.AlterarSenhaUsuario(id, password))
+        return Results.Json(new { success = false, erro = "Utilizador não encontrado." }, statusCode: 404);
+
+    var quem = UsuarioAtual(ctx, out var idAdmin);
+    Database.RegistarAuditoria(idAdmin, quem, "ADMIN_REPOR_SENHA", $"id={id}");
+    return Results.Json(new { success = true });
+});
+
+app.MapGet("/api/tabelas", (HttpContext ctx) =>
+{
+    var negado = ExigirNivel(ctx, 4, "TABELAS_APOIO");
+    if (negado != null) return negado;
+    var usuario = UtilizadorAutenticado(ctx)!;
+    return Results.Json(new { success = true, tabelas = Database.ListarTabelasApoio(NivelUtilizador(usuario)) });
+});
+
+app.MapGet("/api/tabelas/{tabela}", (HttpContext ctx, string tabela,
+    int? limite, int? offset) =>
+{
+    var negado = ExigirNivel(ctx, 4, "TABELAS_APOIO");
+    if (negado != null) return negado;
+    var usuario = UtilizadorAutenticado(ctx)!;
+    var nivel = NivelUtilizador(usuario);
+
+    var dados = Database.ConsultarTabelaApoio(tabela, nivel, limite ?? 50, offset ?? 0);
+    if (dados == null)
+        return Results.Json(new { success = false, erro = "Tabela não disponível para o seu nível de acesso." }, statusCode: 404);
+    return Results.Json(new { success = true, tabela = dados });
+});
+
+// ---------------------------------------------------------------------
+// Perfil do próprio utilizador (dados, palavra-passe, actividade)
+// ---------------------------------------------------------------------
+
+app.MapGet("/api/perfil", (HttpContext ctx) =>
+{
+    var usuario = UtilizadorAutenticado(ctx);
+    if (usuario == null) return NaoAutorizado();
+    var id = Convert.ToInt32(usuario["id"]);
+    var dados = Database.ObterUtilizadorPorId(id);
+    if (dados == null) return NaoAutorizado();
+    return Results.Json(new
+    {
+        success = true,
+        usuario = new
+        {
+            id = dados["id"],
+            username = dados["username"],
+            nome = dados["nome"],
+            perfil = dados["perfil"],
+            email = dados["email"],
+            ativo = dados["ativo"],
+            ultimo_acesso = dados["ultimo_acesso"],
+            nivel = NivelUtilizador(usuario),
+            nivelNome = NomeNivel(NivelUtilizador(usuario))
+        }
+    });
+});
+
+app.MapPut("/api/perfil", async (HttpContext ctx) =>
+{
+    var usuario = UtilizadorAutenticado(ctx);
+    if (usuario == null) return NaoAutorizado();
+    var id = Convert.ToInt32(usuario["id"]);
+
+    var dados = await LerCorpo(ctx);
+    var nome = dados != null && dados.TryGetValue("nome", out var n) ? n.GetString() : null;
+    var email = dados != null && dados.TryGetValue("email", out var e) ? e.GetString() : null;
+
+    if (nome != null && string.IsNullOrWhiteSpace(nome))
+        return Results.Json(new { success = false, erro = "O nome não pode ficar vazio." }, statusCode: 400);
+
+    if (!Database.AtualizarUsuario(id, nome, null, email, null))
+        return Results.Json(new { success = false, erro = "Falha ao atualizar o perfil." }, statusCode: 500);
+
+    var username = UsuarioAtual(ctx, out _);
+    Database.RegistarAuditoria(id, username, "PERFIL_ATUALIZADO", $"nome={nome}; email={email}");
+    return Results.Json(new { success = true });
+});
+
+app.MapPost("/api/perfil/senha", async (HttpContext ctx) =>
+{
+    var usuario = UtilizadorAutenticado(ctx);
+    if (usuario == null) return NaoAutorizado();
+    var id = Convert.ToInt32(usuario["id"]);
+
+    var dados = await LerCorpo(ctx);
+    var atual = dados != null && dados.TryGetValue("passwordAtual", out var pa) ? pa.GetString() : null;
+    var nova = dados != null && dados.TryGetValue("passwordNova", out var pn) ? pn.GetString() : null;
+
+    if (string.IsNullOrWhiteSpace(atual))
+        return Results.Json(new { success = false, erro = "Introduza a palavra-passe actual." }, statusCode: 400);
+    if (string.IsNullOrWhiteSpace(nova) || nova.Length < 6)
+        return Results.Json(new { success = false, erro = "A nova palavra-passe deve ter pelo menos 6 caracteres." }, statusCode: 400);
+
+    var resultado = Database.AlterarSenhaComValidacao(id, atual, nova);
+    if (resultado == 0) return NaoAutorizado();
+    if (resultado == 1)
+        return Results.Json(new { success = false, erro = "A palavra-passe actual está incorreta." }, statusCode: 400);
+
+    var username = UsuarioAtual(ctx, out _);
+    Database.RegistarAuditoria(id, username, "PASSWORD_ALTERADA");
+    return Results.Json(new { success = true });
+});
+
+app.MapGet("/api/perfil/atividade", (HttpContext ctx, int? limite) =>
+{
+    var usuario = UtilizadorAutenticado(ctx);
+    if (usuario == null) return NaoAutorizado();
+    var id = Convert.ToInt32(usuario["id"]);
+    return Results.Json(new
+    {
+        success = true,
+        atividade = Database.ListarAuditoriaUsuario(id, limite ?? 30)
+    });
+});
+
+// ---------------------------------------------------------------------
+// App Android — reporte de crashes
+// ---------------------------------------------------------------------
+
+app.MapPost("/api/mobile/crash", async (HttpContext ctx) =>
+{
+    Dictionary<string, JsonElement>? dados;
+    try
+    {
+        dados = await JsonSerializer.DeserializeAsync<Dictionary<string, JsonElement>>(ctx.Request.Body);
+    }
+    catch
+    {
+        return Results.Json(new { success = false, erro = "Pedido inválido." }, statusCode: 400);
+    }
+
+    var relatorio = dados != null && dados.TryGetValue("relatorio", out var r) ? r.GetString() : null;
+    if (string.IsNullOrWhiteSpace(relatorio))
+        return Results.Json(new { success = false, erro = "Relatório vazio." }, statusCode: 400);
+
+    var dispositivo = dados != null && dados.TryGetValue("dispositivo", out var d) ? d.GetString() : null;
+    var utilizador = UtilizadorAutenticado(ctx);
+
+    try
+    {
+        var configurado = builder.Configuration["Mobile:UploadsPath"];
+        var pasta = ResolverPastaUploads(configurado);
+        var logsDir = Path.Combine(pasta, "..", "logs");
+        Directory.CreateDirectory(logsDir);
+        var ficheiro = Path.Combine(logsDir, "crash_mobile.log");
+        var linha = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] user={utilizador?.TryGetValue("username", out var un) == true ? un?.ToString() : "anon"} dev={dispositivo}\n{relatorio}\n\n";
+        await File.AppendAllTextAsync(ficheiro, linha);
+    }
+    catch { /* reporte é best-effort */ }
+
+    return Results.Json(new { success = true });
+});
+
+app.Run();

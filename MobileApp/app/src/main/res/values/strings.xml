@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SIBINAC Mobile</string>
+    <string name="login_title">SIBINAC — APP MÓVEL</string>
+    <string name="server_hint">URL do servidor (ex.: http://192.168.1.10:5080)</string>
+    <string name="username_hint">Nome de utilizador</string>
+    <string name="password_hint">Palavra-passe</string>
+    <string name="login">ENTRAR</string>
+    <string name="logout">TERMINAR SESSÃO</string>
+</resources>

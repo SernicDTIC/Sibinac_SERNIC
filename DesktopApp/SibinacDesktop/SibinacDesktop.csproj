@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{F01C5F39-01E4-475B-B6F2-2243A821C57A}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>SibinacDesktop</RootNamespace>
+    <AssemblyName>SibinacDesktop</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+    <LangVersion>latest</LangVersion>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>Icon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.10" />
+    <PackageReference Include="NTwain" Version="3.7.6" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="SplashScreenForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Popups\FormIntroduzirId.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Popups\FormIntroduzirId.Designer.cs">
+      <DependentUpon>FormIntroduzirId.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Main\BotaoMenuLateral.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Forms\Main\DesktopAutForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Main\MenuLateralForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Main\SplashScreenModulo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Main\TipoIconeMenu.cs" />
+    <Compile Include="Forms\Modules\CardButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Forms\Modules\FormCapturaBoletim.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Modules\FormPaginaPrincipal.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Modules\FormSelecaoWorkflow.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Modules\ModuloForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Models\Acesso.cs" />
+    <Compile Include="Models\BoletimCaptura.cs" />
+    <Compile Include="Models\ModuloSistema.cs" />
+    <Compile Include="Models\Usuario.cs" />
+    <Compile Include="Services\AuthApiService.cs" />
+    <Compile Include="Services\DatabaseService.cs" />
+    <Compile Include="Services\MinimizarNavegador.cs" />
+    <Compile Include="Services\ResultadoDigitalizacao.cs" />
+    <Compile Include="Services\ScannerService.cs" />
+    <Compile Include="Database\InicializadorDeBaseDeDados.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <Compile Include="Resources\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="SplashScreenForm.resx" />
+    <EmbeddedResource Include="Forms\Main\DesktopAutForm.resx" />
+    <EmbeddedResource Include="Forms\Main\MenuLateralForm.resx" />
+    <EmbeddedResource Include="Forms\Main\SplashScreenModulo.resx" />
+    <EmbeddedResource Include="Forms\Modules\FormCapturaBoletim.resx" />
+    <EmbeddedResource Include="Forms\Modules\FormSelecaoWorkflow.resx" />
+    <EmbeddedResource Include="Popups\FormIntroduzirId.resx">
+      <LogicalName>SibinacDesktop.Forms.Modules.FormIntroduzirId.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <LogicalName>SibinacDesktop.Properties.Resources.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Resources.resx">
+      <LogicalName>SibinacDesktop.Resources.Resources.resources</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Resources\Icon.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Sibinac.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Sibinac logo.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Sibinac 1.jpg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Icon.ico" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

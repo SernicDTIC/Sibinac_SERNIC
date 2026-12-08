@@ -1,0 +1,33 @@
+{
+  "name": "SIBINAC — Portal de Autenticação",
+  "short_name": "SIBINAC",
+  "description": "Portal web de autenticação do SIBINAC — SERNIC",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ECEEF3",
+  "theme_color": "#181C24",
+  "lang": "pt",
+  "categories": ["government", "security", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

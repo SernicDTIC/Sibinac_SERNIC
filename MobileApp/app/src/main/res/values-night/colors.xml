@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema escuro: sobrepõe as cores base -->
+    <color name="fundo">#0B1220</color>
+    <color name="cartao">#16202E</color>
+    <color name="borda">#26303F</color>
+    <color name="texto">#F1F5F9</color>
+    <color name="texto_sec">#B6C2D2</color>
+    <color name="texto_fraco">#64748B</color>
+    <color name="laranja_claro">#3A2415</color>
+    <color name="azul_claro">#16233A</color>
+    <color name="dourado_claro">#3A3013</color>
+    <color name="cinza">#94A3B8</color>
+    <color name="acento">#FF7A45</color>
+</resources>

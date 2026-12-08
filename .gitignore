@@ -1,0 +1,41 @@
+# ===== .NET / C# =====
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# ===== Node / WebApp =====
+node_modules/
+dist/
+*.local
+
+# ===== Android / Gradle =====
+.gradle/
+.kotlin/
+.idea/
+*.iml
+local.properties
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# ===== Base de dados (SQLite) =====
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# ===== Segredos / ambiente =====
+.env
+.env.*
+appsettings.*.json
+
+# ===== Misc =====
+nul
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_pesquisa" android:title="Pesquisa" />
+    <item android:id="@+id/nav_alertas" android:title="Alertas" />
+    <item android:id="@+id/nav_ocorrencias" android:title="Ocorrências" />
+    <item android:id="@+id/nav_nova" android:title="Nova" />
+    <item android:id="@+id/nav_estado" android:title="Estado" />
+</menu>

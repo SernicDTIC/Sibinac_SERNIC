@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paleta SERNIC (extraída do sernic logo.png) -->
+    <color name="vermelho_sib">#EC3C0C</color>
+    <color name="vermelho_escuro">#C22E08</color>
+    <color name="laranja_vivo">#EC3C0C</color>
+    <color name="laranja_escuro">#C22E08</color>
+    <color name="laranja_claro">#FFF3E6</color>
+    <color name="dourado_sib">#E9AC00</color>
+    <color name="dourado_escuro">#B8860B</color>
+    <color name="azul_celeste">#74D3F9</color>
+    <color name="azul_claro_sib">#E3F5FE</color>
+    <color name="fundo">#F7FAFC</color>
+    <color name="cartao">#FFFFFF</color>
+    <color name="borda">#E2E8F0</color>
+    <color name="texto">#1F2937</color>
+    <color name="texto_sec">#475569</color>
+    <color name="texto_fraco">#94A3B8</color>
+    <color name="navy_900">#7A1F04</color>
+    <color name="navy_800">#8F2406</color>
+    <color name="azul_escuro">#0C4A6E</color>
+    <color name="azul">#0284C7</color>
+    <color name="azul_claro">#E3F5FE</color>
+    <color name="ciano">#0284C7</color>
+    <color name="dourado">#E9AC00</color>
+    <color name="laranja">#EC3C0C</color>
+    <color name="acento">#EC3C0C</color>
+    <color name="vermelho">#DC2626</color>
+    <color name="verde">#16A34A</color>
+    <color name="cinza">#64748B</color>
+    <color name="cinza_claro">#CBD5E1</color>
+    <color name="nav_texto">#F3D9C8</color>
+    <color name="branco">#FFFFFF</color>
+    <color name="ic_launcher_background">#74D3F9</color>
+</resources>

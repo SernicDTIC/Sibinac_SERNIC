@@ -1,11 +1,27 @@
 using System;
 using System.Diagnostics;
+using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace SibinacDesktop.Services
 {
+    public static class AreaAplicacao
+    {
+        public const int LarguraAppBar = 150;
+
+        public static Rectangle ObterAreaUtil(Rectangle areaTrabalho)
+        {
+            int larguraAppBar = Math.Min(LarguraAppBar, Math.Max(0, areaTrabalho.Width - 1));
+            return new Rectangle(
+                areaTrabalho.Left + larguraAppBar,
+                areaTrabalho.Top,
+                Math.Max(1, areaTrabalho.Width - larguraAppBar),
+                areaTrabalho.Height);
+        }
+    }
+
     /// <summary>
     /// Minimiza para a barra de tarefas a janela do navegador que
     /// apresenta o portal de autenticação web do SIBINAC,

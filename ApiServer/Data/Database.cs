@@ -6,10 +6,9 @@ namespace Sibinac.Api.Data
 {
     /// <summary>
     /// Acesso à base de dados SQLite central do SIBINAC.
-    /// Por omissão partilha o ficheiro da aplicação desktop
-    /// (DesktopApp/SibinacDesktop/bin/Debug/Database/sibinac.db),
-    /// garantindo que web e desktop trabalham sobre os mesmos dados.
-    /// O caminho pode ser sobreposto em appsettings.json → Database:Path.
+    /// O caminho pode ser definido em appsettings.json → Database:Path ou
+    /// SIBINAC_DATABASE_PATH. No repositório, o padrão partilha a BD Debug
+    /// do DesktopApp quando a solução está disponível.
     /// </summary>
     public static class Database
     {
@@ -34,11 +33,18 @@ namespace Sibinac.Api.Data
 
         private static string ResolverCaminho(string? configurado = null)
         {
-            if (!string.IsNullOrWhiteSpace(configurado))
-                return Path.GetFullPath(configurado);
+            if (string.IsNullOrWhiteSpace(configurado))
+                configurado = Environment.GetEnvironmentVariable("SIBINAC_DATABASE_PATH");
 
-            // Procura a BD do desktop subindo a árvore de directórios
-            // a partir da pasta de execução da API.
+            if (!string.IsNullOrWhiteSpace(configurado))
+            {
+                var caminho = Path.IsPathRooted(configurado)
+                    ? configurado
+                    : Path.Combine(AppContext.BaseDirectory, configurado);
+                return Path.GetFullPath(caminho);
+            }
+
+            string? caminhoDesktopDoRepositorio = null;
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
             for (int i = 0; i < 8 && dir != null; i++, dir = dir.Parent)
             {
@@ -46,7 +52,15 @@ namespace Sibinac.Api.Data
                     "DesktopApp", "SibinacDesktop", "bin", "Debug", "Database", "sibinac.db");
                 if (File.Exists(candidato))
                     return candidato;
+
+                var projetoDesktop = Path.Combine(
+                    dir.FullName, "DesktopApp", "SibinacDesktop", "SibinacDesktop.csproj");
+                if (File.Exists(projetoDesktop))
+                    caminhoDesktopDoRepositorio = candidato;
             }
+
+            if (caminhoDesktopDoRepositorio != null)
+                return caminhoDesktopDoRepositorio;
 
             // Fallback: BD própria da API
             var local = Path.Combine(AppContext.BaseDirectory, "Data", "sibinac.db");
@@ -73,6 +87,7 @@ namespace Sibinac.Api.Data
                 Directory.CreateDirectory(Path.GetDirectoryName(DbPath)!);
                 using var conn = Open();
                 GarantirEsquema(conn);
+                GarantirIdentificadorBaseDeDados(conn);
                 SemearAdmin(conn);
                 _inicializado = true;
             }
@@ -85,10 +100,28 @@ namespace Sibinac.Api.Data
             return conn;
         }
 
+        public static string ObterIdentificadorBaseDeDados()
+        {
+            Inicializar();
+            using var conn = Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT database_id FROM database_info WHERE id = 1;";
+            return (string)cmd.ExecuteScalar()!;
+        }
+
+        private static void GarantirIdentificadorBaseDeDados(SqliteConnection conn)
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = @"
+                INSERT OR IGNORE INTO database_info (id, database_id)
+                VALUES (1, @id);";
+            cmd.Parameters.AddWithValue("@id", Guid.NewGuid().ToString("N"));
+            cmd.ExecuteNonQuery();
+        }
+
         private static void GarantirEsquema(SqliteConnection conn)
         {
-            // Esquema idêntico ao do desktop (InicializadorDeBaseDeDados),
-            // mais a trilha de auditoria usada pelo portal web.
+            // Esquema partilhado com o DesktopApp; a base Android continua local/offline.
             Executar(conn, @"
                 CREATE TABLE IF NOT EXISTS usuarios (
                     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -99,6 +132,10 @@ namespace Sibinac.Api.Data
                     email         TEXT,
                     ativo         INTEGER NOT NULL DEFAULT 1,
                     ultimo_acesso TEXT
+                );
+                CREATE TABLE IF NOT EXISTS database_info (
+                    id          INTEGER PRIMARY KEY CHECK (id = 1),
+                    database_id TEXT NOT NULL UNIQUE
                 );
 
                 CREATE TABLE IF NOT EXISTS sessoes (
@@ -195,6 +232,26 @@ namespace Sibinac.Api.Data
                     workflow        TEXT,
                     submetido_em    TEXT
                 );
+                CREATE TABLE IF NOT EXISTS analises_pericia (
+                    numero_registo TEXT PRIMARY KEY REFERENCES pessoas(numero_registo),
+                    estado         TEXT NOT NULL,
+                    perito         TEXT,
+                    observacoes    TEXT,
+                    concluido_em   TEXT
+                );
+                CREATE INDEX IF NOT EXISTS idx_analises_pericia_estado ON analises_pericia(estado);
+                CREATE TABLE IF NOT EXISTS face_expert_casos (
+                    codigo       TEXT PRIMARY KEY,
+                    tipo         TEXT NOT NULL,
+                    estado       TEXT NOT NULL,
+                    prioridade   TEXT NOT NULL,
+                    responsavel  TEXT NOT NULL,
+                    origem       TEXT NOT NULL,
+                    criado_em    TEXT NOT NULL,
+                    identidades  INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE INDEX IF NOT EXISTS idx_face_expert_casos_estado
+                    ON face_expert_casos(estado);
 
                 -- Ocorrências/pre-registos recolhidos em campo pela app Android.
                 CREATE TABLE IF NOT EXISTS ocorrencias (
@@ -254,7 +311,7 @@ namespace Sibinac.Api.Data
             if (Convert.ToInt32(cmd.ExecuteScalar()) > 0) return;
 
             cmd.CommandText = @"
-                INSERT INTO usuarios (username, password_hash, nome, perfil, email)
+                INSERT OR IGNORE INTO usuarios (username, password_hash, nome, perfil, email)
                 VALUES (@u, @h, @n, @p, @e);";
             cmd.Parameters.AddWithValue("@u", "admin");
             cmd.Parameters.AddWithValue("@h", HashPassword("Sibinac@2026"));
@@ -583,15 +640,6 @@ namespace Sibinac.Api.Data
             Inicializar();
             using var conn = Open();
 
-            using (var cmd = conn.CreateCommand())
-            {
-                cmd.CommandText = "SELECT * FROM ocorrencias WHERE id = @id;";
-                cmd.Parameters.AddWithValue("@id", id);
-                using var reader = cmd.ExecuteReader();
-                if (reader.Read())
-                    return (LinhaParaDicionario(reader), true);
-            }
-
             var agora = Agora();
             using (var tx = conn.BeginTransaction())
             {
@@ -609,7 +657,8 @@ namespace Sibinac.Api.Data
                         (@id, @tipo, @titulo, @nr, @unidade, @obs,
                          @lat, @lon, @prec, @prio,
                          @fotoNome, @fotoPath, @fotoBytes, 'Pendente de Revisão',
-                         @uid, @username, @criado, @agora, @agora);";
+                         @uid, @username, @criado, @agora, @agora)
+                        ON CONFLICT(id) DO NOTHING;";
                     cmd.Parameters.AddWithValue("@id", id);
                     cmd.Parameters.AddWithValue("@tipo", (object?)tipo ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@titulo", (object?)titulo ?? DBNull.Value);
@@ -627,7 +676,13 @@ namespace Sibinac.Api.Data
                     cmd.Parameters.AddWithValue("@username", (object?)username ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@criado", (object?)criadoEmDispositivo ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@agora", agora);
-                    cmd.ExecuteNonQuery();
+                    if (cmd.ExecuteNonQuery() == 0)
+                    {
+                        tx.Rollback();
+                        var existente = ObterOcorrenciaMobile(conn, id);
+                        return (existente ?? new Dictionary<string, object?> { ["id"] = id }, true);
+                    }
+
                 }
 
                 using (var cmd = conn.CreateCommand())
@@ -1370,6 +1425,44 @@ namespace Sibinac.Api.Data
         // ------------------------------------------------------------------
         // Helpers
         // ------------------------------------------------------------------
+
+        public static List<Dictionary<string, object?>> ListarCasosFaceExpert()
+        {
+            Inicializar();
+            using var conn = Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = @"
+                SELECT codigo, tipo, estado, prioridade, responsavel, origem, criado_em, identidades
+                FROM face_expert_casos
+                ORDER BY criado_em DESC;";
+            using var reader = cmd.ExecuteReader();
+            var casos = new List<Dictionary<string, object?>>();
+            while (reader.Read()) casos.Add(LinhaParaDicionario(reader));
+            return casos;
+        }
+
+        public static bool RegistarCasoFaceExpert(
+            string codigo, string tipo, string estado, string prioridade,
+            string responsavel, string origem, string criadoEm)
+        {
+            Inicializar();
+            using var conn = Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = @"
+                INSERT INTO face_expert_casos
+                    (codigo, tipo, estado, prioridade, responsavel, origem, criado_em, identidades)
+                VALUES
+                    (@codigo, @tipo, @estado, @prioridade, @responsavel, @origem, @criado_em, 0)
+                ON CONFLICT(codigo) DO NOTHING;";
+            cmd.Parameters.AddWithValue("@codigo", codigo);
+            cmd.Parameters.AddWithValue("@tipo", tipo);
+            cmd.Parameters.AddWithValue("@estado", estado);
+            cmd.Parameters.AddWithValue("@prioridade", prioridade);
+            cmd.Parameters.AddWithValue("@responsavel", responsavel);
+            cmd.Parameters.AddWithValue("@origem", origem);
+            cmd.Parameters.AddWithValue("@criado_em", criadoEm);
+            return cmd.ExecuteNonQuery() == 1;
+        }
 
         public static string HashPassword(string? password)
         {

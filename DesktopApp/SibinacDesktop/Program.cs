@@ -8,40 +8,60 @@ namespace SibinacDesktop;
 
 internal static class Program
 {
-	private static readonly HashSet<Control> _cursorMaoAplicado = new HashSet<Control>();
+    private static readonly HashSet<Control> _cursorMaoAplicado = new HashSet<Control>();
 
-	[STAThread]
-	private static void Main()
-	{
-		Application.EnableVisualStyles();
-		Application.SetCompatibleTextRenderingDefault(defaultValue: false);
-		Application.Idle += AplicarCursorMaoGlobal;
-		AuthApiService authApi = new AuthApiService();
-		using SplashScreenForm splashScreenForm = new SplashScreenForm
-		{
-			AuthApi = authApi
-		};
-		splashScreenForm.Show();
-		Application.Run(new MenuLateralForm(authApi));
-	}
+    [STAThread]
+    private static void Main()
+    {
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(defaultValue: false);
+        Application.Idle += AplicarCursorMaoGlobal;
 
-	private static void AplicarCursorMaoGlobal(object sender, EventArgs e)
-	{
-		foreach (Form openForm in Application.OpenForms)
-		{
-			AplicarCursorMao(openForm);
-		}
-	}
+        try
+        {
+            using AuthApiService authApi = new AuthApiService();
+            using ServidoresLocais servidoresLocais = new ServidoresLocais();
+            using MenuLateralForm menuLateral = new MenuLateralForm(authApi);
+            menuLateral.Show();
 
-	private static void AplicarCursorMao(Control raiz)
-	{
-		foreach (Control control in raiz.Controls)
-		{
-			if (control is Button && _cursorMaoAplicado.Add(control))
-			{
-				control.Cursor = Cursors.Hand;
-			}
-			AplicarCursorMao(control);
-		}
-	}
+            DialogResult resultadoSplash;
+            using (SplashScreenForm splashScreenForm = new SplashScreenForm
+            {
+                AuthApi = authApi,
+                ServidoresLocais = servidoresLocais
+            })
+            {
+                resultadoSplash = splashScreenForm.ShowDialog();
+            }
+
+            if (resultadoSplash == DialogResult.OK && authApi.UtilizadorWeb != null)
+            {
+                Application.Run(menuLateral);
+            }
+        }
+        finally
+        {
+            Application.Idle -= AplicarCursorMaoGlobal;
+        }
+    }
+
+    private static void AplicarCursorMaoGlobal(object sender, EventArgs e)
+    {
+        foreach (Form openForm in Application.OpenForms)
+        {
+            AplicarCursorMao(openForm);
+        }
+    }
+
+    private static void AplicarCursorMao(Control raiz)
+    {
+        foreach (Control control in raiz.Controls)
+        {
+            if (control is Button && control.Enabled && _cursorMaoAplicado.Add(control))
+            {
+                control.Cursor = Cursors.Hand;
+            }
+            AplicarCursorMao(control);
+        }
+    }
 }

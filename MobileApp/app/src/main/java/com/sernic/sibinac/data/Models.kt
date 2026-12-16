@@ -37,14 +37,12 @@ data class LocalizacaoData(
 
 class Prefs(context: Context) {
     private val prefs = context.getSharedPreferences("sibinac_mobile", Context.MODE_PRIVATE)
+    private val urlServidorPredefinido = "http://10.0.2.2:5080"
 
     var serverUrl: String
         get() {
-            val guardado = prefs.getString("server_url", null)
-            // 10.0.2.2 só funciona no emulador — num telemóvel físico é preciso o IP da rede local
-            return if (guardado.isNullOrBlank() || guardado.contains("10.0.2.2"))
-                "http://192.168.1.140:5080"
-            else guardado.trim().trimEnd('/')
+            val guardado = prefs.getString("server_url", null)?.trim()?.trimEnd('/')
+            return if (guardado.isNullOrBlank()) urlServidorPredefinido else guardado
         }
         set(value) = prefs.edit().putString("server_url", value.trim().trimEnd('/')).apply()
 

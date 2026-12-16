@@ -4,12 +4,13 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Reflection;
 using System.Windows.Forms;
+using SibinacDesktop.Controls;
 using SibinacDesktop.Models;
 using SibinacDesktop.Services;
 
 namespace SibinacDesktop.Forms.Main;
 
-public class DesktopAutForm : Form
+public partial class DesktopAutForm : Form
 {
 	private readonly ModuloSistema _modulo;
 
@@ -23,23 +24,23 @@ public class DesktopAutForm : Form
 
 	private bool _cancelarHover;
 
-	private static readonly Color CorAzulInstitucional = Color.FromArgb(2, 132, 199);
+	private static readonly Color CorAzulInstitucional = Paleta.Vermelho;
 
-	private static readonly Color CorAzulHover = Color.FromArgb(3, 105, 161);
+	private static readonly Color CorAzulHover = Paleta.VermelhoEscuro;
 
-	private static readonly Color CorAzulDestaque = Color.FromArgb(29, 91, 140);
+	private static readonly Color CorAzulDestaque = Paleta.VermelhoEscuro;
 
-	private static readonly Color CorFundoClaro = Color.FromArgb(241, 244, 248);
+	private static readonly Color CorFundoClaro = Paleta.FundoAvinado;
 
-	private static readonly Color CorLinhasFundo = Color.FromArgb(203, 213, 225);
+	private static readonly Color CorLinhasFundo = Paleta.Borda;
 
-	private static readonly Color CorBordaSuave = Color.FromArgb(203, 213, 225);
+	private static readonly Color CorBordaSuave = Paleta.Borda;
 
-	private static readonly Color CorBordaFoco = Color.FromArgb(2, 132, 199);
+	private static readonly Color CorBordaFoco = Paleta.Dourado;
 
-	private static readonly Color CorBotaoSecundario = Color.FromArgb(233, 238, 244);
+	private static readonly Color CorBotaoSecundario = Paleta.FundoSuave;
 
-	private static readonly Color CorBotaoSecundarioHover = Color.FromArgb(226, 231, 238);
+	private static readonly Color CorBotaoSecundarioHover = Paleta.FundoAvinado;
 
 	private IContainer components;
 
@@ -95,6 +96,8 @@ public class DesktopAutForm : Form
 		_utilizadorWeb = utilizadorWeb;
 		InitializeComponent();
 		ConfigurarEstiloVisual();
+		EstiloSibinac.AplicarBase(this);
+		ConfirmacaoFecho.Registar(this);
 	}
 
 	public void ConfigurarArea(Rectangle area)
@@ -102,6 +105,8 @@ public class DesktopAutForm : Form
 		StartPosition = FormStartPosition.Manual;
 		Location = area.Location;
 		Size = area.Size;
+		MinimumSize = new Size(Math.Min(720, area.Width), Math.Min(480, area.Height));
+		MaximumSize = area.Size;
 		AplicarArredondamentos();
 	}
 
@@ -266,6 +271,7 @@ public class DesktopAutForm : Form
 			if (DatabaseService.ValidarSegundaAutenticacao(username, text))
 			{
 				DialogResult = DialogResult.OK;
+				ConfirmacaoFecho.IgnorarProximoFecho(this);
 				Close();
 				return;
 			}
@@ -291,6 +297,7 @@ public class DesktopAutForm : Form
 	private void btnCancelar_Click(object sender, EventArgs e)
 	{
 		DialogResult = DialogResult.Cancel;
+		ConfirmacaoFecho.IgnorarProximoFecho(this);
 		Close();
 	}
 
@@ -487,7 +494,7 @@ public class DesktopAutForm : Form
 		g.DrawLine(pen, r.Right - 1, r.Y + 8, r.Right - 1, r.Y + 11);
 	}
 
-	protected override void Dispose(bool disposing)
+	private void DisposeLegacy(bool disposing)
 	{
 		if (disposing && components != null)
 		{
@@ -496,7 +503,7 @@ public class DesktopAutForm : Form
 		base.Dispose(disposing);
 	}
 
-	private void InitializeComponent()
+	private void InitializeComponentLegacy()
 	{
 		System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(SibinacDesktop.Forms.Main.DesktopAutForm));
 		this.tblCentro = new System.Windows.Forms.TableLayoutPanel();

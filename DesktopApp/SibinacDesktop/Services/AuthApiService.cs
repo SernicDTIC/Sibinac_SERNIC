@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -52,35 +53,49 @@ namespace SibinacDesktop.Services
 
             DatabaseService.Inicializar();
 
-            _listener = new TcpListener(IPAddress.Loopback, _porta);
-            _listener.Start();
-
             _cts = new CancellationTokenSource();
+            var listener = new TcpListener(IPAddress.Loopback, _porta);
+            listener.Start();
+            _listener = listener;
             _emExecucao = true;
 
-            Task.Run(() => Loop(_cts.Token));
+            Task.Run(() => Loop(listener, _cts.Token));
         }
 
-        private async Task Loop(CancellationToken ct)
+        private async Task Loop(TcpListener listener, CancellationToken ct)
         {
+            if (listener == null) return;
+
             while (_emExecucao && !ct.IsCancellationRequested)
             {
-                TcpClient client;
+                TcpClient client = null;
                 try
                 {
-                    client = await _listener.AcceptTcpClientAsync();
+                    client = await listener.AcceptTcpClientAsync();
                 }
-                catch
+                catch (ObjectDisposedException)
                 {
                     break;
                 }
+                catch (InvalidOperationException)
+                {
+                    break;
+                }
+                catch (SocketException)
+                {
+                    if (ct.IsCancellationRequested) break;
+                    continue;
+                }
 
-                _ = Task.Run(() => ProcessarCliente(client));
+                if (client != null)
+                    _ = Task.Run(() => ProcessarCliente(client));
             }
         }
 
         private void ProcessarCliente(TcpClient client)
         {
+            if (client == null) return;
+
             try
             {
                 using (client)
@@ -94,7 +109,12 @@ namespace SibinacDesktop.Services
                     stream.Write(buffer, 0, buffer.Length);
                 }
             }
-            catch { }
+            catch (IOException)
+            {
+            }
+            catch (ObjectDisposedException)
+            {
+            }
         }
 
         private class PedidoHttp
@@ -292,7 +312,8 @@ namespace SibinacDesktop.Services
         {
             _emExecucao = false;
             try { _cts?.Cancel(); } catch { }
-            try { _listener?.Stop(); } catch { }
+            try { _listener?.Stop(); } catch (ObjectDisposedException) { }
+            _listener = null;
         }
     }
 }

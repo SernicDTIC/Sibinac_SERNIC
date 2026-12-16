@@ -7,22 +7,23 @@ using System.Linq;
 using System.Net;
 using System.Reflection;
 using System.Windows.Forms;
+using SibinacDesktop.Controls;
 using SibinacDesktop.Models;
 using SibinacDesktop.Services;
 
 namespace SibinacDesktop.Forms.Main;
 
-public class MenuLateralForm : Form
+public partial class MenuLateralForm : Form
 {
-	private static readonly Color CorTopoAbas = Color.FromArgb(233, 238, 243);
+	private static readonly Color CorTopoAbas = SibinacDesktop.Controls.Paleta.FundoAvinado;
 
-	private static readonly Color CorAbasAtiva = Color.White;
+	private static readonly Color CorAbasAtiva = SibinacDesktop.Controls.Paleta.Dourado;
 
-	private static readonly Color CorFundoSidebar = Color.FromArgb(11, 45, 90);
+	private static readonly Color CorFundoSidebar = SibinacDesktop.Controls.Paleta.CastanhoPetroleo;
 
-	private static readonly Color CorFundoSidebarAtivo = Color.FromArgb(245, 197, 24);
+	private static readonly Color CorFundoSidebarAtivo = SibinacDesktop.Controls.Paleta.Vermelho;
 
-	private const int LarguraForm = 150;
+	private const int LarguraForm = AreaAplicacao.LarguraAppBar;
 
 	private readonly AuthApiService _authApi;
 
@@ -55,10 +56,15 @@ public class MenuLateralForm : Form
 			new ModuloSistema("PES-PER-LAT", "Perito Latentes", "Módulo de análise de perito em latentes.", "\ue77b"),
 			new ModuloSistema("PES-PAG-PRIN", "Página Principal", "Acesso à página principal de pessoa.", "\ue80f"),
 			new ModuloSistema("PES-COMP-REG", "Comparar Registo", "Comparação de registos de pessoa.", "\ue8c8")
+		},
+		["Ao Vivo"] = new List<ModuloSistema>
+		{
+			new ModuloSistema("VIVO-PAG-PRIN", "Página Principal", "Painel de entrada do módulo Ao Vivo.", "\ue80f"),
+			new ModuloSistema("VIVO-AQUIS-LIVE", "Aquisição ao Vivo", "Captura biométrica e audiovisual em tempo real.", "\ue960"),
+			new ModuloSistema("VIVO-FACE-EXPERT", "Face Expert", "Análise avançada e comparação facial em tempo real.", "\ue77b"),
+			new ModuloSistema("VIVO-MONIT-TEMP", "Monitorização em Tempo Real", "Acompanhamento contínuo de sessões e eventos ao vivo.", "\ue9d9")
 		}
 	};
-
-	private IContainer components;
 
 	private Panel pnlSidebar;
 
@@ -69,6 +75,8 @@ public class MenuLateralForm : Form
 	private BotaoMenuLateral btnCatLatente;
 
 	private BotaoMenuLateral btnCatPessoa;
+
+	private BotaoMenuLateral btnCatAoVivo;
 
 	private FlowLayoutPanel menuFlowlayout;
 
@@ -91,10 +99,12 @@ public class MenuLateralForm : Form
 	public MenuLateralForm()
 	{
 		InitializeComponent();
+		EstiloSibinac.AplicarBase(this);
 		ConfigurarRenderizacao();
 		_slotsOpcoes = new BotaoMenuLateral[4] { btnOptPaginaPrincipal, btnOptManutencaoDados, btnOptVisualizadorCentral, btnOptPreferenciasUsuario };
 		VincularModulosAosBotoes("Gerenciador");
 		AtualizarEstadoCategorias();
+		ConfirmacaoFecho.Registar(this);
 	}
 
 	private void ConfigurarRenderizacao()
@@ -105,8 +115,14 @@ public class MenuLateralForm : Form
 		HabilitarDoubleBuffer(menuFlowlayout);
 		HabilitarDoubleBuffer(pnlCategorias);
 		HabilitarDoubleBuffer(pnlRodape);
+		FormBorderStyle = FormBorderStyle.None;
+		ShowInTaskbar = false;
 		pnlSidebar.BackColor = CorFundoSidebar;
 		menuFlowlayout.BackColor = CorFundoSidebar;
+		foreach (BotaoMenuLateral botao in _slotsOpcoes ?? Array.Empty<BotaoMenuLateral>())
+		{
+			botao.Width = LarguraForm - 20;
+		}
 	}
 
 	private static void HabilitarDoubleBuffer(Control control)
@@ -140,10 +156,11 @@ public class MenuLateralForm : Form
 		Rectangle workingArea = Screen.FromPoint(Point.Empty).WorkingArea;
 		StartPosition = FormStartPosition.Manual;
 		WindowState = FormWindowState.Normal;
+		TopMost = true;
 		Location = new Point(workingArea.Left, workingArea.Top);
-		Size = new Size(150, workingArea.Height);
-		MinimumSize = new Size(150, 400);
-		MaximumSize = new Size(150, workingArea.Height);
+		Size = new Size(LarguraForm, workingArea.Height);
+		MinimumSize = new Size(LarguraForm, 400);
+		MaximumSize = new Size(LarguraForm, workingArea.Height);
 	}
 
 	protected override void OnResize(EventArgs e)
@@ -152,9 +169,9 @@ public class MenuLateralForm : Form
 		if (!DesignMode && IsHandleCreated && WindowState != FormWindowState.Minimized)
 		{
 			Rectangle workingArea = Screen.FromPoint(Location).WorkingArea;
-			if (Width != 150)
+			if (Width != LarguraForm)
 			{
-				Width = 150;
+				Width = LarguraForm;
 			}
 			if (Left != workingArea.Left)
 			{
@@ -188,6 +205,7 @@ public class MenuLateralForm : Form
 			AtualizarEstiloBotaoCategoria(btnCatGerenciador, categoria == "Gerenciador");
 			AtualizarEstiloBotaoCategoria(btnCatLatente, categoria == "Latente");
 			AtualizarEstiloBotaoCategoria(btnCatPessoa, categoria == "Pessoa");
+			AtualizarEstiloBotaoCategoria(btnCatAoVivo, categoria == "Ao Vivo");
 			VincularModulosAosBotoes(categoria);
 			AtualizarDisponibilidadeOpcoes();
 		}
@@ -195,23 +213,33 @@ public class MenuLateralForm : Form
 
 	private List<ModuloSistema> ModulosVisiveis(string categoria)
 	{
-		int nivel = _authApi?.UtilizadorWeb?.Nivel ?? 1;
+		if (_authApi?.UtilizadorWeb == null)
+		{
+			return OpcoesPorCategoria[categoria].ToList();
+		}
+
+		int nivel = _authApi.UtilizadorWeb.Nivel;
 		return OpcoesPorCategoria[categoria].Where((ModuloSistema m) => Acesso.PodeVerModulo(m, nivel)).ToList();
 	}
 
 	private void AtualizarEstadoCategorias()
 	{
+		bool autenticado = _authApi?.UtilizadorWeb != null;
 		if (btnCatGerenciador != null)
 		{
-			btnCatGerenciador.Enabled = ModulosVisiveis("Gerenciador").Count > 0;
+			btnCatGerenciador.Enabled = autenticado && ModulosVisiveis("Gerenciador").Count > 0;
 		}
 		if (btnCatLatente != null)
 		{
-			btnCatLatente.Enabled = ModulosVisiveis("Latente").Count > 0;
+			btnCatLatente.Enabled = autenticado && ModulosVisiveis("Latente").Count > 0;
 		}
 		if (btnCatPessoa != null)
 		{
-			btnCatPessoa.Enabled = ModulosVisiveis("Pessoa").Count > 0;
+			btnCatPessoa.Enabled = autenticado && ModulosVisiveis("Pessoa").Count > 0;
+		}
+		if (btnCatAoVivo != null)
+		{
+			btnCatAoVivo.Enabled = autenticado && ModulosVisiveis("Ao Vivo").Count > 0;
 		}
 	}
 
@@ -299,6 +327,7 @@ public class MenuLateralForm : Form
 	{
 		if (_splashModulo != null && !_splashModulo.IsDisposed)
 		{
+			ConfirmacaoFecho.IgnorarProximoFecho(_splashModulo);
 			_splashModulo.Close();
 			_splashModulo = null;
 		}
@@ -324,6 +353,7 @@ public class MenuLateralForm : Form
 	private void AtualizarEstadoSessao()
 	{
 		Usuario usuario = _authApi?.UtilizadorWeb;
+		btnSair.Enabled = usuario != null;
 		if (usuario == null)
 		{
 			lblUtilizador.Text = "Visitante";
@@ -334,6 +364,8 @@ public class MenuLateralForm : Form
 			lblUtilizador.Text = usuario.NomeExibicao;
 			lblEstadoSessao.Text = usuario.Perfil;
 		}
+		AtualizarEstadoCategorias();
+		AtualizarDisponibilidadeOpcoes();
 	}
 
 	private void btnSair_Click(object sender, EventArgs e)
@@ -343,10 +375,11 @@ public class MenuLateralForm : Form
 
 	private void ConfirmarSaida()
 	{
-		if (MessageBox.Show("Deseja terminar a sessão do SIBINAC?", "SIBINAC — Terminar Sessão", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
-		{
+		if (ConfirmacaoFecho.Perguntar(
+			this,
+			"Terminar sessão",
+			"Deseja terminar a sessão e fechar o SIBINAC?") != DialogResult.Yes)
 			return;
-		}
 		try
 		{
 			using WebClient webClient = new WebClient();
@@ -355,6 +388,7 @@ public class MenuLateralForm : Form
 		catch
 		{
 		}
+		ConfirmacaoFecho.IgnorarProximoFecho(this);
 		Close();
 	}
 
@@ -397,7 +431,7 @@ public class MenuLateralForm : Form
 		}
 	}
 
-	protected override void Dispose(bool disposing)
+	private void DisposeLegacy(bool disposing)
 	{
 		if (disposing && components != null)
 		{
@@ -406,7 +440,7 @@ public class MenuLateralForm : Form
 		base.Dispose(disposing);
 	}
 
-	private void InitializeComponent()
+	private void InitializeComponentLegacy()
 	{
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MenuLateralForm));
             this.pnlSidebar = new System.Windows.Forms.Panel();

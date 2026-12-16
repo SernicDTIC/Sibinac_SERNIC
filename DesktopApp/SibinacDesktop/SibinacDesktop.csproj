@@ -14,6 +14,7 @@
     <Deterministic>true</Deterministic>
     <LangVersion>latest</LangVersion>
     <Prefer32Bit>true</Prefer32Bit>
+    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -43,31 +44,119 @@
     <Reference Include="System.Core" />
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="UIAutomationClient" />
+    <Reference Include="UIAutomationTypes" />
     <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
     <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Resources.Extensions">
+      <HintPath>$(NuGetPackageRoot)system.resources.extensions\8.0.0\lib\net462\System.Resources.Extensions.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Microsoft.Data.Sqlite">
+      <HintPath>$(NuGetPackageRoot)microsoft.data.sqlite.core\8.0.10\lib\netstandard2.0\Microsoft.Data.Sqlite.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="SQLitePCLRaw.core">
+      <HintPath>$(NuGetPackageRoot)sqlitepclraw.core\2.1.6\lib\netstandard2.0\SQLitePCLRaw.core.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="SQLitePCLRaw.batteries_v2">
+      <HintPath>$(NuGetPackageRoot)sqlitepclraw.bundle_e_sqlite3\2.1.6\lib\net461\SQLitePCLRaw.batteries_v2.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="SQLitePCLRaw.provider.dynamic_cdecl">
+      <HintPath>$(NuGetPackageRoot)sqlitepclraw.provider.dynamic_cdecl\2.1.6\lib\netstandard2.0\SQLitePCLRaw.provider.dynamic_cdecl.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="NTwain">
+      <HintPath>$(NuGetPackageRoot)ntwain\3.7.6\lib\net462\NTwain.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.10" />
     <PackageReference Include="NTwain" Version="3.7.6" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.6" />
+    <PackageReference Include="System.Resources.Extensions" Version="8.0.0" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Forms\Pericia\EditorImpressaoForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Pericia\EditorImpressaoForm.Designer.cs">
+      <DependentUpon>EditorImpressaoForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Pericia\PericiaModels.cs" />
+    <Compile Include="Forms\Pericia\PeritoDashboardForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Pericia\PeritoDashboardForm.Designer.cs">
+      <DependentUpon>PeritoDashboardForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Pericia\AnalisePericialForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Pericia\AnalisePericialForm.Designer.cs">
+      <DependentUpon>AnalisePericialForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Pericia\ComparacaoBiometricaForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Pericia\ComparacaoBiometricaForm.Designer.cs">
+      <DependentUpon>ComparacaoBiometricaForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Pericia\DetalhesTransacaoForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Pericia\DetalhesTransacaoForm.Designer.cs">
+      <DependentUpon>DetalhesTransacaoForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Pericia\ParametrosPesquisaForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Pericia\ParametrosPesquisaForm.Designer.cs">
+      <DependentUpon>ParametrosPesquisaForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\Paleta.cs" />
+    <Compile Include="Controls\EstiloSibinac.cs" />
     <Compile Include="Program.cs" />
-    <Compile Include="SplashScreenForm.cs">
+    <Compile Include="Services\ServidoresLocais.cs" />
+    <Compile Include="Services\ConfirmacaoFecho.cs" />
+    <Compile Include="Forms\Main\SplashScreenForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Popups\FormIntroduzirId.cs">
+    <Compile Include="Forms\Main\FormPopupConfirmacao.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Popups\FormIntroduzirId.Designer.cs">
+    <Compile Include="Forms\Main\FormPopupConfirmacao.Designer.cs">
+      <DependentUpon>FormPopupConfirmacao.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Latente\FormIntroduzirId.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Latente\FormIntroduzirId.Designer.cs">
       <DependentUpon>FormIntroduzirId.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Latente\FormSubmissaoBoletim.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Latente\FormSubmissaoBoletim.Designer.cs">
+      <DependentUpon>FormSubmissaoBoletim.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\Main\BotaoMenuLateral.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Forms\Main\MenuLateralForm.Designer.cs">
+      <DependentUpon>MenuLateralForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\Main\DesktopAutForm.cs">
       <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Main\DesktopAutForm.Designer.cs">
+      <DependentUpon>DesktopAutForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\Main\MenuLateralForm.cs">
       <SubType>Form</SubType>
@@ -75,29 +164,58 @@
     <Compile Include="Forms\Main\SplashScreenModulo.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Forms\Main\SplashScreenModulo.Designer.cs">
+      <DependentUpon>SplashScreenModulo.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\Main\TipoIconeMenu.cs" />
-    <Compile Include="Forms\Modules\CardButton.cs">
+    <Compile Include="Forms\Latente\CardButton.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="Forms\Modules\FormCapturaBoletim.cs">
+    <Compile Include="Forms\Latente\FormCapturaBoletim.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Forms\Modules\FormPaginaPrincipal.cs">
+    <Compile Include="Forms\Latente\FormCapturaBoletim.Designer.cs">
+      <DependentUpon>FormCapturaBoletim.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\AoVivo\FaceExpert\FormExpert.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Forms\Modules\FormSelecaoWorkflow.cs">
+    <Compile Include="Forms\AoVivo\FaceExpert\FormExpert.Designer.cs">
+      <DependentUpon>FormExpert.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\AoVivo\FaceExpert\FormNovoCaso.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Forms\Modules\ModuloForm.cs">
+    <Compile Include="Forms\AoVivo\FaceExpert\FormNovoCaso.Designer.cs">
+      <DependentUpon>FormNovoCaso.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\AoVivo\FaceExpert\FormDetalhesCaso.cs">
       <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\AoVivo\FaceExpert\FormDetalhesCaso.Designer.cs">
+      <DependentUpon>FormDetalhesCaso.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Dashboard\FormPaginaPrincipal.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Dashboard\FormPaginaPrincipal.Designer.cs">
+      <DependentUpon>FormPaginaPrincipal.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Latente\FormSelecaoWorkflow.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Latente\FormSelecaoWorkflow.Designer.cs">
+      <DependentUpon>FormSelecaoWorkflow.cs</DependentUpon>
     </Compile>
     <Compile Include="Models\Acesso.cs" />
     <Compile Include="Models\BoletimCaptura.cs" />
+    <Compile Include="Models\CasoFaceExpert.cs" />
     <Compile Include="Models\ModuloSistema.cs" />
     <Compile Include="Models\Usuario.cs" />
     <Compile Include="Services\AuthApiService.cs" />
     <Compile Include="Services\DatabaseService.cs" />
     <Compile Include="Services\MinimizarNavegador.cs" />
+    <Compile Include="Services\BrowserTabManager.cs" />
     <Compile Include="Services\ResultadoDigitalizacao.cs" />
     <Compile Include="Services\ScannerService.cs" />
     <Compile Include="Database\InicializadorDeBaseDeDados.cs" />
@@ -116,16 +234,46 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <Compile Include="Forms\Main\SplashScreenForm.Designer.cs">
+      <DependentUpon>SplashScreenForm.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="SplashScreenForm.resx" />
+    <EmbeddedResource Include="Forms\AoVivo\FaceExpert\FormExpert.resx">
+      <DependentUpon>FormExpert.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Main\FormPopupConfirmacao.resx">
+      <DependentUpon>FormPopupConfirmacao.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Pericia\AnalisePericialForm.resx">
+      <DependentUpon>AnalisePericialForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Pericia\EditorImpressaoForm.resx">
+      <DependentUpon>EditorImpressaoForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Pericia\PeritoDashboardForm.resx">
+      <DependentUpon>PeritoDashboardForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Pericia\ComparacaoBiometricaForm.resx">
+      <DependentUpon>ComparacaoBiometricaForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Pericia\DetalhesTransacaoForm.resx">
+      <DependentUpon>DetalhesTransacaoForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Pericia\ParametrosPesquisaForm.resx">
+      <DependentUpon>ParametrosPesquisaForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Latente\FormSubmissaoBoletim.resx">
+      <DependentUpon>FormSubmissaoBoletim.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Main\SplashScreenForm.resx" />
     <EmbeddedResource Include="Forms\Main\DesktopAutForm.resx" />
     <EmbeddedResource Include="Forms\Main\MenuLateralForm.resx" />
     <EmbeddedResource Include="Forms\Main\SplashScreenModulo.resx" />
-    <EmbeddedResource Include="Forms\Modules\FormCapturaBoletim.resx" />
-    <EmbeddedResource Include="Forms\Modules\FormSelecaoWorkflow.resx" />
-    <EmbeddedResource Include="Popups\FormIntroduzirId.resx">
-      <LogicalName>SibinacDesktop.Forms.Modules.FormIntroduzirId.resources</LogicalName>
+    <EmbeddedResource Include="Forms\Latente\FormCapturaBoletim.resx" />
+    <EmbeddedResource Include="Forms\Latente\FormSelecaoWorkflow.resx" />
+    <EmbeddedResource Include="Forms\Latente\FormIntroduzirId.resx">
+      <LogicalName>SibinacDesktop.Forms.Latente.FormIntroduzirId.resources</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <LogicalName>SibinacDesktop.Properties.Resources.resources</LogicalName>

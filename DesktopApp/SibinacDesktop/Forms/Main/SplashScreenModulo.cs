@@ -5,12 +5,17 @@ using System.Drawing.Drawing2D;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using SibinacDesktop.Forms.Modules;
+using SibinacDesktop.Controls;
+using SibinacDesktop.Forms.AoVivo.FaceExpert;
+using SibinacDesktop.Forms.Dashboard;
+using SibinacDesktop.Forms.Latente;
 using SibinacDesktop.Models;
+using SibinacDesktop.Services;
+using SIBINAC.Pericia;
 
 namespace SibinacDesktop.Forms.Main;
 
-public class SplashScreenModulo : Form
+public partial class SplashScreenModulo : Form
 {
 	private const int LarguraBarraMenu = 132;
 
@@ -46,20 +51,58 @@ public class SplashScreenModulo : Form
 		_utilizador = utilizador;
 		_areaModulo = CalcularAreaModulo();
 		InitializeComponent();
+		EstiloSibinac.AplicarBase(this);
+		StartPosition = FormStartPosition.Manual;
+		Location = new Point(
+			_areaModulo.Left + Math.Max(0, (_areaModulo.Width - Width) / 2),
+			_areaModulo.Top + Math.Max(0, (_areaModulo.Height - Height) / 2));
+		AplicarIdentidadeVisual();
+		Resize += (object s, EventArgs e) => AplicarLayoutCentral();
+		ConfirmacaoFecho.Registar(this);
+	}
+
+	private void AplicarIdentidadeVisual()
+	{
+		BackColor = Paleta.FundoAvinado;
+		pnlBackground.BackColor = Paleta.FundoAvinado;
+		pnlBarraInferior.BackColor = Paleta.CastanhoPetroleo;
+		pnlProgressoAzul.BackColor = Paleta.Vermelho;
+		lblMarcaSernic.ForeColor = Paleta.Vermelho;
+		lblModuloInfo.ForeColor = Paleta.Texto;
+		lblStatus.ForeColor = Paleta.TextoSuave;
+		lblComponenteDetalhe.ForeColor = Paleta.TextoSuave;
+		picLogo.BackColor = Color.Transparent;
+		AplicarLayoutCentral();
+	}
+
+	private void AplicarLayoutCentral()
+	{
+		if (pnlBackground == null || pnlBackground.Width <= 0 || pnlBackground.Height <= 0)
+		{
+			return;
+		}
+		int centroX = pnlBackground.Width / 2;
+		int centroY = (pnlBackground.Height - pnlBarraInferior.Height) / 2;
+		picLogo.Location = new Point(centroX - 210, centroY - 64);
+		lblMarcaSernic.Location = new Point(centroX - 65, centroY - 62);
+		lblModuloInfo.Location = new Point(centroX - 65, centroY + 20);
+		lblStatus.Location = new Point(18, pnlBackground.Height - pnlBarraInferior.Height - 24);
+		lblComponenteDetalhe.Location = new Point(
+			Math.Max(18, pnlBackground.Width - lblComponenteDetalhe.Width - 18),
+			pnlBackground.Height - pnlBarraInferior.Height - 24);
 	}
 
 	private static Rectangle CalcularAreaModulo()
 	{
-		Rectangle workingArea = Screen.FromPoint(Point.Empty).WorkingArea;
-		return new Rectangle(workingArea.Left + 132, width: Math.Max(400, workingArea.Width - 132), y: workingArea.Top, height: workingArea.Height);
+		return AreaAplicacao.ObterAreaUtil(Screen.PrimaryScreen.WorkingArea);
 	}
 
-	private void SplashScreenModulo_Load(object sender, EventArgs e)
+	private async void SplashScreenModulo_Load(object sender, EventArgs e)
 	{
 		Icon = CarregarIcone();
 		ConfigurarTextos();
 		Text = "SERNIC — " + _modulo.Titulo;
-		ExecutarSequenciaAsync();
+		await ExecutarSequenciaAsync();
 	}
 
 	private void ConfigurarTextos()
@@ -99,27 +142,37 @@ public class SplashScreenModulo : Form
 				await AguardarFechoAsync(aut);
 				if (aut.DialogResult != DialogResult.OK)
 				{
-					Close();
+					FecharSemConfirmacao();
 					return;
 				}
 			}
 			Form form = CriarFormularioModulo(_modulo, _utilizador);
+			form.WindowState = FormWindowState.Normal;
 			form.StartPosition = FormStartPosition.Manual;
 			form.Location = _areaModulo.Location;
 			form.Size = _areaModulo.Size;
+			form.MinimumSize = new Size(Math.Min(720, _areaModulo.Width), Math.Min(480, _areaModulo.Height));
+			form.MaximumSize = _areaModulo.Size;
+			ConfirmacaoFecho.Registar(form);
 			form.Show();
-			Close();
+			FecharSemConfirmacao();
 		}
 		catch
 		{
 			try
 			{
-				Close();
+				FecharSemConfirmacao();
 			}
 			catch
 			{
 			}
 		}
+	}
+
+	private void FecharSemConfirmacao()
+	{
+		ConfirmacaoFecho.IgnorarProximoFecho(this);
+		Close();
 	}
 
 	private static Form CriarFormularioModulo(ModuloSistema modulo, Usuario utilizador)
@@ -132,7 +185,15 @@ public class SplashScreenModulo : Form
 		{
 			return new FormSelecaoWorkflow(modulo, utilizador);
 		}
-		return new ModuloForm(modulo, utilizador);
+		if (modulo.Codigo == "PES-PER-LAT" || modulo.Codigo == "LAT-PER-ANA")
+		{
+			return new PeritoDashboardForm(utilizador?.NomeExibicao ?? "Perito SIBINAC");
+		}
+		if (modulo.Codigo == "VIVO-FACE-EXPERT")
+		{
+			return new FormExpert(utilizador);
+		}
+		return new FormPaginaPrincipal(modulo, utilizador);
 	}
 
 	private static Task AguardarFechoAsync(Form form)
@@ -172,7 +233,7 @@ public class SplashScreenModulo : Form
 		}
 	}
 
-	protected override void Dispose(bool disposing)
+	private void DisposeLegacy(bool disposing)
 	{
 		if (disposing && components != null)
 		{
@@ -181,7 +242,7 @@ public class SplashScreenModulo : Form
 		base.Dispose(disposing);
 	}
 
-	private void InitializeComponent()
+	private void InitializeComponentLegacy()
 	{
 		System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(SibinacDesktop.Forms.Main.SplashScreenModulo));
 		this.pnlBackground = new System.Windows.Forms.Panel();
@@ -210,7 +271,7 @@ public class SplashScreenModulo : Form
 		this.pnlBackground.Name = "pnlBackground";
 		this.pnlBackground.Size = new System.Drawing.Size(620, 340);
 		this.pnlBackground.TabIndex = 0;
-		this.pnlBarraInferior.BackColor = System.Drawing.Color.FromArgb(15, 35, 60);
+		this.pnlBarraInferior.BackColor = System.Drawing.Color.FromArgb(40, 25, 18);
 		this.pnlBarraInferior.Controls.Add(this.pnlProgressoAzul);
 		this.pnlBarraInferior.Controls.Add(this.lblPercentual);
 		this.pnlBarraInferior.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -218,7 +279,7 @@ public class SplashScreenModulo : Form
 		this.pnlBarraInferior.Name = "pnlBarraInferior";
 		this.pnlBarraInferior.Size = new System.Drawing.Size(618, 52);
 		this.pnlBarraInferior.TabIndex = 5;
-		this.pnlProgressoAzul.BackColor = System.Drawing.Color.FromArgb(2, 132, 199);
+		this.pnlProgressoAzul.BackColor = System.Drawing.Color.FromArgb(236, 61, 13);
 		this.pnlProgressoAzul.Location = new System.Drawing.Point(0, 24);
 		this.pnlProgressoAzul.Name = "pnlProgressoAzul";
 		this.pnlProgressoAzul.Size = new System.Drawing.Size(0, 28);

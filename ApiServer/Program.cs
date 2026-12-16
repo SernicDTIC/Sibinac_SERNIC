@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Extensions.FileProviders;
 using Sibinac.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +12,11 @@ builder.Services.AddCors(options =>
         .AllowAnyOrigin()
         .AllowAnyMethod()
         .AllowAnyHeader()));
+
+builder.Services.AddHttpClient("desktop-auth", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(2);
+});
 
 var app = builder.Build();
 app.UseCors();
@@ -173,6 +180,25 @@ app.MapPost("/api/auth/login", async (HttpContext ctx) =>
 
 app.MapGet("/api/auth/ping", () => Results.Json(new { success = true }));
 
+app.MapPost("/api/internal/database-check", async (HttpContext ctx) =>
+{
+    if (ctx.Connection.RemoteIpAddress == null ||
+        !System.Net.IPAddress.IsLoopback(ctx.Connection.RemoteIpAddress))
+        return Results.NotFound();
+
+    using var payload = await JsonDocument.ParseAsync(ctx.Request.Body);
+    if (!payload.RootElement.TryGetProperty("databaseId", out var databaseId) ||
+        databaseId.ValueKind != JsonValueKind.String ||
+        string.IsNullOrWhiteSpace(databaseId.GetString()))
+        return Results.Json(new { success = false, erro = "Identificador da base de dados inválido." }, statusCode: 400);
+
+    bool mesmaBase = string.Equals(
+        databaseId.GetString(),
+        Database.ObterIdentificadorBaseDeDados(),
+        StringComparison.Ordinal);
+    return Results.Json(new { success = true, sameDatabase = mesmaBase });
+});
+
 app.MapGet("/api/auth/me", (HttpContext ctx) =>
 {
     var usuario = UtilizadorAutenticado(ctx);
@@ -283,6 +309,45 @@ app.MapGet("/api/imagens/{numeroRegisto}/{slot}", (HttpContext ctx, string numer
 // ---------------------------------------------------------------------
 // App Android — alertas, ocorrências offline e acompanhamento
 // ---------------------------------------------------------------------
+
+app.MapGet("/api/face-expert/casos", (HttpContext ctx) =>
+{
+    var negado = ExigirNivel(ctx, 3, "CONSULTA_CASOS_FACE_EXPERT");
+    if (negado != null) return negado;
+    return Results.Json(new { success = true, casos = Database.ListarCasosFaceExpert() });
+});
+
+app.MapPost("/api/face-expert/casos", async (HttpContext ctx) =>
+{
+    var negado = ExigirNivel(ctx, 3, "CRIAR_CASO_FACE_EXPERT");
+    if (negado != null) return negado;
+
+    var dados = await LerCorpo(ctx);
+    string? codigo = dados != null && dados.TryGetValue("codigo", out var c) ? c.GetString()?.Trim() : null;
+    string? tipo = dados != null && dados.TryGetValue("tipo", out var t) ? t.GetString()?.Trim() : null;
+    string? prioridade = dados != null && dados.TryGetValue("prioridade", out var p) ? p.GetString()?.Trim() : null;
+    string? responsavel = dados != null && dados.TryGetValue("responsavel", out var r) ? r.GetString()?.Trim() : null;
+    string? origem = dados != null && dados.TryGetValue("origem", out var o) ? o.GetString()?.Trim() : null;
+
+    if (string.IsNullOrWhiteSpace(codigo) || codigo.Length > 80 ||
+        string.IsNullOrWhiteSpace(tipo) || tipo.Length > 80 ||
+        string.IsNullOrWhiteSpace(prioridade) || prioridade.Length > 20 ||
+        string.IsNullOrWhiteSpace(responsavel) || responsavel.Length > 120 ||
+        string.IsNullOrWhiteSpace(origem) || origem.Length > 80)
+        return Results.Json(new { success = false, erro = "Os dados obrigatórios do caso são inválidos ou estão incompletos." }, statusCode: 400);
+
+    var criadoEm = Database.Agora();
+    if (!Database.RegistarCasoFaceExpert(codigo, tipo, "Pendente", prioridade, responsavel, origem, criadoEm))
+        return Results.Json(new { success = false, erro = "Já existe um caso com esse código." }, statusCode: 409);
+
+    var usuario = UtilizadorAutenticado(ctx)!;
+    Database.RegistarAuditoria(
+        Convert.ToInt32(usuario["id"]),
+        usuario.TryGetValue("username", out var username) ? username?.ToString() : null,
+        "CASO_FACE_EXPERT_CRIADO",
+        $"codigo={codigo}; origem={origem}");
+    return Results.Json(new { success = true, codigo, estado = "Pendente", criadoEm }, statusCode: 201);
+});
 
 static string? CampoFormulario(IFormCollection form, string nome)
 {
@@ -847,12 +912,66 @@ app.MapPost("/api/mobile/crash", async (HttpContext ctx) =>
         var logsDir = Path.Combine(pasta, "..", "logs");
         Directory.CreateDirectory(logsDir);
         var ficheiro = Path.Combine(logsDir, "crash_mobile.log");
-        var linha = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] user={utilizador?.TryGetValue("username", out var un) == true ? un?.ToString() : "anon"} dev={dispositivo}\n{relatorio}\n\n";
+        var nomeUtilizador = utilizador?.TryGetValue("username", out var un) == true
+            ? un?.ToString()
+            : "anon";
+        var linha = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] user={nomeUtilizador} dev={dispositivo}\n{relatorio}\n\n";
         await File.AppendAllTextAsync(ficheiro, linha);
     }
     catch { /* reporte é best-effort */ }
 
     return Results.Json(new { success = true });
 });
+
+// ---------------------------------------------------------------------
+// Portal web estatico (WebApp/dist) + fallback SPA
+// Permite abrir o portal directamente pela ApiServer (ex.: http://127.0.0.1:5080/login)
+// ---------------------------------------------------------------------
+static string? ResolverWebDist(string contentRoot)
+{
+    var candidatos = new[]
+    {
+        Path.GetFullPath(Path.Combine(contentRoot, "..", "WebApp", "dist")),
+        Path.GetFullPath(Path.Combine(contentRoot, "WebApp", "dist")),
+        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "WebApp", "dist")),
+    };
+
+    foreach (var c in candidatos)
+    {
+        if (File.Exists(Path.Combine(c, "index.html")))
+            return c;
+    }
+    return null;
+}
+
+var webDist = ResolverWebDist(app.Environment.ContentRootPath);
+if (!string.IsNullOrWhiteSpace(webDist))
+{
+    var fileProvider = new PhysicalFileProvider(webDist);
+    app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = fileProvider });
+    app.UseStaticFiles(new StaticFileOptions { FileProvider = fileProvider });
+
+    // Fallback SPA: qualquer rota nao-API devolve o index.html (React/PWA)
+    app.MapFallback(async context =>
+    {
+        var path = context.Request.Path.Value ?? "";
+        if (path.StartsWith("/api", StringComparison.OrdinalIgnoreCase) ||
+            path.StartsWith("/desktop-api", StringComparison.OrdinalIgnoreCase))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            await context.Response.WriteAsJsonAsync(new { success = false, erro = "Endpoint nao encontrado." });
+            return;
+        }
+
+        context.Response.ContentType = "text/html; charset=utf-8";
+        await context.Response.SendFileAsync(Path.Combine(webDist, "index.html"));
+    });
+
+    app.Logger.LogInformation("SIBINAC API - Portal web: {Path}", webDist);
+}
+else
+{
+    app.Logger.LogWarning("SIBINAC API - WebApp/dist nao encontrado. O portal web estatico nao sera servido (use Vite em dev).");
+}
 
 app.Run();

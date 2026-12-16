@@ -40,8 +40,8 @@ namespace SibinacDesktop.Models
 
         /// <summary>
         /// Indica se o nível pode abrir o módulo do menu lateral.
-        /// SuperAdmin vê tudo; Administrador só Manutenção de Dados;
-        /// Expert só a área Pessoa; Operador só Aquisição de Boletim em Latente.
+        /// SuperAdmin vê tudo; Administrador tem manutenção; Expert tem Pessoa e Face Expert;
+        /// Operador tem aquisição/monitorização ao vivo e latentes.
         /// </summary>
         public static bool PodeVerModulo(ModuloSistema modulo, int nivel)
         {
@@ -61,6 +61,16 @@ namespace SibinacDesktop.Models
                 case "PES-PAG-PRIN":
                 case "PES-COMP-REG":
                     return nivel == Expert;
+
+                case "VIVO-PAG-PRIN":
+                    return nivel >= Consulta;
+
+                case "VIVO-AQUIS-LIVE":
+                case "VIVO-MONIT-TEMP":
+                    return nivel >= Operador;
+
+                case "VIVO-FACE-EXPERT":
+                    return nivel >= Expert;
 
                 default:
                     return false;

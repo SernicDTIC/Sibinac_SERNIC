@@ -75,6 +75,13 @@ export default function App() {
     let cancelado = false;
     (async () => {
       try {
+        const url = new URL(window.location.href);
+        const forcarLogout = url.searchParams.get('forceLogout') === '1';
+        if (forcarLogout) {
+          url.searchParams.delete('forceLogout');
+          window.history.replaceState({}, '', url.toString());
+        }
+
         const [sessao, preferencias] = await Promise.all([
           lerSessao().catch(() => null),
           lerCache('preferencias').catch(() => null),
@@ -83,6 +90,31 @@ export default function App() {
         setSessaoCache(sessao);
         if (sessao?.usuario?.username) setUsername(sessao.usuario.username);
         if (preferencias?.username && !sessao?.usuario?.username) setUsername(preferencias.username);
+
+        if (forcarLogout) {
+          let falhaLogout = false;
+          if (getToken()) {
+            try {
+              await apiLogout();
+            } catch {
+              falhaLogout = true;
+            }
+          }
+          setToken(null);
+          localStorage.removeItem(CHAVE_INSTANCIA_DESKTOP);
+          try {
+            await limparSessao();
+          } catch {
+            falhaLogout = true;
+          }
+          if (cancelado) return;
+          setSessaoCache(null);
+          setMensagem(falhaLogout
+            ? 'A sessão local foi removida, mas não foi possível confirmar o logout no serviço. Verifique a ligação antes de autenticar.'
+            : 'A sessão anterior foi terminada. Autentique-se novamente.');
+          setEstado(falhaLogout ? 'erro' : 'form');
+          return;
+        }
 
         // Sessão já existente? Valida o token na API central.
         if (getToken()) {

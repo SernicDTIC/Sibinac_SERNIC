@@ -28,6 +28,7 @@ namespace SibinacDesktop.Services
 
         public event Action<string> EstadoAlterado;
         public event Action<ResultadoDigitalizacao> DigitalizacaoConcluida;
+        public event Action<Image> ImagemEmProcessamento;
 
         public bool TWAINDisponivel
         {
@@ -269,6 +270,7 @@ namespace SibinacDesktop.Services
                 _resolucoes.Add(resolucao);
             }
 
+            ImagemEmProcessamento?.Invoke((Image)imagem.Clone());
             NotificarEstado("Imagem digitalizada (" + imagem.Width + " x " + imagem.Height + ").");
         }
 

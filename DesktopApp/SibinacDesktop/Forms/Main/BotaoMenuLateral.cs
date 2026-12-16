@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
+using SibinacDesktop.Controls;
 
 namespace SibinacDesktop.Forms.Main;
 
@@ -141,7 +142,7 @@ internal class BotaoMenuLateral : Button
 	{
 		g.Clear(CorFundoExterior());
 		Color color = ((BackColor == Color.Transparent) ? Color.FromArgb(15, 35, 60) : BackColor);
-		Color color2 = (Enabled ? color : Misturar(color, Color.Black, 0.3f));
+		Color color2 = (Enabled ? color : Misturar(color, Color.Black, 0.12f));
 		if (_hover)
 		{
 			color2 = Misturar(color2, (Luminancia(color2) > 150f) ? Color.Black : Color.White, 0.1f);
@@ -174,9 +175,9 @@ internal class BotaoMenuLateral : Button
 		}
 		return TipoIcone switch
 		{
-			TipoIconeMenu.Categoria => Color.FromArgb(233, 238, 243), 
-			TipoIconeMenu.Sair => Color.FromArgb(10, 24, 42), 
-			_ => Color.FromArgb(15, 35, 60), 
+			TipoIconeMenu.Categoria => Paleta.FundoAvinado,
+			TipoIconeMenu.Sair => Paleta.CastanhoNoite,
+			_ => Paleta.CastanhoPetroleo,
 		};
 	}
 
@@ -184,16 +185,16 @@ internal class BotaoMenuLateral : Button
 	{
 		if (!Enabled)
 		{
-			return Color.FromArgb(86, 100, 122);
+			return Paleta.BordaForte;
 		}
 		switch (TipoIcone)
 		{
 		case TipoIconeMenu.Opcao:
 			if (!BadgeAtivo)
 			{
-				return Color.FromArgb(58, 84, 116);
+				return Paleta.BordaForte;
 			}
-			return Color.FromArgb(126, 186, 224);
+			return Paleta.Dourado;
 		case TipoIconeMenu.Categoria:
 			if (!(Luminancia(BackColor) > 240f))
 			{
@@ -224,7 +225,7 @@ internal class BotaoMenuLateral : Button
 			}
 			if (bounds.Width > 0 && bounds.Height > 0)
 			{
-				Color foreColor = (Enabled ? ForeColor : SystemColors.GrayText);
+				Color foreColor = (Enabled ? ForeColor : Color.FromArgb(236, 220, 187));
 				TextRenderer.DrawText(g, value, Font, bounds, foreColor, flags);
 			}
 		}
@@ -237,22 +238,22 @@ internal class BotaoMenuLateral : Button
 		Color color;
 		if (Enabled)
 		{
-			color = (BadgeAtivo ? Color.FromArgb(49, 119, 177) : Color.FromArgb(25, 73, 111));
+			color = (BadgeAtivo ? Paleta.Vermelho : Paleta.CastanhoNoite);
 		}
 		else
 		{
-			color = Color.FromArgb(58, 74, 94);
+			color = Color.FromArgb(66, 43, 31);
 		}
 		Color color2;
 		if (Enabled)
 		{
-			color2 = (BadgeAtivo ? Color.FromArgb(139, 196, 232) : Color.FromArgb(82, 116, 154));
+			color2 = (BadgeAtivo ? Paleta.Dourado : Paleta.BordaForte);
 		}
 		else
 		{
-			color2 = Color.FromArgb(92, 108, 130);
+			color2 = Color.FromArgb(138, 108, 72);
 		}
-		Color color3 = (Enabled ? Color.White : Color.FromArgb(176, 190, 206));
+		Color color3 = (Enabled ? Color.White : Color.FromArgb(236, 220, 187));
 		using (GraphicsPath path = CriarCaminhoArredondado(rectangle, 11))
 		{
 			using SolidBrush brush = new SolidBrush(color);

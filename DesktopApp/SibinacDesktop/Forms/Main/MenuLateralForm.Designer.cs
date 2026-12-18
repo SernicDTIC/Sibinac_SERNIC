@@ -37,6 +37,7 @@ namespace SibinacDesktop.Forms.Main
             this.btnOptPreferenciasUsuario = new SibinacDesktop.Forms.Main.BotaoMenuLateral();
             this.pnlRodape = new System.Windows.Forms.Panel();
             this.btnSair = new SibinacDesktop.Forms.Main.BotaoMenuLateral();
+            this.lblBadgeSync = new System.Windows.Forms.Label();
             this.lblEstadoSessao = new System.Windows.Forms.Label();
             this.lblUtilizador = new System.Windows.Forms.Label();
             this.pnlCategorias = new System.Windows.Forms.FlowLayoutPanel();
@@ -75,7 +76,7 @@ namespace SibinacDesktop.Forms.Main
             this.menuFlowlayout.Location = new System.Drawing.Point(0, 118);
             this.menuFlowlayout.Name = "menuFlowlayout";
             this.menuFlowlayout.Padding = new System.Windows.Forms.Padding(6);
-            this.menuFlowlayout.Size = new System.Drawing.Size(154, 650);
+            this.menuFlowlayout.Size = new System.Drawing.Size(154, 624);
             this.menuFlowlayout.TabIndex = 1;
             this.menuFlowlayout.WrapContents = false;
             // 
@@ -171,13 +172,14 @@ namespace SibinacDesktop.Forms.Main
             // 
             this.pnlRodape.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(24)))), ((int)(((byte)(42)))));
             this.pnlRodape.Controls.Add(this.btnSair);
+            this.pnlRodape.Controls.Add(this.lblBadgeSync);
             this.pnlRodape.Controls.Add(this.lblEstadoSessao);
             this.pnlRodape.Controls.Add(this.lblUtilizador);
             this.pnlRodape.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlRodape.Location = new System.Drawing.Point(0, 740);
+            this.pnlRodape.Location = new System.Drawing.Point(0, 714);
             this.pnlRodape.Name = "pnlRodape";
             this.pnlRodape.Padding = new System.Windows.Forms.Padding(6, 4, 6, 4);
-            this.pnlRodape.Size = new System.Drawing.Size(154, 72);
+            this.pnlRodape.Size = new System.Drawing.Size(154, 98);
             this.pnlRodape.TabIndex = 2;
             // 
             // btnSair
@@ -190,15 +192,28 @@ namespace SibinacDesktop.Forms.Main
             this.btnSair.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
             this.btnSair.ForeColor = System.Drawing.Color.White;
             this.btnSair.Icone = "";
-            this.btnSair.Location = new System.Drawing.Point(6, 37);
+            this.btnSair.Location = new System.Drawing.Point(6, 63);
             this.btnSair.Name = "btnSair";
             this.btnSair.Padding = new System.Windows.Forms.Padding(14, 0, 0, 0);
             this.btnSair.Size = new System.Drawing.Size(120, 26);
-            this.btnSair.TabIndex = 2;
+            this.btnSair.TabIndex = 3;
             this.btnSair.Text = "Sair";
             this.btnSair.TipoIcone = SibinacDesktop.Forms.Main.TipoIconeMenu.Sair;
             this.btnSair.UseVisualStyleBackColor = false;
             this.btnSair.Click += new System.EventHandler(this.btnSair_Click);
+            // 
+            // lblBadgeSync
+            // 
+            this.lblBadgeSync.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(101)))), ((int)(((byte)(52)))));
+            this.lblBadgeSync.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblBadgeSync.Font = new System.Drawing.Font("Segoe UI Semibold", 7.25F, System.Drawing.FontStyle.Bold);
+            this.lblBadgeSync.ForeColor = System.Drawing.Color.White;
+            this.lblBadgeSync.Location = new System.Drawing.Point(6, 37);
+            this.lblBadgeSync.Name = "lblBadgeSync";
+            this.lblBadgeSync.Size = new System.Drawing.Size(120, 20);
+            this.lblBadgeSync.TabIndex = 2;
+            this.lblBadgeSync.Text = "● Online";
+            this.lblBadgeSync.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // lblEstadoSessao
             // 

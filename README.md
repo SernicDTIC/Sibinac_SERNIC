@@ -199,14 +199,15 @@ Contagem excluindo pastas geradas e dependências (`node_modules`, `dist`, `bin`
 
 | Sistema | Ficheiros | Linhas de Código |
 |---------|----------:|-----------------:|
-| **DesktopApp** | 95 | **44 843** |
+| **DesktopApp** | 98 | **45 905** |
 | **MobileApp** | 81 | **5 773** |
 | **WebApp** | 18 | **4 290** |
 | **ApiServer** | 4 | **2 193** |
-| **Total (Desktop + Web + Mobile)** | **194** | **54 906** |
-| **Total Geral (incl. ApiServer)** | **198** | **57 099** |
+| **Database** | 1 | **58** |
+| **Total (Desktop + Web + Mobile)** | **197** | **55 968** |
+| **Total Geral (incl. ApiServer e Database)** | **202** | **58 219** |
 
-Ver o detalhamento por extensão e as actualizações recentes em [DOCUMENTACAO.md](DOCUMENTACAO.md).
+Ver o detalhamento por extensão e as actualizações recentes (incluindo fila offline e idempotência no PostgreSQL) em [DOCUMENTACAO.md](DOCUMENTACAO.md).
 
 ## Contactos e Suporte
 

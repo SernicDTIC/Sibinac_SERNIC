@@ -92,9 +92,13 @@ public partial class MenuLateralForm : Form
 
     private BotaoMenuLateral btnSair;
 
+    private Label lblBadgeSync;
+
     private Label lblEstadoSessao;
 
     private Label lblUtilizador;
+
+    private readonly ToolTip _toolTipSync = new ToolTip();
 
     public MenuLateralForm()
     {
@@ -105,6 +109,88 @@ public partial class MenuLateralForm : Form
         VincularModulosAosBotoes("Gerenciador");
         AtualizarEstadoCategorias();
         ConfirmacaoFecho.Registar(this);
+        ConfigurarBadgeSync();
+    }
+
+    private void ConfigurarBadgeSync()
+    {
+        if (lblBadgeSync == null) return;
+        AplicarEstadoSync(OfflineSyncWorker.EstadoAtual);
+        OfflineSyncWorker.EstadoAlterado += OnEstadoSyncAlterado;
+        OfflineQueueService.FilaAlterada += OnFilaOfflineAlterada;
+        lblBadgeSync.Click += (s, e) => OfflineSyncWorker.DispararAgora();
+        FormClosed += (s, e) =>
+        {
+            OfflineSyncWorker.EstadoAlterado -= OnEstadoSyncAlterado;
+            OfflineQueueService.FilaAlterada -= OnFilaOfflineAlterada;
+            _toolTipSync.Dispose();
+        };
+    }
+
+    private void OnEstadoSyncAlterado(EstadoSincronizacao estado)
+    {
+        InvokeIfRequired(() => AplicarEstadoSync(estado));
+    }
+
+    private void OnFilaOfflineAlterada(ResumoFilaOffline resumo)
+    {
+        InvokeIfRequired(() =>
+        {
+            var atual = OfflineSyncWorker.EstadoAtual;
+            AplicarEstadoSync(new EstadoSincronizacao
+            {
+                Online = atual.Online,
+                Sincronizando = atual.Sincronizando,
+                Pendentes = resumo.Pendentes,
+                Conflitos = resumo.Conflitos,
+                Erros = resumo.Erros,
+                UltimaVerificacaoUtc = atual.UltimaVerificacaoUtc
+            });
+        });
+    }
+
+    private void AplicarEstadoSync(EstadoSincronizacao estado)
+    {
+        if (lblBadgeSync == null || lblBadgeSync.IsDisposed || estado == null) return;
+
+        if (estado.Sincronizando)
+        {
+            lblBadgeSync.BackColor = Color.FromArgb(29, 78, 216);
+            lblBadgeSync.ForeColor = Color.White;
+            lblBadgeSync.Text = estado.Pendentes > 0 ? $"↻ Sync ({estado.Pendentes})" : "↻ A sincronizar";
+        }
+        else if (!estado.Online)
+        {
+            lblBadgeSync.BackColor = Color.FromArgb(180, 83, 9);
+            lblBadgeSync.ForeColor = Color.White;
+            lblBadgeSync.Text = estado.Pendentes > 0 ? $"● Offline ({estado.Pendentes})" : "● Offline";
+        }
+        else if (estado.Conflitos > 0)
+        {
+            lblBadgeSync.BackColor = Color.FromArgb(161, 98, 7);
+            lblBadgeSync.ForeColor = Color.White;
+            lblBadgeSync.Text = $"⚠ Conflitos ({estado.Conflitos})";
+        }
+        else if (estado.Erros > 0)
+        {
+            lblBadgeSync.BackColor = Color.FromArgb(185, 28, 28);
+            lblBadgeSync.ForeColor = Color.White;
+            lblBadgeSync.Text = $"! Erros ({estado.Erros})";
+        }
+        else if (estado.Pendentes > 0)
+        {
+            lblBadgeSync.BackColor = Color.FromArgb(30, 64, 175);
+            lblBadgeSync.ForeColor = Color.White;
+            lblBadgeSync.Text = $"● Fila ({estado.Pendentes})";
+        }
+        else
+        {
+            lblBadgeSync.BackColor = Color.FromArgb(22, 101, 52);
+            lblBadgeSync.ForeColor = Color.White;
+            lblBadgeSync.Text = "● Online";
+        }
+
+        _toolTipSync.SetToolTip(lblBadgeSync, estado.ObterTextoBadge() + "\nClique para verificar/sincronizar agora.");
     }
 
     private void ConfigurarRenderizacao()

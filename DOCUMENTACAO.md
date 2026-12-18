@@ -120,14 +120,23 @@ Contagem exacta efectuada em **18/12/2026**, excluindo pastas geradas e dependê
 
 | Sistema | Ficheiros | Linhas de Código | Detalhe por Extensão |
 |---------|----------:|-----------------:|----------------------|
-| **DesktopApp** | 95 | **44 843** | `.cs`: 44 406 (92) · `.csproj`: 398 (1) · `.config`: 39 (2) |
+| **DesktopApp** | 98 | **45 905** | `.cs`: 45 465 (95) · `.csproj`: 401 (1) · `.config`: 39 (2) |
 | **MobileApp** | 81 | **5 773** | `.kt`: 3 350 (18) · `.xml`: 2 335 (57) · `.kts`: 70 (3) · `.properties`: 18 (3) |
 | **WebApp** | 18 | **4 290** | `.jsx`: 2 147 (11) · `.css`: 1 762 (1) · `.js`: 347 (4) · `.json`: 18 (1) · `.html`: 16 (1) |
 | **ApiServer** | 4 | **2 193** | `.cs`: 2 159 (2) · `.json`: 19 (1) · `.csproj`: 15 (1) |
-| **Total (Clientes: Desktop + Web + Mobile)** | **194** | **54 906** | 3 aplicações clientes |
-| **Total Geral (incl. ApiServer)** | **198** | **57 099** | Ecossistema completo SIBINAC |
+| **Database** | 1 | **58** | `.sql`: 58 (1) |
+| **Total (Clientes: Desktop + Web + Mobile)** | **197** | **55 968** | 3 aplicações clientes |
+| **Total Geral (incl. ApiServer e Database)** | **202** | **58 219** | Ecossistema completo SIBINAC |
 
 ## Actualizações Recentes (Dezembro 2026)
+
+### Operação Offline e Idempotência (DesktopApp + PostgreSQL)
+- **Script SQL de Idempotência (`Database/sibinac_sync_idempotencia.sql`):** criação da tabela central `sibinac.tbl_sync_recebido` (`operation_id UUID PRIMARY KEY`) e adição condicional de `client_operation_id UUID` (com índice único) em `tbl_boletim`, `tbl_aquisicao_aovivo` e `tbl_ocorrencia`, evitando duplicações caso a ligação caia a meio do envio.
+- **Fila Offline Persistente (`OfflineQueueService.cs`):** Outbox Pattern sem dependências NuGet adicionais, com escrita JSON atómica em `%LocalAppData%\SIBINAC_SERNIC\FilaOffline\`, imagens PNG guardadas em pastas separadas por operação (sem Base64 no índice), *backoff* exponencial (`30s → 1m → 5m → 15m`) e detecção de falhas de ligação (`EhErroDeConexao`).
+- **Sincronização em Segundo Plano (`OfflineSyncWorker.cs` e `Program.cs`):** worker periódico (`Timer` de 30 s com guarda contra reentrância) iniciado após autenticação e encerrado ao sair da aplicação, enviando operações pendentes por ordem FIFO e publicando o estado de rede/fila.
+- **Boletins Offline (`BoletimOfflineSync.cs` e `FormCapturaBoletim.cs`):** serialização e sincronização do `BoletimCaptura` com idempotência; quando `DatabaseService.RegistarBoletim` falha por erro de rede, o boletim é guardado automaticamente na fila local e agendado para sincronização.
+- **Badge de Estado no Rodapé (`MenuLateralForm`):** indicador `lblBadgeSync` adicionado no `.Designer` dentro de `pnlRodape`, imediatamente antes do botão **Sair**, exibindo `● Online`, `● Offline (N)`, `↻ Sync (N)`, `● Fila (N)`, `⚠ Conflitos (N)` ou `! Erros (N)`; clicar no badge força uma verificação imediata.
+- **Helpers no `DatabaseService.cs`:** adicionados `TestarConexaoRapida`, `EhErroDeConexao`, `GarantirTabelaSyncRecebido`, `OperacaoJaSincronizada` e `RegistarOperacaoSincronizada`.
 
 ### DesktopApp (`SibinacDesktop`)
 - **Persistência e Análise Pericial:** preenchimento de `ImagensBitmap` em `FormCapturaBoletim.cs` e fallback de descodificação Base64 (`*_BOLETIM_INTEGRAL_BASE64`) em `DatabaseService.RegistarBoletim`, garantindo a gravação em disco, em `tbl_imagem` e em `tbl_zona` para exibição correta das impressões recortadas na Análise Pericial.
@@ -149,7 +158,7 @@ Para suporte técnico ou dúvidas sobre a documentação, contacte a equipa de d
 
 ## Versão
 
-**Versão do Sistema**: 1.2  
+**Versão do Sistema**: 1.3  
 **Última Actualização**: 18 de Dezembro de 2026  
 **Estado**: Em desenvolvimento activo
 

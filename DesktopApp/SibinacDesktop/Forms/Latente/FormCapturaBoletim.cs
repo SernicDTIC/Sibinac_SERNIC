@@ -2147,17 +2147,19 @@ public partial class FormCapturaBoletim : Form
 			areaEcra.Top + Math.Max(0, (areaEcra.Height - progresso.Height) / 2));
 		progresso.Show(this);
 
+		BoletimCaptura boletimCaptura = null;
+		int? operadorId = _utilizador?.Id;
+
 		try
 		{
 			AtualizarProgresso(15, "A validar unicidade do registo…");
 			await System.Threading.Tasks.Task.Delay(120);
 
 			AtualizarProgresso(40, "A preparar dados demográficos, imagens e zonas…");
-			BoletimCaptura boletimCaptura = MontarBoletimCaptura();
+			boletimCaptura = MontarBoletimCaptura();
 			await System.Threading.Tasks.Task.Delay(120);
 
 			AtualizarProgresso(70, "A gravar boletim na base de dados…");
-			int? operadorId = _utilizador?.Id;
 			await System.Threading.Tasks.Task.Run(() =>
 			{
 				DatabaseService.RegistarBoletim(boletimCaptura, operadorId, permitirAtualizarExistente: false);
@@ -2180,6 +2182,43 @@ public partial class FormCapturaBoletim : Form
 			if (popup.ShowDialog(this) == DialogResult.Retry)
 			{
 				IniciarNovaAquisicao();
+			}
+		}
+		catch (Exception ex) when (boletimCaptura != null && DatabaseService.EhErroDeConexao(ex))
+		{
+			try
+			{
+				AtualizarProgresso(85, "Sem ligação — a guardar na fila offline local…");
+				var op = await System.Threading.Tasks.Task.Run(() =>
+					BoletimOfflineSync.EnfileirarBoletim(boletimCaptura, operadorId));
+				AtualizarProgresso(100, "Guardado localmente para sincronização automática!");
+				await System.Threading.Tasks.Task.Delay(220);
+				progresso.Close();
+
+				MessageBox.Show(
+					this,
+					$"Sem ligação ao servidor PostgreSQL neste momento.\n\n" +
+					$"O boletim {boletimCaptura.NumeroRegisto} foi guardado em segurança na fila offline desta estação " +
+					$"e será sincronizado automaticamente assim que a ligação for restabelecida.\n\n" +
+					$"Referência local: {op.OperationId}",
+					"Guardado Offline — Sincronização Pendente",
+					MessageBoxButtons.OK,
+					MessageBoxIcon.Information);
+
+				OfflineSyncWorker.DispararAgora();
+			}
+			catch (Exception exOffline)
+			{
+				progresso.Close();
+				using var popup = new FormSubmissaoBoletim(false,
+					numeroRegistoAtual, resolucaoTexto,
+					ulfTexto, basesTexto,
+					qtdAmarelas, qtdAzuis, qtdDocs,
+					$"Falha de ligação ({ex.Message}) e erro ao guardar localmente ({exOffline.Message}).");
+				if (popup.ShowDialog(this) == DialogResult.Retry)
+				{
+					IniciarNovaAquisicao();
+				}
 			}
 		}
 		catch (Exception ex)

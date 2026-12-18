@@ -78,6 +78,99 @@ namespace SibinacDesktop.Services
             }
         }
 
+        /// <summary>
+        /// Teste rápido de conectividade ao PostgreSQL (timeout curto) para o worker offline,
+        /// sem repetir o semeio de dados iniciais.
+        /// </summary>
+        public static bool TestarConexaoRapida(int timeoutSegundos = 3)
+        {
+            try
+            {
+                var builder = new NpgsqlConnectionStringBuilder(ConnectionString)
+                {
+                    Timeout = Math.Max(1, timeoutSegundos),
+                    CommandTimeout = Math.Max(1, timeoutSegundos)
+                };
+                using (var conn = new NpgsqlConnection(builder.ConnectionString))
+                {
+                    conn.Open();
+                    using (var cmd = conn.CreateCommand())
+                    {
+                        cmd.CommandText = "SELECT 1;";
+                        cmd.ExecuteScalar();
+                    }
+                }
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public static bool EhErroDeConexao(Exception ex) => OfflineQueueService.EhErroDeConexao(ex);
+
+        /// <summary>
+        /// Garante a existência da tabela de idempotência sibinac.tbl_sync_recebido.
+        /// </summary>
+        public static void GarantirTabelaSyncRecebido(NpgsqlConnection conn, NpgsqlTransaction tx = null)
+        {
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.Transaction = tx;
+                cmd.CommandText = @"
+                    CREATE TABLE IF NOT EXISTS sibinac.tbl_sync_recebido (
+                        operation_id   UUID         PRIMARY KEY,
+                        tipo_operacao  VARCHAR(80)  NOT NULL,
+                        origem_estacao VARCHAR(120) NULL,
+                        referencia_id  VARCHAR(120) NULL,
+                        versao_cliente INTEGER      NULL,
+                        recebido_em    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+                    );";
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public static bool OperacaoJaSincronizada(NpgsqlConnection conn, NpgsqlTransaction tx, Guid operationId)
+        {
+            if (operationId == Guid.Empty) return false;
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.Transaction = tx;
+                cmd.CommandText = "SELECT 1 FROM sibinac.tbl_sync_recebido WHERE operation_id = @id LIMIT 1;";
+                cmd.Parameters.AddWithValue("id", operationId);
+                return cmd.ExecuteScalar() != null;
+            }
+        }
+
+        public static void RegistarOperacaoSincronizada(
+            NpgsqlConnection conn,
+            NpgsqlTransaction tx,
+            Guid operationId,
+            string tipoOperacao,
+            string origemEstacao = null,
+            string referenciaId = null,
+            int? versaoCliente = null)
+        {
+            if (operationId == Guid.Empty) return;
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.Transaction = tx;
+                cmd.CommandText = @"
+                    INSERT INTO sibinac.tbl_sync_recebido
+                        (operation_id, tipo_operacao, origem_estacao, referencia_id, versao_cliente)
+                    VALUES
+                        (@id, @tipo, @estacao, @ref, @versao)
+                    ON CONFLICT (operation_id) DO NOTHING;";
+                cmd.Parameters.AddWithValue("id", operationId);
+                cmd.Parameters.AddWithValue("tipo", (object)(tipoOperacao ?? "DESCONHECIDO"));
+                cmd.Parameters.AddWithValue("estacao", (object)origemEstacao ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("ref", (object)referenciaId ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("versao", versaoCliente.HasValue ? (object)versaoCliente.Value : DBNull.Value);
+                cmd.ExecuteNonQuery();
+            }
+        }
+
         public static void Inicializar()
         {
             lock (_lock)

@@ -36,11 +36,14 @@ internal static class Program
 
             if (resultadoSplash == DialogResult.OK && authApi.UtilizadorWeb != null)
             {
+                BoletimOfflineSync.RegistarHandler();
+                OfflineSyncWorker.Iniciar(intervaloSegundos: 30);
                 Application.Run(menuLateral);
             }
         }
         finally
         {
+            OfflineSyncWorker.Parar();
             Application.Idle -= AplicarCursorMaoGlobal;
         }
     }

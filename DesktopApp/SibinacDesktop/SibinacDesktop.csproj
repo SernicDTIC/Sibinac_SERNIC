@@ -275,6 +275,9 @@
     <Compile Include="Models\Usuario.cs" />
     <Compile Include="Services\AuthApiService.cs" />
     <Compile Include="Services\DatabaseService.cs" />
+    <Compile Include="Services\OfflineQueueService.cs" />
+    <Compile Include="Services\OfflineSyncWorker.cs" />
+    <Compile Include="Services\BoletimOfflineSync.cs" />
     <Compile Include="Services\MinimizarNavegador.cs" />
     <Compile Include="Services\BrowserTabManager.cs" />
     <Compile Include="Services\ResultadoDigitalizacao.cs" />

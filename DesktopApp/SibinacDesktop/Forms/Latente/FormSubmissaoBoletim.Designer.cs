@@ -77,6 +77,7 @@ partial class FormSubmissaoBoletim
             // 
             // pnlCabecalho
             // 
+            this.pnlCabecalho.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
             this.pnlCabecalho.Controls.Add(this.lblSubtitulo);
             this.pnlCabecalho.Controls.Add(this.lblTitulo);
             this.pnlCabecalho.Dock = System.Windows.Forms.DockStyle.Top;
@@ -90,10 +91,11 @@ partial class FormSubmissaoBoletim
             this.lblSubtitulo.AutoSize = true;
             this.lblSubtitulo.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(222)))), ((int)(((byte)(210)))));
-            this.lblSubtitulo.Location = new System.Drawing.Point(24, 44);
+            this.lblSubtitulo.Location = new System.Drawing.Point(24, 46);
             this.lblSubtitulo.Name = "lblSubtitulo";
-            this.lblSubtitulo.Size = new System.Drawing.Size(0, 15);
+            this.lblSubtitulo.Size = new System.Drawing.Size(344, 15);
             this.lblSubtitulo.TabIndex = 0;
+            this.lblSubtitulo.Text = "O boletim foi enviado para controlo de qualidade da Perícia.";
             // 
             // lblTitulo
             // 
@@ -102,11 +104,13 @@ partial class FormSubmissaoBoletim
             this.lblTitulo.ForeColor = System.Drawing.Color.White;
             this.lblTitulo.Location = new System.Drawing.Point(22, 14);
             this.lblTitulo.Name = "lblTitulo";
-            this.lblTitulo.Size = new System.Drawing.Size(0, 30);
+            this.lblTitulo.Size = new System.Drawing.Size(262, 30);
             this.lblTitulo.TabIndex = 1;
+            this.lblTitulo.Text = "✓  Submissão concluída";
             // 
             // pnlResumo
             // 
+            this.pnlResumo.BackColor = System.Drawing.Color.White;
             this.pnlResumo.Controls.Add(this.lblEstado);
             this.pnlResumo.Controls.Add(this.lblIcone);
             this.pnlResumo.Controls.Add(this.lblMetricasTitulo);
@@ -115,35 +119,40 @@ partial class FormSubmissaoBoletim
             this.pnlResumo.Controls.Add(this.pnlDetalhes);
             this.pnlResumo.Location = new System.Drawing.Point(20, 98);
             this.pnlResumo.Name = "pnlResumo";
-            this.pnlResumo.Size = new System.Drawing.Size(460, 264);
+            this.pnlResumo.Size = new System.Drawing.Size(460, 286);
             this.pnlResumo.TabIndex = 2;
             // 
             // lblEstado
             // 
-            this.lblEstado.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.lblEstado.Location = new System.Drawing.Point(66, 22);
+            this.lblEstado.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
+            this.lblEstado.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblEstado.Location = new System.Drawing.Point(70, 24);
             this.lblEstado.Name = "lblEstado";
-            this.lblEstado.Size = new System.Drawing.Size(180, 24);
+            this.lblEstado.Size = new System.Drawing.Size(260, 24);
             this.lblEstado.TabIndex = 0;
+            this.lblEstado.Text = "REGISTO SUBMETIDO COM SUCESSO";
             // 
             // lblIcone
             // 
-            this.lblIcone.Font = new System.Drawing.Font("Segoe UI", 26F, System.Drawing.FontStyle.Bold);
+            this.lblIcone.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(252)))), ((int)(((byte)(231)))));
+            this.lblIcone.Font = new System.Drawing.Font("Segoe UI Symbol", 20F, System.Drawing.FontStyle.Bold);
+            this.lblIcone.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
             this.lblIcone.Location = new System.Drawing.Point(18, 14);
             this.lblIcone.Name = "lblIcone";
-            this.lblIcone.Size = new System.Drawing.Size(42, 42);
+            this.lblIcone.Size = new System.Drawing.Size(44, 44);
             this.lblIcone.TabIndex = 1;
+            this.lblIcone.Text = "✓";
             this.lblIcone.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // lblMetricasTitulo
             // 
             this.lblMetricasTitulo.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
             this.lblMetricasTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
-            this.lblMetricasTitulo.Location = new System.Drawing.Point(18, 66);
+            this.lblMetricasTitulo.Location = new System.Drawing.Point(18, 68);
             this.lblMetricasTitulo.Name = "lblMetricasTitulo";
-            this.lblMetricasTitulo.Size = new System.Drawing.Size(220, 18);
+            this.lblMetricasTitulo.Size = new System.Drawing.Size(240, 18);
             this.lblMetricasTitulo.TabIndex = 2;
-            this.lblMetricasTitulo.Text = "RESUMO DA AQUISIÇÃO";
+            this.lblMetricasTitulo.Text = "📊  RESUMO DA AQUISIÇÃO";
             // 
             // pnlMetricas
             // 
@@ -153,7 +162,7 @@ partial class FormSubmissaoBoletim
             this.pnlMetricas.Controls.Add(this.lblImpressões);
             this.pnlMetricas.Controls.Add(this.lblZonas);
             this.pnlMetricas.Controls.Add(this.lblFolhas);
-            this.pnlMetricas.Location = new System.Drawing.Point(18, 88);
+            this.pnlMetricas.Location = new System.Drawing.Point(18, 90);
             this.pnlMetricas.Name = "pnlMetricas";
             this.pnlMetricas.Size = new System.Drawing.Size(424, 58);
             this.pnlMetricas.TabIndex = 3;
@@ -166,7 +175,7 @@ partial class FormSubmissaoBoletim
             this.lblRotuloImpressões.Name = "lblRotuloImpressões";
             this.lblRotuloImpressões.Size = new System.Drawing.Size(141, 18);
             this.lblRotuloImpressões.TabIndex = 0;
-            this.lblRotuloImpressões.Text = "IMPRESSÕES";
+            this.lblRotuloImpressões.Text = "◉ IMPRESSÕES";
             this.lblRotuloImpressões.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // lblRotuloZonas
@@ -177,7 +186,7 @@ partial class FormSubmissaoBoletim
             this.lblRotuloZonas.Name = "lblRotuloZonas";
             this.lblRotuloZonas.Size = new System.Drawing.Size(141, 18);
             this.lblRotuloZonas.TabIndex = 1;
-            this.lblRotuloZonas.Text = "ZONAS";
+            this.lblRotuloZonas.Text = "⛶ ZONAS";
             this.lblRotuloZonas.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // lblRotuloFolhas
@@ -188,7 +197,7 @@ partial class FormSubmissaoBoletim
             this.lblRotuloFolhas.Name = "lblRotuloFolhas";
             this.lblRotuloFolhas.Size = new System.Drawing.Size(141, 18);
             this.lblRotuloFolhas.TabIndex = 2;
-            this.lblRotuloFolhas.Text = "FOLHAS";
+            this.lblRotuloFolhas.Text = "▤ FOLHAS";
             this.lblRotuloFolhas.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // lblImpressões
@@ -225,11 +234,11 @@ partial class FormSubmissaoBoletim
             // 
             this.lblDetalhesTitulo.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
             this.lblDetalhesTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
-            this.lblDetalhesTitulo.Location = new System.Drawing.Point(18, 154);
+            this.lblDetalhesTitulo.Location = new System.Drawing.Point(18, 156);
             this.lblDetalhesTitulo.Name = "lblDetalhesTitulo";
-            this.lblDetalhesTitulo.Size = new System.Drawing.Size(220, 18);
+            this.lblDetalhesTitulo.Size = new System.Drawing.Size(240, 18);
             this.lblDetalhesTitulo.TabIndex = 4;
-            this.lblDetalhesTitulo.Text = "DETALHES DO REGISTO";
+            this.lblDetalhesTitulo.Text = "ℹ  DETALHES DO REGISTO";
             // 
             // pnlDetalhes
             // 
@@ -240,9 +249,9 @@ partial class FormSubmissaoBoletim
             this.pnlDetalhes.Controls.Add(this.lblResolucao);
             this.pnlDetalhes.Controls.Add(this.lblBases);
             this.pnlDetalhes.Controls.Add(this.lblEstadoFinal);
-            this.pnlDetalhes.Location = new System.Drawing.Point(18, 174);
+            this.pnlDetalhes.Location = new System.Drawing.Point(18, 178);
             this.pnlDetalhes.Name = "pnlDetalhes";
-            this.pnlDetalhes.Size = new System.Drawing.Size(424, 76);
+            this.pnlDetalhes.Size = new System.Drawing.Size(424, 96);
             this.pnlDetalhes.TabIndex = 5;
             // 
             // lblRotuloRegisto
@@ -251,9 +260,9 @@ partial class FormSubmissaoBoletim
             this.lblRotuloRegisto.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
             this.lblRotuloRegisto.Location = new System.Drawing.Point(0, 0);
             this.lblRotuloRegisto.Name = "lblRotuloRegisto";
-            this.lblRotuloRegisto.Size = new System.Drawing.Size(112, 18);
+            this.lblRotuloRegisto.Size = new System.Drawing.Size(124, 18);
             this.lblRotuloRegisto.TabIndex = 0;
-            this.lblRotuloRegisto.Text = "Registo";
+            this.lblRotuloRegisto.Text = "#  Registo";
             // 
             // lblRotuloResolucao
             // 
@@ -261,9 +270,9 @@ partial class FormSubmissaoBoletim
             this.lblRotuloResolucao.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
             this.lblRotuloResolucao.Location = new System.Drawing.Point(0, 23);
             this.lblRotuloResolucao.Name = "lblRotuloResolucao";
-            this.lblRotuloResolucao.Size = new System.Drawing.Size(112, 18);
+            this.lblRotuloResolucao.Size = new System.Drawing.Size(124, 18);
             this.lblRotuloResolucao.TabIndex = 1;
-            this.lblRotuloResolucao.Text = "Resolução / ULF";
+            this.lblRotuloResolucao.Text = "◩  Resolução / ULF";
             // 
             // lblRotuloBases
             // 
@@ -271,45 +280,46 @@ partial class FormSubmissaoBoletim
             this.lblRotuloBases.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
             this.lblRotuloBases.Location = new System.Drawing.Point(0, 46);
             this.lblRotuloBases.Name = "lblRotuloBases";
-            this.lblRotuloBases.Size = new System.Drawing.Size(112, 18);
+            this.lblRotuloBases.Size = new System.Drawing.Size(124, 18);
             this.lblRotuloBases.TabIndex = 2;
-            this.lblRotuloBases.Text = "Bases";
+            this.lblRotuloBases.Text = "⛁  Bases";
             // 
             // lblNumeroRegisto
             // 
-            this.lblNumeroRegisto.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.lblNumeroRegisto.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.lblNumeroRegisto.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(42)))), ((int)(((byte)(27)))), ((int)(((byte)(20)))));
-            this.lblNumeroRegisto.Location = new System.Drawing.Point(118, 0);
+            this.lblNumeroRegisto.Location = new System.Drawing.Point(128, 0);
             this.lblNumeroRegisto.Name = "lblNumeroRegisto";
-            this.lblNumeroRegisto.Size = new System.Drawing.Size(306, 18);
+            this.lblNumeroRegisto.Size = new System.Drawing.Size(296, 18);
             this.lblNumeroRegisto.TabIndex = 3;
             // 
             // lblResolucao
             // 
             this.lblResolucao.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblResolucao.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(42)))), ((int)(((byte)(27)))), ((int)(((byte)(20)))));
-            this.lblResolucao.Location = new System.Drawing.Point(118, 23);
+            this.lblResolucao.Location = new System.Drawing.Point(128, 23);
             this.lblResolucao.Name = "lblResolucao";
-            this.lblResolucao.Size = new System.Drawing.Size(306, 18);
+            this.lblResolucao.Size = new System.Drawing.Size(296, 18);
             this.lblResolucao.TabIndex = 4;
             // 
             // lblBases
             // 
             this.lblBases.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblBases.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(42)))), ((int)(((byte)(27)))), ((int)(((byte)(20)))));
-            this.lblBases.Location = new System.Drawing.Point(118, 46);
+            this.lblBases.Location = new System.Drawing.Point(128, 46);
             this.lblBases.Name = "lblBases";
-            this.lblBases.Size = new System.Drawing.Size(306, 18);
+            this.lblBases.Size = new System.Drawing.Size(296, 18);
             this.lblBases.TabIndex = 5;
             // 
             // lblEstadoFinal
             // 
             this.lblEstadoFinal.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Italic);
             this.lblEstadoFinal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
-            this.lblEstadoFinal.Location = new System.Drawing.Point(0, 69);
+            this.lblEstadoFinal.Location = new System.Drawing.Point(0, 70);
             this.lblEstadoFinal.Name = "lblEstadoFinal";
-            this.lblEstadoFinal.Size = new System.Drawing.Size(424, 18);
+            this.lblEstadoFinal.Size = new System.Drawing.Size(424, 24);
             this.lblEstadoFinal.TabIndex = 6;
+            this.lblEstadoFinal.Text = "ℹ  Aguardando avaliação de qualidade e aprovação pericial.";
             // 
             // lblUlf
             // 
@@ -320,31 +330,43 @@ partial class FormSubmissaoBoletim
             // 
             // btnNovaAquisicao
             // 
+            this.btnNovaAquisicao.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(61)))), ((int)(((byte)(13)))));
             this.btnNovaAquisicao.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnNovaAquisicao.FlatAppearance.BorderSize = 0;
             this.btnNovaAquisicao.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNovaAquisicao.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnNovaAquisicao.Location = new System.Drawing.Point(20, 378);
+            this.btnNovaAquisicao.ForeColor = System.Drawing.Color.White;
+            this.btnNovaAquisicao.Location = new System.Drawing.Point(20, 400);
             this.btnNovaAquisicao.Name = "btnNovaAquisicao";
-            this.btnNovaAquisicao.Size = new System.Drawing.Size(218, 40);
+            this.btnNovaAquisicao.Size = new System.Drawing.Size(222, 42);
             this.btnNovaAquisicao.TabIndex = 1;
+            this.btnNovaAquisicao.Text = "＋  Nova Aquisição";
+            this.btnNovaAquisicao.UseVisualStyleBackColor = false;
+            this.btnNovaAquisicao.Click += new System.EventHandler(this.btnNovaAquisicao_Click);
             // 
             // btnFechar
             // 
+            this.btnFechar.BackColor = System.Drawing.Color.White;
             this.btnFechar.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnFechar.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
             this.btnFechar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnFechar.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnFechar.Location = new System.Drawing.Point(248, 378);
+            this.btnFechar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(42)))), ((int)(((byte)(27)))), ((int)(((byte)(20)))));
+            this.btnFechar.Location = new System.Drawing.Point(252, 400);
             this.btnFechar.Name = "btnFechar";
-            this.btnFechar.Size = new System.Drawing.Size(232, 40);
+            this.btnFechar.Size = new System.Drawing.Size(228, 42);
             this.btnFechar.TabIndex = 0;
+            this.btnFechar.Text = "✕  Fechar";
+            this.btnFechar.UseVisualStyleBackColor = false;
+            this.btnFechar.Click += new System.EventHandler(this.btnFechar_Click);
             // 
             // FormSubmissaoBoletim
             // 
+            this.AcceptButton = this.btnNovaAquisicao;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(500, 438);
+            this.CancelButton = this.btnFechar;
+            this.ClientSize = new System.Drawing.Size(500, 460);
             this.Controls.Add(this.btnFechar);
             this.Controls.Add(this.btnNovaAquisicao);
             this.Controls.Add(this.pnlResumo);

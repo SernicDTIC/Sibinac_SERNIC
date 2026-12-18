@@ -18,7 +18,7 @@ public partial class SplashScreenForm : Form
     private static readonly string WEB_LOGIN_URL = ConfigurationManager.AppSettings["WebLoginUrl"] ?? "http://127.0.0.1:5080/login?launcher=sibinac";
     private static readonly string WEB_LOGIN_URL_FALLBACK = ConfigurationManager.AppSettings["WebLoginUrlFallback"] ?? "http://localhost:5173/login?launcher=sibinac";
 
-    private static readonly Size BaseClientSize = new Size(560, 360);
+    private static readonly Size BaseClientSize = new Size(620, 340);
 
     private readonly Dictionary<Control, Font> _baseFonts = new Dictionary<Control, Font>();
 
@@ -45,12 +45,15 @@ public partial class SplashScreenForm : Form
     public SplashScreenForm()
     {
         InitializeComponent();
-        Rectangle areaUtil = AreaAplicacao.ObterAreaUtil(Screen.FromPoint(Point.Empty).WorkingArea);
+        Rectangle areaUtil = AreaAplicacao.ObterAreaUtil(Screen.PrimaryScreen.WorkingArea);
         StartPosition = FormStartPosition.Manual;
-        MinimumSize = new Size(Math.Min(480, areaUtil.Width), Math.Min(320, areaUtil.Height));
-        MaximumSize = areaUtil.Size;
-        Bounds = areaUtil;
         AutoScaleMode = AutoScaleMode.None;
+        ClientSize = BaseClientSize;
+        MinimumSize = Size;
+        MaximumSize = Size;
+        Location = new Point(
+            areaUtil.Left + Math.Max(0, (areaUtil.Width - Width) / 2),
+            areaUtil.Top + Math.Max(0, (areaUtil.Height - Height) / 2));
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.DoubleBuffer, value: true);
         UpdateStyles();
         LayoutResponsive();
@@ -87,14 +90,14 @@ public partial class SplashScreenForm : Form
             float num = (float)pnlBackground.Width / (float)BaseClientSize.Width;
             float num2 = (float)pnlBackground.Height / (float)BaseClientSize.Height;
             float scale = Math.Max(0.6f, Math.Min((num + num2) / 2f, 2.5f));
-            SetBounds(picLogo, 35, 55, 150, 150, num, num2);
-            SetBounds(lblInstitution, 200, 75, 347, 36, num, num2);
-            SetLocation(lblTitle, 194, 110, num, num2);
-            SetBounds(lblSubTitle, 200, 162, 330, 20, num, num2);
-            SetLocation(lblStatus, 37, 253, num, num2);
-            SetBounds(lblVerifying, 350, 253, 170, 15, num, num2);
-            SetBounds(pnlProgressBar, 40, 275, 480, 6, num, num2);
-            SetLocation(lblCopyright, 37, 323, num, num2);
+            SetBounds(picLogo, 35, 45, 150, 150, num, num2);
+            SetBounds(lblInstitution, 200, 68, 385, 36, num, num2);
+            SetLocation(lblTitle, 196, 102, num, num2);
+            SetBounds(lblSubTitle, 200, 156, 385, 22, num, num2);
+            SetLocation(lblStatus, 37, 240, num, num2);
+            SetBounds(lblVerifying, 400, 240, 183, 18, num, num2);
+            SetBounds(pnlProgressBar, 37, 264, 546, 6, num, num2);
+            SetLocation(lblCopyright, 37, 302, num, num2);
             ApplyProgressFill();
             ScaleFonts(scale);
         }

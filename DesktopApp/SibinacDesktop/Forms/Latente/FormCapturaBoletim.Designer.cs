@@ -27,11 +27,29 @@ namespace SibinacDesktop.Forms.Latente
 		private System.Windows.Forms.Button btnAdquirir;
 		private System.Windows.Forms.Button btnReaquisicao;
 
+		private System.Windows.Forms.Button _btnAlternarParametros;
+
+		private System.Windows.Forms.Panel pnlTopoInstitucional;
+		private System.Windows.Forms.Panel pnlFaixaSernic;
+		private System.Windows.Forms.PictureBox picLogoSernic;
+		private System.Windows.Forms.Label lblTopoTitulo;
+		private System.Windows.Forms.Label lblTopoSubtitulo;
+		private System.Windows.Forms.Label lblTopoFluxo;
+		private System.Windows.Forms.Label lblTopoRegisto;
+
 		private System.Windows.Forms.GroupBox pnlImagensAdquiridas;
 		private System.Windows.Forms.Panel pnlListaSlots;
+		private System.Windows.Forms.Panel pnlCardSlot_FormMz;
+		private System.Windows.Forms.PictureBox picQuadroSlot_FormMz;
 		private System.Windows.Forms.Label lblItemFormMz;
+		private System.Windows.Forms.Panel pnlCardSlot_Foto;
+		private System.Windows.Forms.PictureBox picQuadroSlot_Foto;
 		private System.Windows.Forms.Label lblItemFoto;
+		private System.Windows.Forms.Panel pnlCardSlot_Foto1;
+		private System.Windows.Forms.PictureBox picQuadroSlot_Foto1;
 		private System.Windows.Forms.Label lblItemFoto1;
+		private System.Windows.Forms.Panel pnlCardSlot_Foto2;
+		private System.Windows.Forms.PictureBox picQuadroSlot_Foto2;
 		private System.Windows.Forms.Label lblItemFoto2;
 
 		private System.Windows.Forms.Panel pnlTratamentoEsquerda;
@@ -128,6 +146,10 @@ namespace SibinacDesktop.Forms.Latente
 		private System.Windows.Forms.Label lblZoomModo;
 		private System.Windows.Forms.TrackBar trkZoom;
 		private System.Windows.Forms.NumericUpDown numZoom;
+		private System.Windows.Forms.Panel pnlSeparadorHistoricoZoom;
+		private System.Windows.Forms.Button btnDesfazer;
+		private System.Windows.Forms.Button btnRefazer;
+		private System.Windows.Forms.Label lblHistoricoEstado;
 
 		private System.Windows.Forms.Timer tmrAquisicao;
 
@@ -158,9 +180,17 @@ namespace SibinacDesktop.Forms.Latente
             this.chkSelecionarLinha = new System.Windows.Forms.CheckBox();
             this.pnlImagensAdquiridas = new System.Windows.Forms.GroupBox();
             this.pnlListaSlots = new System.Windows.Forms.Panel();
+            this.pnlCardSlot_Foto2 = new System.Windows.Forms.Panel();
+            this.picQuadroSlot_Foto2 = new System.Windows.Forms.PictureBox();
             this.lblItemFoto2 = new System.Windows.Forms.Label();
+            this.pnlCardSlot_Foto1 = new System.Windows.Forms.Panel();
+            this.picQuadroSlot_Foto1 = new System.Windows.Forms.PictureBox();
             this.lblItemFoto1 = new System.Windows.Forms.Label();
+            this.pnlCardSlot_Foto = new System.Windows.Forms.Panel();
+            this.picQuadroSlot_Foto = new System.Windows.Forms.PictureBox();
             this.lblItemFoto = new System.Windows.Forms.Label();
+            this.pnlCardSlot_FormMz = new System.Windows.Forms.Panel();
+            this.picQuadroSlot_FormMz = new System.Windows.Forms.PictureBox();
             this.lblItemFormMz = new System.Windows.Forms.Label();
             this.pnlControloAquisicao = new System.Windows.Forms.GroupBox();
             this.prgAquisicao = new System.Windows.Forms.ProgressBar();
@@ -169,6 +199,7 @@ namespace SibinacDesktop.Forms.Latente
             this.btnIniciarAquisicao = new System.Windows.Forms.Button();
             this.lblControloSub = new System.Windows.Forms.Label();
             this.pnlParametrosAquisicao = new System.Windows.Forms.GroupBox();
+            this._btnAlternarParametros = new System.Windows.Forms.Button();
             this.lblParametrosInfo = new System.Windows.Forms.Label();
             this.chkUsarAdf = new System.Windows.Forms.CheckBox();
             this.rdoResolucao1000 = new System.Windows.Forms.RadioButton();
@@ -183,6 +214,13 @@ namespace SibinacDesktop.Forms.Latente
             this.btnFonteScanner = new System.Windows.Forms.Button();
             this.lblFonteDesc = new System.Windows.Forms.Label();
             this.btnCancelarInferior = new System.Windows.Forms.Button();
+            this.pnlTopoInstitucional = new System.Windows.Forms.Panel();
+            this.picLogoSernic = new System.Windows.Forms.PictureBox();
+            this.lblTopoTitulo = new System.Windows.Forms.Label();
+            this.lblTopoSubtitulo = new System.Windows.Forms.Label();
+            this.lblTopoFluxo = new System.Windows.Forms.Label();
+            this.lblTopoRegisto = new System.Windows.Forms.Label();
+            this.pnlFaixaSernic = new System.Windows.Forms.Panel();
             this.pnlDireita = new System.Windows.Forms.Panel();
             this.pnlPesquisaDireita = new System.Windows.Forms.Panel();
             this.grpParametrosPesquisa = new System.Windows.Forms.GroupBox();
@@ -253,6 +291,10 @@ namespace SibinacDesktop.Forms.Latente
             this.lblImagemMeta = new System.Windows.Forms.Label();
             this.pnlRodapeCentro = new System.Windows.Forms.Panel();
             this.grpZoom = new System.Windows.Forms.GroupBox();
+            this.pnlSeparadorHistoricoZoom = new System.Windows.Forms.Panel();
+            this.btnDesfazer = new System.Windows.Forms.Button();
+            this.btnRefazer = new System.Windows.Forms.Button();
+            this.lblHistoricoEstado = new System.Windows.Forms.Label();
             this.numZoom = new System.Windows.Forms.NumericUpDown();
             this.trkZoom = new System.Windows.Forms.TrackBar();
             this.lblZoomModo = new System.Windows.Forms.Label();
@@ -266,8 +308,18 @@ namespace SibinacDesktop.Forms.Latente
             this.grpControloGrupo.SuspendLayout();
             this.pnlImagensAdquiridas.SuspendLayout();
             this.pnlListaSlots.SuspendLayout();
+            this.pnlCardSlot_Foto2.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picQuadroSlot_Foto2)).BeginInit();
+            this.pnlCardSlot_Foto1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picQuadroSlot_Foto1)).BeginInit();
+            this.pnlCardSlot_Foto.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picQuadroSlot_Foto)).BeginInit();
+            this.pnlCardSlot_FormMz.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picQuadroSlot_FormMz)).BeginInit();
             this.pnlControloAquisicao.SuspendLayout();
             this.pnlParametrosAquisicao.SuspendLayout();
+            this.pnlTopoInstitucional.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picLogoSernic)).BeginInit();
             this.pnlDireita.SuspendLayout();
             this.pnlPesquisaDireita.SuspendLayout();
             this.grpParametrosPesquisa.SuspendLayout();
@@ -297,10 +349,10 @@ namespace SibinacDesktop.Forms.Latente
             this.pnlEsquerda.Controls.Add(this.pnlParametrosAquisicao);
             this.pnlEsquerda.Controls.Add(this.btnCancelarInferior);
             this.pnlEsquerda.Dock = System.Windows.Forms.DockStyle.Left;
-            this.pnlEsquerda.Location = new System.Drawing.Point(0, 0);
+            this.pnlEsquerda.Location = new System.Drawing.Point(0, 56);
             this.pnlEsquerda.Name = "pnlEsquerda";
             this.pnlEsquerda.Padding = new System.Windows.Forms.Padding(4);
-            this.pnlEsquerda.Size = new System.Drawing.Size(268, 738);
+            this.pnlEsquerda.Size = new System.Drawing.Size(268, 682);
             this.pnlEsquerda.TabIndex = 1;
             // 
             // pnlTratamentoEsquerda
@@ -338,7 +390,7 @@ namespace SibinacDesktop.Forms.Latente
             this.btnEditarImagemBoletim.Name = "btnEditarImagemBoletim";
             this.btnEditarImagemBoletim.Size = new System.Drawing.Size(238, 34);
             this.btnEditarImagemBoletim.TabIndex = 2;
-            this.btnEditarImagemBoletim.Text = "Aprimorar / Editar Boletim...";
+            this.btnEditarImagemBoletim.Text = "✎  Editar Imagem";
             this.btnEditarImagemBoletim.UseVisualStyleBackColor = true;
             this.btnEditarImagemBoletim.Click += new System.EventHandler(this.BtnEditarImagemBoletim_Click);
             // 
@@ -454,7 +506,7 @@ namespace SibinacDesktop.Forms.Latente
             this.pnlImagensAdquiridas.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
             this.pnlImagensAdquiridas.Location = new System.Drawing.Point(4, 400);
             this.pnlImagensAdquiridas.Name = "pnlImagensAdquiridas";
-            this.pnlImagensAdquiridas.Size = new System.Drawing.Size(260, 290);
+            this.pnlImagensAdquiridas.Size = new System.Drawing.Size(260, 234);
             this.pnlImagensAdquiridas.TabIndex = 2;
             this.pnlImagensAdquiridas.TabStop = false;
             this.pnlImagensAdquiridas.Text = "Imagens adquiridas (0 de 4)";
@@ -462,68 +514,192 @@ namespace SibinacDesktop.Forms.Latente
             // pnlListaSlots
             // 
             this.pnlListaSlots.AutoScroll = true;
-            this.pnlListaSlots.Controls.Add(this.lblItemFoto2);
-            this.pnlListaSlots.Controls.Add(this.lblItemFoto1);
-            this.pnlListaSlots.Controls.Add(this.lblItemFoto);
-            this.pnlListaSlots.Controls.Add(this.lblItemFormMz);
+            this.pnlListaSlots.Controls.Add(this.pnlCardSlot_Foto2);
+            this.pnlListaSlots.Controls.Add(this.pnlCardSlot_Foto1);
+            this.pnlListaSlots.Controls.Add(this.pnlCardSlot_Foto);
+            this.pnlListaSlots.Controls.Add(this.pnlCardSlot_FormMz);
             this.pnlListaSlots.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlListaSlots.Location = new System.Drawing.Point(3, 18);
             this.pnlListaSlots.Name = "pnlListaSlots";
-            this.pnlListaSlots.Size = new System.Drawing.Size(254, 269);
+            this.pnlListaSlots.Size = new System.Drawing.Size(254, 213);
             this.pnlListaSlots.TabIndex = 0;
+            // 
+            // pnlCardSlot_Foto2
+            // 
+            this.pnlCardSlot_Foto2.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlCardSlot_Foto2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(239)))), ((int)(((byte)(244)))));
+            this.pnlCardSlot_Foto2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlCardSlot_Foto2.Controls.Add(this.picQuadroSlot_Foto2);
+            this.pnlCardSlot_Foto2.Controls.Add(this.lblItemFoto2);
+            this.pnlCardSlot_Foto2.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.pnlCardSlot_Foto2.Location = new System.Drawing.Point(6, 208);
+            this.pnlCardSlot_Foto2.Name = "pnlCardSlot_Foto2";
+            this.pnlCardSlot_Foto2.Size = new System.Drawing.Size(236, 64);
+            this.pnlCardSlot_Foto2.TabIndex = 3;
+            // 
+            // picQuadroSlot_Foto2
+            // 
+            this.picQuadroSlot_Foto2.BackColor = System.Drawing.Color.White;
+            this.picQuadroSlot_Foto2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.picQuadroSlot_Foto2.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.picQuadroSlot_Foto2.Location = new System.Drawing.Point(4, 4);
+            this.picQuadroSlot_Foto2.Name = "picQuadroSlot_Foto2";
+            this.picQuadroSlot_Foto2.Size = new System.Drawing.Size(50, 54);
+            this.picQuadroSlot_Foto2.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picQuadroSlot_Foto2.TabIndex = 0;
+            this.picQuadroSlot_Foto2.TabStop = false;
+            this.picQuadroSlot_Foto2.Tag = "Foto2";
+            this.picQuadroSlot_Foto2.Paint += new System.Windows.Forms.PaintEventHandler(this.PicQuadroSlot_Paint);
             // 
             // lblItemFoto2
             // 
-            this.lblItemFoto2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(239)))), ((int)(((byte)(244)))));
-            this.lblItemFoto2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.lblItemFoto2.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblItemFoto2.AutoEllipsis = true;
+            this.lblItemFoto2.BackColor = System.Drawing.Color.Transparent;
             this.lblItemFoto2.Cursor = System.Windows.Forms.Cursors.Hand;
             this.lblItemFoto2.Font = new System.Drawing.Font("Segoe UI", 7.5F);
-            this.lblItemFoto2.Location = new System.Drawing.Point(6, 202);
+            this.lblItemFoto2.Location = new System.Drawing.Point(60, 2);
             this.lblItemFoto2.Name = "lblItemFoto2";
-            this.lblItemFoto2.Padding = new System.Windows.Forms.Padding(6, 4, 4, 4);
-            this.lblItemFoto2.Size = new System.Drawing.Size(232, 62);
-            this.lblItemFoto2.TabIndex = 3;
+            this.lblItemFoto2.Padding = new System.Windows.Forms.Padding(2);
+            this.lblItemFoto2.Size = new System.Drawing.Size(172, 58);
+            this.lblItemFoto2.TabIndex = 1;
             this.lblItemFoto2.Text = "Cartão de Foto 2 - Frente\r\nNão adquirido\r\nResolução: ----\r\nTamanho: ----";
             this.lblItemFoto2.Click += new System.EventHandler(this.LblItemFoto2_Click);
             // 
+            // pnlCardSlot_Foto1
+            // 
+            this.pnlCardSlot_Foto1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlCardSlot_Foto1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(239)))), ((int)(((byte)(244)))));
+            this.pnlCardSlot_Foto1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlCardSlot_Foto1.Controls.Add(this.picQuadroSlot_Foto1);
+            this.pnlCardSlot_Foto1.Controls.Add(this.lblItemFoto1);
+            this.pnlCardSlot_Foto1.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.pnlCardSlot_Foto1.Location = new System.Drawing.Point(6, 140);
+            this.pnlCardSlot_Foto1.Name = "pnlCardSlot_Foto1";
+            this.pnlCardSlot_Foto1.Size = new System.Drawing.Size(236, 64);
+            this.pnlCardSlot_Foto1.TabIndex = 2;
+            // 
+            // picQuadroSlot_Foto1
+            // 
+            this.picQuadroSlot_Foto1.BackColor = System.Drawing.Color.White;
+            this.picQuadroSlot_Foto1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.picQuadroSlot_Foto1.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.picQuadroSlot_Foto1.Location = new System.Drawing.Point(4, 4);
+            this.picQuadroSlot_Foto1.Name = "picQuadroSlot_Foto1";
+            this.picQuadroSlot_Foto1.Size = new System.Drawing.Size(50, 54);
+            this.picQuadroSlot_Foto1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picQuadroSlot_Foto1.TabIndex = 0;
+            this.picQuadroSlot_Foto1.TabStop = false;
+            this.picQuadroSlot_Foto1.Tag = "Foto1";
+            this.picQuadroSlot_Foto1.Paint += new System.Windows.Forms.PaintEventHandler(this.PicQuadroSlot_Paint);
+            // 
             // lblItemFoto1
             // 
-            this.lblItemFoto1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(239)))), ((int)(((byte)(244)))));
-            this.lblItemFoto1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.lblItemFoto1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblItemFoto1.AutoEllipsis = true;
+            this.lblItemFoto1.BackColor = System.Drawing.Color.Transparent;
             this.lblItemFoto1.Cursor = System.Windows.Forms.Cursors.Hand;
             this.lblItemFoto1.Font = new System.Drawing.Font("Segoe UI", 7.5F);
-            this.lblItemFoto1.Location = new System.Drawing.Point(6, 136);
+            this.lblItemFoto1.Location = new System.Drawing.Point(60, 2);
             this.lblItemFoto1.Name = "lblItemFoto1";
-            this.lblItemFoto1.Padding = new System.Windows.Forms.Padding(6, 4, 4, 4);
-            this.lblItemFoto1.Size = new System.Drawing.Size(232, 62);
-            this.lblItemFoto1.TabIndex = 2;
+            this.lblItemFoto1.Padding = new System.Windows.Forms.Padding(2);
+            this.lblItemFoto1.Size = new System.Drawing.Size(172, 58);
+            this.lblItemFoto1.TabIndex = 1;
             this.lblItemFoto1.Text = "Cartão de Foto 1 - Frente\r\nNão adquirido\r\nResolução: ----\r\nTamanho: ----";
             this.lblItemFoto1.Click += new System.EventHandler(this.LblItemFoto1_Click);
             // 
+            // pnlCardSlot_Foto
+            // 
+            this.pnlCardSlot_Foto.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlCardSlot_Foto.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(239)))), ((int)(((byte)(244)))));
+            this.pnlCardSlot_Foto.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlCardSlot_Foto.Controls.Add(this.picQuadroSlot_Foto);
+            this.pnlCardSlot_Foto.Controls.Add(this.lblItemFoto);
+            this.pnlCardSlot_Foto.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.pnlCardSlot_Foto.Location = new System.Drawing.Point(6, 72);
+            this.pnlCardSlot_Foto.Name = "pnlCardSlot_Foto";
+            this.pnlCardSlot_Foto.Size = new System.Drawing.Size(236, 64);
+            this.pnlCardSlot_Foto.TabIndex = 1;
+            // 
+            // picQuadroSlot_Foto
+            // 
+            this.picQuadroSlot_Foto.BackColor = System.Drawing.Color.White;
+            this.picQuadroSlot_Foto.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.picQuadroSlot_Foto.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.picQuadroSlot_Foto.Location = new System.Drawing.Point(4, 4);
+            this.picQuadroSlot_Foto.Name = "picQuadroSlot_Foto";
+            this.picQuadroSlot_Foto.Size = new System.Drawing.Size(50, 54);
+            this.picQuadroSlot_Foto.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picQuadroSlot_Foto.TabIndex = 0;
+            this.picQuadroSlot_Foto.TabStop = false;
+            this.picQuadroSlot_Foto.Tag = "Foto";
+            this.picQuadroSlot_Foto.Paint += new System.Windows.Forms.PaintEventHandler(this.PicQuadroSlot_Paint);
+            // 
             // lblItemFoto
             // 
-            this.lblItemFoto.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(239)))), ((int)(((byte)(244)))));
-            this.lblItemFoto.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.lblItemFoto.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblItemFoto.AutoEllipsis = true;
+            this.lblItemFoto.BackColor = System.Drawing.Color.Transparent;
             this.lblItemFoto.Cursor = System.Windows.Forms.Cursors.Hand;
             this.lblItemFoto.Font = new System.Drawing.Font("Segoe UI", 7.5F);
-            this.lblItemFoto.Location = new System.Drawing.Point(6, 70);
+            this.lblItemFoto.Location = new System.Drawing.Point(60, 2);
             this.lblItemFoto.Name = "lblItemFoto";
-            this.lblItemFoto.Padding = new System.Windows.Forms.Padding(6, 4, 4, 4);
-            this.lblItemFoto.Size = new System.Drawing.Size(232, 62);
+            this.lblItemFoto.Padding = new System.Windows.Forms.Padding(2);
+            this.lblItemFoto.Size = new System.Drawing.Size(172, 58);
             this.lblItemFoto.TabIndex = 1;
             this.lblItemFoto.Text = "Cartão de Foto - Frente\r\nNão adquirido\r\nResolução: ----\r\nTamanho: ----";
             this.lblItemFoto.Click += new System.EventHandler(this.LblItemFoto_Click);
             // 
+            // pnlCardSlot_FormMz
+            // 
+            this.pnlCardSlot_FormMz.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlCardSlot_FormMz.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(239)))), ((int)(((byte)(244)))));
+            this.pnlCardSlot_FormMz.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlCardSlot_FormMz.Controls.Add(this.picQuadroSlot_FormMz);
+            this.pnlCardSlot_FormMz.Controls.Add(this.lblItemFormMz);
+            this.pnlCardSlot_FormMz.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.pnlCardSlot_FormMz.Location = new System.Drawing.Point(6, 4);
+            this.pnlCardSlot_FormMz.Name = "pnlCardSlot_FormMz";
+            this.pnlCardSlot_FormMz.Size = new System.Drawing.Size(236, 64);
+            this.pnlCardSlot_FormMz.TabIndex = 0;
+            // 
+            // picQuadroSlot_FormMz
+            // 
+            this.picQuadroSlot_FormMz.BackColor = System.Drawing.Color.White;
+            this.picQuadroSlot_FormMz.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.picQuadroSlot_FormMz.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.picQuadroSlot_FormMz.Location = new System.Drawing.Point(4, 4);
+            this.picQuadroSlot_FormMz.Name = "picQuadroSlot_FormMz";
+            this.picQuadroSlot_FormMz.Size = new System.Drawing.Size(50, 54);
+            this.picQuadroSlot_FormMz.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picQuadroSlot_FormMz.TabIndex = 0;
+            this.picQuadroSlot_FormMz.TabStop = false;
+            this.picQuadroSlot_FormMz.Tag = "FormMz";
+            this.picQuadroSlot_FormMz.Paint += new System.Windows.Forms.PaintEventHandler(this.PicQuadroSlot_Paint);
+            // 
             // lblItemFormMz
             // 
-            this.lblItemFormMz.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(239)))), ((int)(((byte)(244)))));
-            this.lblItemFormMz.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.lblItemFormMz.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblItemFormMz.AutoEllipsis = true;
+            this.lblItemFormMz.BackColor = System.Drawing.Color.Transparent;
             this.lblItemFormMz.Cursor = System.Windows.Forms.Cursors.Hand;
             this.lblItemFormMz.Font = new System.Drawing.Font("Segoe UI", 7.5F);
-            this.lblItemFormMz.Location = new System.Drawing.Point(6, 4);
+            this.lblItemFormMz.Location = new System.Drawing.Point(60, 2);
             this.lblItemFormMz.Name = "lblItemFormMz";
-            this.lblItemFormMz.Padding = new System.Windows.Forms.Padding(6, 4, 4, 4);
-            this.lblItemFormMz.Size = new System.Drawing.Size(232, 62);
+            this.lblItemFormMz.Padding = new System.Windows.Forms.Padding(2);
+            this.lblItemFormMz.Size = new System.Drawing.Size(172, 58);
             this.lblItemFormMz.TabIndex = 0;
             this.lblItemFormMz.Text = "Formulário de Dados MZ - Frente\r\nNão adquirido\r\nResolução: ----\r\nTamanho: ----";
             this.lblItemFormMz.Click += new System.EventHandler(this.LblItemFormMz_Click);
@@ -560,7 +736,7 @@ namespace SibinacDesktop.Forms.Latente
             this.btnReaquisicao.Name = "btnReaquisicao";
             this.btnReaquisicao.Size = new System.Drawing.Size(80, 34);
             this.btnReaquisicao.TabIndex = 4;
-            this.btnReaquisicao.Text = "Reaquisição";
+            this.btnReaquisicao.Text = "↻  Reaquisição";
             this.btnReaquisicao.UseVisualStyleBackColor = true;
             this.btnReaquisicao.Click += new System.EventHandler(this.BtnReaquisicao_Click);
             // 
@@ -571,7 +747,7 @@ namespace SibinacDesktop.Forms.Latente
             this.btnAdquirir.Name = "btnAdquirir";
             this.btnAdquirir.Size = new System.Drawing.Size(76, 34);
             this.btnAdquirir.TabIndex = 3;
-            this.btnAdquirir.Text = "Adquirir";
+            this.btnAdquirir.Text = "⬓  Adquirir";
             this.btnAdquirir.UseVisualStyleBackColor = true;
             this.btnAdquirir.Click += new System.EventHandler(this.BtnAdquirir_Click);
             // 
@@ -582,7 +758,7 @@ namespace SibinacDesktop.Forms.Latente
             this.btnIniciarAquisicao.Name = "btnIniciarAquisicao";
             this.btnIniciarAquisicao.Size = new System.Drawing.Size(80, 34);
             this.btnIniciarAquisicao.TabIndex = 2;
-            this.btnIniciarAquisicao.Text = "Iniciar aquisição";
+            this.btnIniciarAquisicao.Text = "▶  Iniciar Aquisição";
             this.btnIniciarAquisicao.UseVisualStyleBackColor = true;
             this.btnIniciarAquisicao.Click += new System.EventHandler(this.BtnIniciarAquisicao_Click);
             // 
@@ -599,6 +775,7 @@ namespace SibinacDesktop.Forms.Latente
             // pnlParametrosAquisicao
             // 
             this.pnlParametrosAquisicao.BackColor = System.Drawing.Color.White;
+            this.pnlParametrosAquisicao.Controls.Add(this._btnAlternarParametros);
             this.pnlParametrosAquisicao.Controls.Add(this.lblParametrosInfo);
             this.pnlParametrosAquisicao.Controls.Add(this.chkUsarAdf);
             this.pnlParametrosAquisicao.Controls.Add(this.rdoResolucao1000);
@@ -620,6 +797,23 @@ namespace SibinacDesktop.Forms.Latente
             this.pnlParametrosAquisicao.TabIndex = 0;
             this.pnlParametrosAquisicao.TabStop = false;
             this.pnlParametrosAquisicao.Text = "Parâmetros de Aquisição";
+            // 
+            // _btnAlternarParametros
+            // 
+            this._btnAlternarParametros.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this._btnAlternarParametros.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(233)))), ((int)(((byte)(172)))), ((int)(((byte)(0)))));
+            this._btnAlternarParametros.Cursor = System.Windows.Forms.Cursors.Hand;
+            this._btnAlternarParametros.FlatAppearance.BorderSize = 0;
+            this._btnAlternarParametros.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this._btnAlternarParametros.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this._btnAlternarParametros.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this._btnAlternarParametros.Location = new System.Drawing.Point(218, 7);
+            this._btnAlternarParametros.Name = "_btnAlternarParametros";
+            this._btnAlternarParametros.Size = new System.Drawing.Size(34, 26);
+            this._btnAlternarParametros.TabIndex = 13;
+            this._btnAlternarParametros.Text = "▲";
+            this._btnAlternarParametros.UseVisualStyleBackColor = false;
+            this._btnAlternarParametros.Click += new System.EventHandler(this.BtnAlternarParametros_Click);
             // 
             // lblParametrosInfo
             // 
@@ -759,7 +953,7 @@ namespace SibinacDesktop.Forms.Latente
             this.btnFonteScanner.Name = "btnFonteScanner";
             this.btnFonteScanner.Size = new System.Drawing.Size(240, 23);
             this.btnFonteScanner.TabIndex = 1;
-            this.btnFonteScanner.Text = "IQS Scanner (CTRL+1) ▾";
+            this.btnFonteScanner.Text = "🖨️ IQS Scanner (CTRL+1) ▾";
             this.btnFonteScanner.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnFonteScanner.UseVisualStyleBackColor = false;
             this.btnFonteScanner.Click += new System.EventHandler(this.BtnFonteScanner_Click);
@@ -778,13 +972,97 @@ namespace SibinacDesktop.Forms.Latente
             // 
             this.btnCancelarInferior.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.btnCancelarInferior.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.btnCancelarInferior.Location = new System.Drawing.Point(4, 690);
+            this.btnCancelarInferior.Location = new System.Drawing.Point(4, 634);
             this.btnCancelarInferior.Name = "btnCancelarInferior";
             this.btnCancelarInferior.Size = new System.Drawing.Size(260, 44);
             this.btnCancelarInferior.TabIndex = 3;
-            this.btnCancelarInferior.Text = "Cancelar";
+            this.btnCancelarInferior.Text = "✕  Cancelar";
             this.btnCancelarInferior.UseVisualStyleBackColor = true;
             this.btnCancelarInferior.Click += new System.EventHandler(this.BtnCancelarInferior_Click);
+            // 
+            // pnlTopoInstitucional
+            // 
+            this.pnlTopoInstitucional.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.pnlTopoInstitucional.Controls.Add(this.picLogoSernic);
+            this.pnlTopoInstitucional.Controls.Add(this.lblTopoTitulo);
+            this.pnlTopoInstitucional.Controls.Add(this.lblTopoSubtitulo);
+            this.pnlTopoInstitucional.Controls.Add(this.lblTopoFluxo);
+            this.pnlTopoInstitucional.Controls.Add(this.lblTopoRegisto);
+            this.pnlTopoInstitucional.Controls.Add(this.pnlFaixaSernic);
+            this.pnlTopoInstitucional.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlTopoInstitucional.Location = new System.Drawing.Point(0, 0);
+            this.pnlTopoInstitucional.Name = "pnlTopoInstitucional";
+            this.pnlTopoInstitucional.Padding = new System.Windows.Forms.Padding(10, 0, 12, 0);
+            this.pnlTopoInstitucional.Size = new System.Drawing.Size(1280, 56);
+            this.pnlTopoInstitucional.TabIndex = 0;
+            // 
+            // picLogoSernic
+            // 
+            this.picLogoSernic.BackColor = System.Drawing.Color.Transparent;
+            this.picLogoSernic.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.picLogoSernic.Image = ((System.Drawing.Image)(resources.GetObject("picLogoSernic.Image")));
+            this.picLogoSernic.Location = new System.Drawing.Point(10, 5);
+            this.picLogoSernic.Name = "picLogoSernic";
+            this.picLogoSernic.Size = new System.Drawing.Size(42, 42);
+            this.picLogoSernic.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picLogoSernic.TabIndex = 0;
+            this.picLogoSernic.TabStop = false;
+            // 
+            // lblTopoTitulo
+            // 
+            this.lblTopoTitulo.AutoSize = true;
+            this.lblTopoTitulo.Font = new System.Drawing.Font("Segoe UI", 9.8F, System.Drawing.FontStyle.Bold);
+            this.lblTopoTitulo.ForeColor = System.Drawing.Color.White;
+            this.lblTopoTitulo.Location = new System.Drawing.Point(60, 7);
+            this.lblTopoTitulo.Name = "lblTopoTitulo";
+            this.lblTopoTitulo.Size = new System.Drawing.Size(323, 19);
+            this.lblTopoTitulo.TabIndex = 1;
+            this.lblTopoTitulo.Text = "SIBINAC — Captura e Segmentação Biométrica";
+            // 
+            // lblTopoSubtitulo
+            // 
+            this.lblTopoSubtitulo.AutoSize = true;
+            this.lblTopoSubtitulo.Font = new System.Drawing.Font("Segoe UI", 7.4F);
+            this.lblTopoSubtitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(208)))), ((int)(((byte)(118)))));
+            this.lblTopoSubtitulo.Location = new System.Drawing.Point(61, 27);
+            this.lblTopoSubtitulo.Name = "lblTopoSubtitulo";
+            this.lblTopoSubtitulo.Size = new System.Drawing.Size(228, 12);
+            this.lblTopoSubtitulo.TabIndex = 2;
+            this.lblTopoSubtitulo.Text = "SERVIÇO NACIONAL DE INVESTIGAÇÃO CRIMINAL";
+            // 
+            // lblTopoFluxo
+            // 
+            this.lblTopoFluxo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblTopoFluxo.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
+            this.lblTopoFluxo.ForeColor = System.Drawing.Color.White;
+            this.lblTopoFluxo.Location = new System.Drawing.Point(836, 6);
+            this.lblTopoFluxo.Name = "lblTopoFluxo";
+            this.lblTopoFluxo.Size = new System.Drawing.Size(430, 20);
+            this.lblTopoFluxo.TabIndex = 3;
+            this.lblTopoFluxo.Text = "① Aquisição & Demográficos  ▸  ② Segmentação & Tratamento  ▸  ③ Pesquisa & Submet" +
+    "er";
+            this.lblTopoFluxo.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // lblTopoRegisto
+            // 
+            this.lblTopoRegisto.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblTopoRegisto.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
+            this.lblTopoRegisto.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(186)))), ((int)(((byte)(230)))), ((int)(((byte)(253)))));
+            this.lblTopoRegisto.Location = new System.Drawing.Point(926, 27);
+            this.lblTopoRegisto.Name = "lblTopoRegisto";
+            this.lblTopoRegisto.Size = new System.Drawing.Size(340, 20);
+            this.lblTopoRegisto.TabIndex = 4;
+            this.lblTopoRegisto.Text = "Etapa 1/3  |  Registo ID: 1101-00-1332-04-00-2026";
+            this.lblTopoRegisto.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // pnlFaixaSernic
+            // 
+            this.pnlFaixaSernic.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(61)))), ((int)(((byte)(13)))));
+            this.pnlFaixaSernic.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlFaixaSernic.Location = new System.Drawing.Point(10, 52);
+            this.pnlFaixaSernic.Name = "pnlFaixaSernic";
+            this.pnlFaixaSernic.Size = new System.Drawing.Size(1258, 4);
+            this.pnlFaixaSernic.TabIndex = 5;
             // 
             // pnlDireita
             // 
@@ -794,10 +1072,10 @@ namespace SibinacDesktop.Forms.Latente
             this.pnlDireita.Controls.Add(this.grpDadosDemograficos);
             this.pnlDireita.Controls.Add(this.pnlRodapeDireita);
             this.pnlDireita.Dock = System.Windows.Forms.DockStyle.Right;
-            this.pnlDireita.Location = new System.Drawing.Point(912, 0);
+            this.pnlDireita.Location = new System.Drawing.Point(912, 56);
             this.pnlDireita.Name = "pnlDireita";
             this.pnlDireita.Padding = new System.Windows.Forms.Padding(4);
-            this.pnlDireita.Size = new System.Drawing.Size(368, 738);
+            this.pnlDireita.Size = new System.Drawing.Size(368, 682);
             this.pnlDireita.TabIndex = 2;
             // 
             // pnlPesquisaDireita
@@ -807,7 +1085,7 @@ namespace SibinacDesktop.Forms.Latente
             this.pnlPesquisaDireita.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlPesquisaDireita.Location = new System.Drawing.Point(4, 4);
             this.pnlPesquisaDireita.Name = "pnlPesquisaDireita";
-            this.pnlPesquisaDireita.Size = new System.Drawing.Size(360, 686);
+            this.pnlPesquisaDireita.Size = new System.Drawing.Size(360, 630);
             this.pnlPesquisaDireita.TabIndex = 3;
             this.pnlPesquisaDireita.Visible = false;
             // 
@@ -823,7 +1101,7 @@ namespace SibinacDesktop.Forms.Latente
             this.grpParametrosPesquisa.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.grpParametrosPesquisa.Location = new System.Drawing.Point(0, 0);
             this.grpParametrosPesquisa.Name = "grpParametrosPesquisa";
-            this.grpParametrosPesquisa.Size = new System.Drawing.Size(360, 686);
+            this.grpParametrosPesquisa.Size = new System.Drawing.Size(360, 630);
             this.grpParametrosPesquisa.TabIndex = 0;
             this.grpParametrosPesquisa.TabStop = false;
             this.grpParametrosPesquisa.Text = "Parâmetros de Pesquisa e Submissão Pericial";
@@ -909,7 +1187,7 @@ namespace SibinacDesktop.Forms.Latente
             this.pnlFerramentasDireita.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlFerramentasDireita.Location = new System.Drawing.Point(4, 4);
             this.pnlFerramentasDireita.Name = "pnlFerramentasDireita";
-            this.pnlFerramentasDireita.Size = new System.Drawing.Size(360, 686);
+            this.pnlFerramentasDireita.Size = new System.Drawing.Size(360, 630);
             this.pnlFerramentasDireita.TabIndex = 2;
             this.pnlFerramentasDireita.Visible = false;
             // 
@@ -933,7 +1211,7 @@ namespace SibinacDesktop.Forms.Latente
             this.btnReajustarAutomatico.Name = "btnReajustarAutomatico";
             this.btnReajustarAutomatico.Size = new System.Drawing.Size(318, 32);
             this.btnReajustarAutomatico.TabIndex = 1;
-            this.btnReajustarAutomatico.Text = "Recalcular Deteção Automática das Digitais";
+            this.btnReajustarAutomatico.Text = "⌖  Reajustar Automático";
             this.btnReajustarAutomatico.UseVisualStyleBackColor = true;
             this.btnReajustarAutomatico.Click += new System.EventHandler(this.BtnReajustarAutomatico_Click);
             // 
@@ -1003,7 +1281,7 @@ namespace SibinacDesktop.Forms.Latente
             this.grpDadosDemograficos.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
             this.grpDadosDemograficos.Location = new System.Drawing.Point(4, 4);
             this.grpDadosDemograficos.Name = "grpDadosDemograficos";
-            this.grpDadosDemograficos.Size = new System.Drawing.Size(360, 686);
+            this.grpDadosDemograficos.Size = new System.Drawing.Size(360, 630);
             this.grpDadosDemograficos.TabIndex = 0;
             this.grpDadosDemograficos.TabStop = false;
             this.grpDadosDemograficos.Text = "Dados Demográficos";
@@ -1057,7 +1335,7 @@ namespace SibinacDesktop.Forms.Latente
             this.pnlCamposDemograficos.Font = new System.Drawing.Font("Segoe UI", 7.5F);
             this.pnlCamposDemograficos.Location = new System.Drawing.Point(3, 18);
             this.pnlCamposDemograficos.Name = "pnlCamposDemograficos";
-            this.pnlCamposDemograficos.Size = new System.Drawing.Size(354, 665);
+            this.pnlCamposDemograficos.Size = new System.Drawing.Size(354, 609);
             this.pnlCamposDemograficos.TabIndex = 0;
             // 
             // clbInfracoes
@@ -1443,7 +1721,7 @@ namespace SibinacDesktop.Forms.Latente
             this.pnlRodapeDireita.Controls.Add(this.btnSeguinte);
             this.pnlRodapeDireita.Controls.Add(this.btnVoltar);
             this.pnlRodapeDireita.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlRodapeDireita.Location = new System.Drawing.Point(4, 690);
+            this.pnlRodapeDireita.Location = new System.Drawing.Point(4, 634);
             this.pnlRodapeDireita.Name = "pnlRodapeDireita";
             this.pnlRodapeDireita.Size = new System.Drawing.Size(360, 44);
             this.pnlRodapeDireita.TabIndex = 1;
@@ -1454,7 +1732,7 @@ namespace SibinacDesktop.Forms.Latente
             this.btnSeguinte.Name = "btnSeguinte";
             this.btnSeguinte.Size = new System.Drawing.Size(172, 36);
             this.btnSeguinte.TabIndex = 1;
-            this.btnSeguinte.Text = "Seguinte";
+            this.btnSeguinte.Text = "Seguinte  ▸";
             this.btnSeguinte.UseVisualStyleBackColor = true;
             this.btnSeguinte.Click += new System.EventHandler(this.BtnSeguinte_Click);
             // 
@@ -1464,7 +1742,7 @@ namespace SibinacDesktop.Forms.Latente
             this.btnVoltar.Name = "btnVoltar";
             this.btnVoltar.Size = new System.Drawing.Size(172, 36);
             this.btnVoltar.TabIndex = 0;
-            this.btnVoltar.Text = "Voltar";
+            this.btnVoltar.Text = "◂  Voltar";
             this.btnVoltar.UseVisualStyleBackColor = true;
             this.btnVoltar.Click += new System.EventHandler(this.BtnVoltar_Click);
             // 
@@ -1474,10 +1752,10 @@ namespace SibinacDesktop.Forms.Latente
             this.pnlCentro.Controls.Add(this.grpImagem);
             this.pnlCentro.Controls.Add(this.pnlRodapeCentro);
             this.pnlCentro.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlCentro.Location = new System.Drawing.Point(268, 0);
+            this.pnlCentro.Location = new System.Drawing.Point(268, 56);
             this.pnlCentro.Name = "pnlCentro";
             this.pnlCentro.Padding = new System.Windows.Forms.Padding(4);
-            this.pnlCentro.Size = new System.Drawing.Size(644, 738);
+            this.pnlCentro.Size = new System.Drawing.Size(644, 682);
             this.pnlCentro.TabIndex = 3;
             // 
             // grpImagem
@@ -1489,7 +1767,7 @@ namespace SibinacDesktop.Forms.Latente
             this.grpImagem.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
             this.grpImagem.Location = new System.Drawing.Point(4, 4);
             this.grpImagem.Name = "grpImagem";
-            this.grpImagem.Size = new System.Drawing.Size(636, 586);
+            this.grpImagem.Size = new System.Drawing.Size(636, 530);
             this.grpImagem.TabIndex = 0;
             this.grpImagem.TabStop = false;
             this.grpImagem.Text = "Imagem";
@@ -1500,7 +1778,7 @@ namespace SibinacDesktop.Forms.Latente
             this.picImagemBoletim.Dock = System.Windows.Forms.DockStyle.Fill;
             this.picImagemBoletim.Location = new System.Drawing.Point(3, 18);
             this.picImagemBoletim.Name = "picImagemBoletim";
-            this.picImagemBoletim.Size = new System.Drawing.Size(630, 565);
+            this.picImagemBoletim.Size = new System.Drawing.Size(630, 509);
             this.picImagemBoletim.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.picImagemBoletim.TabIndex = 1;
             this.picImagemBoletim.TabStop = false;
@@ -1522,7 +1800,7 @@ namespace SibinacDesktop.Forms.Latente
             this.pnlRodapeCentro.Controls.Add(this.grpZoom);
             this.pnlRodapeCentro.Controls.Add(this.grpNavegador);
             this.pnlRodapeCentro.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlRodapeCentro.Location = new System.Drawing.Point(4, 590);
+            this.pnlRodapeCentro.Location = new System.Drawing.Point(4, 534);
             this.pnlRodapeCentro.Name = "pnlRodapeCentro";
             this.pnlRodapeCentro.Size = new System.Drawing.Size(636, 144);
             this.pnlRodapeCentro.TabIndex = 1;
@@ -1530,6 +1808,10 @@ namespace SibinacDesktop.Forms.Latente
             // grpZoom
             // 
             this.grpZoom.BackColor = System.Drawing.Color.White;
+            this.grpZoom.Controls.Add(this.lblHistoricoEstado);
+            this.grpZoom.Controls.Add(this.btnRefazer);
+            this.grpZoom.Controls.Add(this.btnDesfazer);
+            this.grpZoom.Controls.Add(this.pnlSeparadorHistoricoZoom);
             this.grpZoom.Controls.Add(this.numZoom);
             this.grpZoom.Controls.Add(this.trkZoom);
             this.grpZoom.Controls.Add(this.lblZoomModo);
@@ -1541,6 +1823,63 @@ namespace SibinacDesktop.Forms.Latente
             this.grpZoom.TabIndex = 1;
             this.grpZoom.TabStop = false;
             this.grpZoom.Text = "Zoom";
+            // 
+            // pnlSeparadorHistoricoZoom
+            // 
+            this.pnlSeparadorHistoricoZoom.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(216)))), ((int)(((byte)(204)))), ((int)(((byte)(192)))));
+            this.pnlSeparadorHistoricoZoom.Location = new System.Drawing.Point(10, 69);
+            this.pnlSeparadorHistoricoZoom.Name = "pnlSeparadorHistoricoZoom";
+            this.pnlSeparadorHistoricoZoom.Size = new System.Drawing.Size(356, 1);
+            this.pnlSeparadorHistoricoZoom.TabIndex = 3;
+            // 
+            // btnDesfazer
+            // 
+            this.btnDesfazer.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
+            this.btnDesfazer.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnDesfazer.Enabled = false;
+            this.btnDesfazer.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(216)))), ((int)(((byte)(204)))), ((int)(((byte)(192)))));
+            this.btnDesfazer.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(214)))), ((int)(((byte)(224)))), ((int)(((byte)(236)))));
+            this.btnDesfazer.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(236)))), ((int)(((byte)(244)))));
+            this.btnDesfazer.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnDesfazer.Font = new System.Drawing.Font("Segoe UI Semibold", 8.25F, System.Drawing.FontStyle.Bold);
+            this.btnDesfazer.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(58)))), ((int)(((byte)(41)))), ((int)(((byte)(34)))));
+            this.btnDesfazer.Location = new System.Drawing.Point(10, 77);
+            this.btnDesfazer.Name = "btnDesfazer";
+            this.btnDesfazer.Size = new System.Drawing.Size(174, 32);
+            this.btnDesfazer.TabIndex = 4;
+            this.btnDesfazer.Text = "↶  Desfazer";
+            this.btnDesfazer.UseVisualStyleBackColor = false;
+            // 
+            // btnRefazer
+            // 
+            this.btnRefazer.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
+            this.btnRefazer.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnRefazer.Enabled = false;
+            this.btnRefazer.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(216)))), ((int)(((byte)(204)))), ((int)(((byte)(192)))));
+            this.btnRefazer.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(214)))), ((int)(((byte)(224)))), ((int)(((byte)(236)))));
+            this.btnRefazer.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(236)))), ((int)(((byte)(244)))));
+            this.btnRefazer.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnRefazer.Font = new System.Drawing.Font("Segoe UI Semibold", 8.25F, System.Drawing.FontStyle.Bold);
+            this.btnRefazer.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(58)))), ((int)(((byte)(41)))), ((int)(((byte)(34)))));
+            this.btnRefazer.Location = new System.Drawing.Point(192, 77);
+            this.btnRefazer.Name = "btnRefazer";
+            this.btnRefazer.Size = new System.Drawing.Size(174, 32);
+            this.btnRefazer.TabIndex = 5;
+            this.btnRefazer.Text = "↷  Refazer";
+            this.btnRefazer.UseVisualStyleBackColor = false;
+            // 
+            // lblHistoricoEstado
+            // 
+            this.lblHistoricoEstado.AutoEllipsis = true;
+            this.lblHistoricoEstado.BackColor = System.Drawing.Color.Transparent;
+            this.lblHistoricoEstado.Font = new System.Drawing.Font("Segoe UI", 7.25F);
+            this.lblHistoricoEstado.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.lblHistoricoEstado.Location = new System.Drawing.Point(10, 113);
+            this.lblHistoricoEstado.Name = "lblHistoricoEstado";
+            this.lblHistoricoEstado.Size = new System.Drawing.Size(356, 18);
+            this.lblHistoricoEstado.TabIndex = 6;
+            this.lblHistoricoEstado.Text = "Atalhos: Ctrl+Z desfazer  ·  Ctrl+Y refazer";
+            this.lblHistoricoEstado.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // numZoom
             // 
@@ -1623,16 +1962,17 @@ namespace SibinacDesktop.Forms.Latente
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(245)))), ((int)(((byte)(247)))));
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
             this.ClientSize = new System.Drawing.Size(1280, 738);
             this.Controls.Add(this.pnlCentro);
             this.Controls.Add(this.pnlDireita);
             this.Controls.Add(this.pnlEsquerda);
+            this.Controls.Add(this.pnlTopoInstitucional);
             this.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.KeyPreview = true;
             this.MaximizeBox = false;
-            this.MinimumSize = new System.Drawing.Size(640, 360);
+            this.MinimumSize = new System.Drawing.Size(1060, 680);
             this.Name = "FormCapturaBoletim";
             this.Text = "SIBINAC - Captura de boletim";
             this.Load += new System.EventHandler(this.FormCapturaBoletim_Load);
@@ -1647,9 +1987,20 @@ namespace SibinacDesktop.Forms.Latente
             this.grpControloGrupo.PerformLayout();
             this.pnlImagensAdquiridas.ResumeLayout(false);
             this.pnlListaSlots.ResumeLayout(false);
+            this.pnlCardSlot_Foto2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picQuadroSlot_Foto2)).EndInit();
+            this.pnlCardSlot_Foto1.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picQuadroSlot_Foto1)).EndInit();
+            this.pnlCardSlot_Foto.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picQuadroSlot_Foto)).EndInit();
+            this.pnlCardSlot_FormMz.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picQuadroSlot_FormMz)).EndInit();
             this.pnlControloAquisicao.ResumeLayout(false);
             this.pnlParametrosAquisicao.ResumeLayout(false);
             this.pnlParametrosAquisicao.PerformLayout();
+            this.pnlTopoInstitucional.ResumeLayout(false);
+            this.pnlTopoInstitucional.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picLogoSernic)).EndInit();
             this.pnlDireita.ResumeLayout(false);
             this.pnlPesquisaDireita.ResumeLayout(false);
             this.grpParametrosPesquisa.ResumeLayout(false);

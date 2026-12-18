@@ -2,22 +2,22 @@
 
 ## Começar Aqui
 
-1. **Leia**: [README.md](../README.md) - Visão geral do sistema
-2. **Instale**: [GUIA_INSTALACAO.md](../GUIA_INSTALACAO.md) - Guia de instalação
+1. **Leia**: [README.md](README.md) - Visão geral do sistema
+2. **Instale**: [GUIA_INSTALACAO.md](GUIA_INSTALACAO.md) - Guia de instalação
 3. **Explore**: Documentação de cada componente
 
 ## Estrutura do Repositório
 
 ```
 Sibinac_SERNIC/
-├── ApiServer/          # Backend .NET 8 API
-├── DesktopApp/         # WinForms Desktop
+├── ApiServer/          # Backend .NET 8 API (PostgreSQL)
+├── Database/           # Script SQL oficial PostgreSQL (sibinac_db.sql)
+├── DesktopApp/         # WinForms Desktop (.NET Framework 4.8)
 ├── WebApp/             # React PWA Web
 ├── MobileApp/          # Android Kotlin
-├── Controls/           # Controlos partilhados
-├── #screenshots/       # Screenshots de referência
 ├── README.md           # Documentação principal
 ├── GUIA_INSTALACAO.md  # Guia de instalação
+├── GUIA_DESENVOLVEDOR.md # Referência rápida
 └── DOCUMENTACAO.md     # Índice de documentação
 ```
 
@@ -162,18 +162,22 @@ PUT  /api/admin/usuarios/{id}
 
 ## Base de Dados
 
-### Localização
-- **ApiServer**: `ApiServer/Database/sibinac.db`
-- **DesktopApp**: `DesktopApp/SibinacDesktop/Database/sibinac.db`
-- **MobileApp**: `MobileApp/app/src/main/java/com/sernic/sibinac/data/AppDatabase.kt`
+### Configuração (PostgreSQL central)
+- **Script oficial**: `Database/sibinac_db.sql` (schema `sibinac`)
+- **ApiServer**: `Database:ConnectionString` em `ApiServer/appsettings.json` (ou env `SIBINAC_PG_CONNECTION`)
+- **DesktopApp**: `PostgresConnectionString` em `DesktopApp/SibinacDesktop/App.config` (ou env `SIBINAC_PG_CONNECTION`)
+- **MobileApp**: SQLite local offline (`MobileApp/app/src/main/java/com/sernic/sibinac/data/AppDatabase.kt`) sincronizado via API
 
-### Tabelas Principais
-- `usuarios` - Utilizadores
-- `sessoes` - Sessões activas
-- `pessoas` - Dados demográficos
-- `boletins` - Boletins de captura
-- `ocorrencias_mobile` - Ocorrências mobile
-- `auditoria` - Registo de auditoria
+### Tabelas Principais (`schema sibinac`)
+- `tbl_usuario` - Utilizadores
+- `tbl_sessao` - Sessões activas
+- `tbl_database_info` - Identificador estável para validação DesktopApp ↔ ApiServer
+- `tbl_pessoa` / `tbl_ficha` - Dados demográficos e ficha
+- `tbl_boletim` / `tbl_imagem` / `tbl_zona` - Boletins de captura e segmentação
+- `tbl_aquisicao_aovivo` / `tbl_aquisicao_imagem` - Aquisição ao vivo
+- `tbl_face_expert_caso` - Casos Face Expert
+- `tbl_ocorrencia` / `tbl_ocorrencia_evento` - Ocorrências mobile
+- `tbl_auditoria` - Registo de auditoria
 
 ## Níveis de Acesso
 
@@ -200,13 +204,15 @@ PUT  /api/admin/usuarios/{id}
 
 ## Troubleshooting Rápido
 
-### ApiServer não inicia
-```bash
-# Verificar porta
-dotnet run --urls http://localhost:5081
+### ApiServer não inicia ou erro de bases diferentes
+```powershell
+# Encerrar processo antigo na porta 5080
+Get-NetTCPConnection -LocalPort 5080 -State Listen -ErrorAction SilentlyContinue |
+  ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
 
-# Verificar BD
-ls -la Database/
+# Executar com PostgreSQL configurado
+cd ApiServer
+dotnet run --urls http://127.0.0.1:5080
 ```
 
 ### DesktopApp não compila
@@ -238,9 +244,9 @@ adb logcat | grep SIBINAC
 ## Recursos Úteis
 
 ### Documentação
-- [README.md](../README.md) - Visão geral
-- [GUIA_INSTALACAO.md](../GUIA_INSTALACAO.md) - Instalação
-- [DOCUMENTACAO.md](../DOCUMENTACAO.md) - Índice completo
+- [README.md](README.md) - Visão geral
+- [GUIA_INSTALACAO.md](GUIA_INSTALACAO.md) - Instalação
+- [DOCUMENTACAO.md](DOCUMENTACAO.md) - Índice completo
 
 ### Screenshots
 - `#screenshots/MLE/` - Referências MLE
@@ -271,6 +277,6 @@ Para dúvidas ou problemas:
 
 ---
 
-**Versão**: 1.0  
-**Última Actualização**: Dezembro 2024  
+**Versão**: 1.1  
+**Última Actualização**: Dezembro 2026  
 **SIBINAC** - Sistema Nacional de Identificação Criminal

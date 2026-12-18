@@ -28,6 +28,7 @@ namespace SibinacDesktop.Forms.Latente
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormIntroduzirId));
             this.lblRotuloNumero = new System.Windows.Forms.Label();
             this.txtNumeroRegisto = new System.Windows.Forms.TextBox();
             this.btnOk = new System.Windows.Forms.Button();
@@ -47,6 +48,7 @@ namespace SibinacDesktop.Forms.Latente
             // 
             // txtNumeroRegisto
             // 
+            this.txtNumeroRegisto.BackColor = System.Drawing.Color.White;
             this.txtNumeroRegisto.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtNumeroRegisto.Font = new System.Drawing.Font("Consolas", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtNumeroRegisto.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
@@ -100,12 +102,13 @@ namespace SibinacDesktop.Forms.Latente
             this.Controls.Add(this.lblRotuloNumero);
             this.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "FormIntroduzirId";
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Introduzir ID";
+            this.Text = "Sibinac - Introduzir ID";
             this.ResumeLayout(false);
             this.PerformLayout();
 

@@ -4,7 +4,9 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
+using System.IO;
 using SibinacDesktop.Controls;
+using SibinacDesktop.Forms.AoVivo.AquisicaoAoVivo;
 using SibinacDesktop.Models;
 using SibinacDesktop.Services;
 using CasoExpert = SibinacDesktop.Models.CasoFaceExpert;
@@ -20,6 +22,8 @@ public partial class FormExpert : Form
         public string Estado { get; set; }
         public int Correspondencias { get; set; }
         public Color Cor { get; set; }
+        public RegistoAquisicaoAoVivo Registo { get; set; }
+        public byte[] FotoFrontalBytes { get; set; }
     }
 
     private readonly Usuario _utilizador;
@@ -52,6 +56,37 @@ public partial class FormExpert : Form
 
     private static List<IdentidadeExpert> CriarIdentidadesDemo()
     {
+        try
+        {
+            var capturados = AquisicaoStorageService.ListarRegistos(true);
+            if (capturados != null && capturados.Count > 0)
+            {
+                var reais = new List<IdentidadeExpert>();
+                Color[] cores = { Paleta.Vermelho, Paleta.Dourado, Paleta.Ciano, Paleta.Sucesso, Paleta.VermelhoEscuro, Paleta.CianoLogo };
+                for (int i = 0; i < capturados.Count; i++)
+                {
+                    var r = capturados[i];
+                    byte[] fotoFrontal = null;
+                    if (r.Capturas != null && r.Capturas.TryGetValue(EtapaAquisicao.FaceFrontal, out var cap) && cap?.PngBytes?.Length > 0)
+                    {
+                        fotoFrontal = cap.PngBytes;
+                    }
+                    reais.Add(new IdentidadeExpert
+                    {
+                        Nome = string.IsNullOrWhiteSpace(r.NomeCompleto) ? r.NumeroRegisto : r.NomeCompleto,
+                        Codigo = r.NumeroRegisto,
+                        Estado = r.EstadoSincronizacao == "SincronizadoCentral" ? "Aquisição ao Vivo" : "Offline Local",
+                        Correspondencias = 0,
+                        Cor = cores[i % cores.Length],
+                        Registo = r,
+                        FotoFrontalBytes = fotoFrontal
+                    });
+                }
+                return reais;
+            }
+        }
+        catch { }
+
         return new List<IdentidadeExpert>
         {
             new IdentidadeExpert { Nome = "Identidade 01", Codigo = "ID-984210", Estado = "Demonstração", Correspondencias = 3, Cor = Paleta.Vermelho },
@@ -490,18 +525,43 @@ public partial class FormExpert : Form
         cartao.Margin = new Padding(0, 0, 14, 14);
         cartao.Size = new Size(260, 170);
 
-        Panel avatar = CriarPainel(identidade.Cor, new DockStyle(), 0);
-        avatar.Location = new Point(18, 18);
-        avatar.Size = new Size(70, 70);
-        avatar.Paint += (s, e) =>
+        PictureBox avatar = new PictureBox
         {
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using Font fonte = new Font("Segoe UI", 20, FontStyle.Bold);
-            using SolidBrush pincel = new SolidBrush(Color.White);
-            string texto = identidade.Codigo.Substring(Math.Max(0, identidade.Codigo.Length - 2));
-            SizeF tamanho = e.Graphics.MeasureString(texto, fonte);
-            e.Graphics.DrawString(texto, fonte, pincel, (avatar.Width - tamanho.Width) / 2, (avatar.Height - tamanho.Height) / 2);
+            Location = new Point(18, 18),
+            Size = new Size(70, 70),
+            BackColor = identidade.FotoFrontalBytes != null && identidade.FotoFrontalBytes.Length > 0
+                ? Color.FromArgb(245, 240, 235)
+                : identidade.Cor,
+            SizeMode = PictureBoxSizeMode.Zoom,
+            BorderStyle = BorderStyle.FixedSingle
         };
+        if (identidade.FotoFrontalBytes != null && identidade.FotoFrontalBytes.Length > 0)
+        {
+            try
+            {
+                using var ms = new MemoryStream(identidade.FotoFrontalBytes);
+                using var tmp = Image.FromStream(ms);
+                Image img = new Bitmap(tmp);
+                avatar.Image = img;
+                avatar.Disposed += (s, e) => img.Dispose();
+            }
+            catch
+            {
+                avatar.BackColor = identidade.Cor;
+            }
+        }
+        if (avatar.Image == null)
+        {
+            avatar.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using Font fonte = new Font("Segoe MDL2 Assets", 24, FontStyle.Regular);
+                using SolidBrush pincel = new SolidBrush(Color.White);
+                string icone = "\ue77b";
+                SizeF tamanho = e.Graphics.MeasureString(icone, fonte);
+                e.Graphics.DrawString(icone, fonte, pincel, (avatar.Width - tamanho.Width) / 2, (avatar.Height - tamanho.Height) / 2);
+            };
+        }
 
         Label lblNome = CriarRotulo(identidade.Nome, 11, FontStyle.Bold, Paleta.Texto);
         lblNome.Location = new Point(104, 22);
@@ -520,7 +580,11 @@ public partial class FormExpert : Form
         Button btnAbrir = CriarBotao("Abrir identidade", Paleta.CastanhoPetroleo, Color.White);
         btnAbrir.Location = new Point(18, 134);
         btnAbrir.Size = new Size(224, 26);
-        btnAbrir.Click += (s, e) => MessageBox.Show($"{identidade.Nome} — {identidade.Codigo}\nEstado: {identidade.Estado}", "Face Expert", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        btnAbrir.Click += (s, e) =>
+        {
+            using var frm = new FormIdentidadeExpert(identidade.Registo, identidade.Nome, identidade.Codigo, identidade.Estado);
+            frm.ShowDialog(this);
+        };
 
         cartao.Controls.Add(avatar);
         cartao.Controls.Add(lblNome);

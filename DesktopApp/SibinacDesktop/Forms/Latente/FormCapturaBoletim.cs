@@ -81,7 +81,6 @@ public partial class FormCapturaBoletim : Form
 	private bool _popupExibido;
 	private bool _parametrosRecolhidos;
 	private bool _mostrarDelimitadoresAmarelos;
-	private Button _btnAlternarParametros;
 
 	private const float TamanhoFonteBase = 7.5f;
 	private const float EscalaMinima = 0.8f;
@@ -92,14 +91,6 @@ public partial class FormCapturaBoletim : Form
 
 	private SplitContainer _splitEsquerda;
 	private SplitContainer _splitDireita;
-
-	private Panel pnlTopoInstitucional;
-	private Panel pnlFaixaSernic;
-	private PictureBox picLogoSernic;
-	private Label lblTopoTitulo;
-	private Label lblTopoSubtitulo;
-	private Label lblTopoFluxo;
-	private Label lblTopoRegisto;
 
 	private readonly List<RoiRegiao> _rois = new List<RoiRegiao>();
 	private readonly List<ZonaAmarelaRegiao> _zonasAmarelas = new List<ZonaAmarelaRegiao>();
@@ -122,6 +113,33 @@ public partial class FormCapturaBoletim : Form
 	private bool _zonasInvalidas = true;
 	private Image _imagemZonas;
 	private Image _imagemVista;
+
+	// Variáveis para o navegador (navegação + lupa/magnifier)
+	private float _navZoom = 2.5f;
+	private bool _navPanAtivo;
+	private bool _navHoverAtivo;
+	private Point _navMousePos;
+	private RectangleF _navViewportRect;
+	private readonly Dictionary<string, Panel> _cardsPorSlot = new Dictionary<string, Panel>();
+	private readonly Dictionary<string, PictureBox> _quadrosPorSlot = new Dictionary<string, PictureBox>();
+
+	// Sistema universal Desfazer / Refazer (Undo / Redo)
+	private const int MaxHistorico = 50;
+	private readonly List<EstadoHistorico> _pilhaDesfazer = new List<EstadoHistorico>();
+	private readonly List<EstadoHistorico> _pilhaRefazer = new List<EstadoHistorico>();
+	private EstadoHistorico _snapshotAtual;
+	private EstadoHistorico _snapshotPreArrasto;
+	private bool _restaurandoHistorico;
+	private bool _historicoInicializado;
+	private string _descricaoPendente;
+	private System.Windows.Forms.Timer _timerHistorico;
+	private ToolTip _toolTipHistorico;
+	private Panel _separadorHistoricoZoom;
+	private Button _btnDesfazer;
+	private Button _btnRefazer;
+	private Label _lblHistoricoEstado;
+	private bool _arrastandoDelimitador;
+	private string _descricaoArrasto;
 
 	private static readonly string[] Nacionalidades = new string[251]
 	{
@@ -167,6 +185,9 @@ public partial class FormCapturaBoletim : Form
 		_scanner.ImagemEmProcessamento += Scanner_ImagemEmProcessamento;
 		FormClosed += (object s, FormClosedEventArgs e) =>
 		{
+			_timerHistorico?.Stop();
+			_timerHistorico?.Dispose();
+			_toolTipHistorico?.Dispose();
 			_scanner.Dispose();
 		};
 		ConfirmacaoFecho.Registar(this);
@@ -174,8 +195,21 @@ public partial class FormCapturaBoletim : Form
 		picImagemBoletim.MouseMove += PicImagemBoletim_MouseMove;
 		picImagemBoletim.MouseUp += PicImagemBoletim_MouseUp;
 		picImagemBoletim.MouseWheel += PicImagemBoletim_MouseWheel;
+
+		// Event handlers para picNavegador (navegação, zoom e lupa/magnifier)
+		picNavegador.Cursor = Cursors.Cross;
+		picNavegador.MouseDown += PicNavegador_MouseDown;
+		picNavegador.MouseMove += PicNavegador_MouseMove;
+		picNavegador.MouseUp += PicNavegador_MouseUp;
+		picNavegador.MouseWheel += PicNavegador_MouseWheel;
+		picNavegador.MouseEnter += (s, e) => { _navHoverAtivo = true; picNavegador.Focus(); picNavegador.Invalidate(); };
+		picNavegador.MouseLeave += PicNavegador_MouseLeave;
+		picNavegador.Paint += PicNavegador_Paint;
+
+		ConfigurarQuadrosSlotsAdquiridos();
 		ConfigurarPainelParametros();
 		EstilizarControlesCaptura();
+		ConfigurarHistoricoUndoRedo();
 	}
 
 	public FormCapturaBoletim(Usuario utilizador)
@@ -194,21 +228,7 @@ public partial class FormCapturaBoletim : Form
 		pnlRodapeDireita.BackColor = CorFundoBase;
 		pnlRodapeCentro.BackColor = CorFundoBase;
 
-		// Cabeçalho institucional SERNIC / SIBINAC com espaço reservado para o logotipo oficial
-		pnlTopoInstitucional = new Panel
-		{
-			Dock = DockStyle.Top,
-			Height = 56,
-			BackColor = CorSernicNavy,
-			Padding = new Padding(10, 0, 12, 0)
-		};
-
-		pnlFaixaSernic = new Panel
-		{
-			Dock = DockStyle.Bottom,
-			Height = 4,
-			BackColor = CorSernicVermelho
-		};
+		// Cabeçalho institucional SERNIC / SIBINAC (controlos definidos no Designer)
 		pnlFaixaSernic.Paint += (object s, PaintEventArgs e) =>
 		{
 			int w = pnlFaixaSernic.Width;
@@ -219,75 +239,11 @@ public partial class FormCapturaBoletim : Form
 			e.Graphics.FillRectangle(bDourado, (int)(w * 0.65f), 0, (int)(w * 0.25f), 4);
 			e.Graphics.FillRectangle(bAzul, (int)(w * 0.90f), 0, w - (int)(w * 0.90f), 4);
 		};
-
-		// Espaço dedicado ao logotipo oficial do SERNIC (carrega automaticamente se existir na pasta do executável ou mostra emblema vetorial)
-		picLogoSernic = new PictureBox
-		{
-			Name = "picLogoSernic",
-			Size = new Size(42, 42),
-			Location = new Point(10, 5),
-			SizeMode = PictureBoxSizeMode.Zoom,
-			BackColor = Color.Transparent,
-			Cursor = Cursors.Hand
-		};
 		TentarCarregarLogotipoSernic();
 		picLogoSernic.Paint += PicLogoSernic_Paint;
+		lblTopoRegisto.Text = "Etapa 1/3  |  Registo ID: " + _idRegisto;
 
-		lblTopoTitulo = new Label
-		{
-			Name = "lblTopoTitulo",
-			AutoSize = true,
-			Font = new Font("Segoe UI", 9.8f, FontStyle.Bold),
-			ForeColor = Color.White,
-			Location = new Point(60, 7),
-			Text = "SERNIC • SIBINAC — Captura e Segmentação Biométrica"
-		};
-
-		lblTopoSubtitulo = new Label
-		{
-			Name = "lblTopoSubtitulo",
-			AutoSize = true,
-			Font = new Font("Segoe UI", 7.4f, FontStyle.Regular),
-			ForeColor = Color.FromArgb(245, 208, 118),
-			Location = new Point(61, 27),
-			Text = "SERVIÇO NACIONAL DE INVESTIGAÇÃO CRIMINAL • REPÚBLICA DE MOÇAMBIQUE"
-		};
-
-		lblTopoFluxo = new Label
-		{
-			Name = "lblTopoFluxo",
-			AutoSize = false,
-			Anchor = AnchorStyles.Top | AnchorStyles.Right,
-			Font = new Font("Segoe UI", 8f, FontStyle.Bold),
-			ForeColor = Color.White,
-			TextAlign = ContentAlignment.MiddleRight,
-			Size = new Size(430, 20),
-			Location = new Point(Math.Max(460, ClientSize.Width - 444), 6),
-			Text = "① Aquisição & Demográficos  ▸  ② Segmentação & Tratamento  ▸  ③ Pesquisa & Submeter"
-		};
-
-		lblTopoRegisto = new Label
-		{
-			Name = "lblTopoRegisto",
-			AutoSize = false,
-			Anchor = AnchorStyles.Top | AnchorStyles.Right,
-			Font = new Font("Segoe UI", 8f, FontStyle.Bold),
-			ForeColor = Color.FromArgb(186, 230, 253),
-			TextAlign = ContentAlignment.MiddleRight,
-			Size = new Size(340, 20),
-			Location = new Point(Math.Max(550, ClientSize.Width - 354), 27),
-			Text = "Etapa 1/3  |  Registo ID: " + _idRegisto
-		};
-
-		pnlTopoInstitucional.Controls.Add(picLogoSernic);
-		pnlTopoInstitucional.Controls.Add(lblTopoTitulo);
-		pnlTopoInstitucional.Controls.Add(lblTopoSubtitulo);
-		pnlTopoInstitucional.Controls.Add(lblTopoFluxo);
-		pnlTopoInstitucional.Controls.Add(lblTopoRegisto);
-		pnlTopoInstitucional.Controls.Add(pnlFaixaSernic);
-		Controls.Add(pnlTopoInstitucional);
-
-		// Estilização dos botões principais com paleta institucional
+		// Estilização dos botões principais com paleta institucional e ícones
 		EstilizarBotaoPrimario(btnSeguinte, CorSernicVermelho, Color.White);
 		EstilizarBotaoSecundario(btnVoltar);
 		EstilizarBotaoSecundario(btnCancelarInferior);
@@ -296,6 +252,13 @@ public partial class FormCapturaBoletim : Form
 		EstilizarBotaoSecundario(btnReaquisicao);
 		EstilizarBotaoPrimario(btnEditarImagemBoletim, CorSernicNavy, Color.White);
 		EstilizarBotaoSecundario(btnReajustarAutomatico);
+
+		btnCancelarInferior.Text = "✕  Cancelar";
+		btnIniciarAquisicao.Text = "▶  Iniciar Aquisição (F5)";
+		btnAdquirir.Text = "⬓  Adquirir";
+		btnReaquisicao.Text = "↻  Reaquisição";
+		btnEditarImagemBoletim.Text = "✎  Editar Imagem";
+		btnReajustarAutomatico.Text = "⌖  Reajustar Automático";
 
 		btnFonteScanner.BackColor = Color.FromArgb(238, 242, 247);
 		btnFonteScanner.ForeColor = CorSernicNavy;
@@ -323,24 +286,13 @@ public partial class FormCapturaBoletim : Form
 
 	private void ConfigurarPainelParametros()
 	{
-		_btnAlternarParametros = new Button
-		{
-			Text = "▲",
-			FlatStyle = FlatStyle.Flat,
-			FlatAppearance = { BorderSize = 0 },
-			BackColor = Paleta.Dourado,
-			ForeColor = Paleta.CastanhoPetroleo,
-			Font = new Font("Segoe UI", 10f, FontStyle.Bold),
-			Size = new Size(34, 26),
-			Location = new Point(pnlParametrosAquisicao.Width - 42, 7),
-			Anchor = AnchorStyles.Top | AnchorStyles.Right,
-			Cursor = Cursors.Hand,
-			TextAlign = ContentAlignment.MiddleCenter
-		};
-		_btnAlternarParametros.Click += BtnAlternarParametros_Click;
-		pnlParametrosAquisicao.Controls.Add(_btnAlternarParametros);
 		_btnAlternarParametros.BringToFront();
 		pnlEsquerda.AutoScroll = true;
+		pnlTratamentoEsquerda.AutoScroll = true;
+		pnlDireita.AutoScroll = true;
+		pnlFerramentasDireita.AutoScroll = true;
+		pnlPesquisaDireita.AutoScroll = true;
+		pnlListaSlots.AutoScroll = true;
 	}
 
 	private void BtnAlternarParametros_Click(object sender, EventArgs e)
@@ -498,22 +450,22 @@ public partial class FormCapturaBoletim : Form
 	private ContextMenuStrip CriarMenuFonte()
 	{
 		ContextMenuStrip contextMenuStrip = new ContextMenuStrip();
-		ToolStripMenuItem scanners = new ToolStripMenuItem("Scanners");
+		ToolStripMenuItem scanners = new ToolStripMenuItem("🖨️ Scanners");
 		scanners.DropDownOpening += (object s, EventArgs e) =>
 		{
 			PopularFontesScanner(scanners.DropDownItems);
 		};
 		contextMenuStrip.Items.Add(scanners);
 		contextMenuStrip.Items.Add(new ToolStripSeparator());
-		contextMenuStrip.Items.Add("Importar uma imagem de um boletim digitalizado (CTRL+C)", null, (object s, EventArgs e) =>
+		contextMenuStrip.Items.Add("📄 Importar uma imagem de um boletim digitalizado (CTRL+C)", null, (object s, EventArgs e) =>
 		{
 			ImportarImagemBoletim();
 		});
-		contextMenuStrip.Items.Add("Importar imagens individuais de impressões digitais (CTRL+P)", null, (object s, EventArgs e) =>
+		contextMenuStrip.Items.Add("👆 Importar imagens individuais de impressões digitais (CTRL+P)", null, (object s, EventArgs e) =>
 		{
 			ImportarImpressoesIndividuais();
 		});
-		contextMenuStrip.Items.Add("Importar um ficheiro NIST (CTRL+N)", null, (object s, EventArgs e) =>
+		contextMenuStrip.Items.Add("📦 Importar um ficheiro NIST (CTRL+N)", null, (object s, EventArgs e) =>
 		{
 			ImportarFicheiroNist();
 		});
@@ -531,7 +483,7 @@ public partial class FormCapturaBoletim : Form
 			IReadOnlyList<string> readOnlyList = _scanner.ListarFontes();
 			if (readOnlyList.Count == 0)
 			{
-				ToolStripMenuItem value = new ToolStripMenuItem("(sem scanners TWAIN)")
+				ToolStripMenuItem value = new ToolStripMenuItem("⚠️ (sem scanners TWAIN)")
 				{
 					Enabled = false
 				};
@@ -541,7 +493,7 @@ public partial class FormCapturaBoletim : Form
 			foreach (string item in readOnlyList)
 			{
 				string nomeFonte = item;
-				ToolStripMenuItem toolStripMenuItem = new ToolStripMenuItem(nomeFonte);
+				ToolStripMenuItem toolStripMenuItem = new ToolStripMenuItem("🖨️ " + nomeFonte);
 				toolStripMenuItem.Click += (object s, EventArgs e) =>
 				{
 					SelecionarFonteScanner(nomeFonte);
@@ -549,7 +501,7 @@ public partial class FormCapturaBoletim : Form
 				itens.Add(toolStripMenuItem);
 			}
 			itens.Add(new ToolStripSeparator());
-			ToolStripMenuItem toolStripMenuItem2 = new ToolStripMenuItem("Automático (predefinido)");
+			ToolStripMenuItem toolStripMenuItem2 = new ToolStripMenuItem("⚡ Automático (predefinido)");
 			toolStripMenuItem2.Click += (object s, EventArgs e) =>
 			{
 				SelecionarFonteScanner(null);
@@ -558,11 +510,11 @@ public partial class FormCapturaBoletim : Form
 		}
 		catch (Exception ex)
 		{
-			itens.Add(new ToolStripMenuItem("(erro ao listar scanners)")
+			itens.Add(new ToolStripMenuItem("⚠️ (erro ao listar scanners)")
 			{
 				Enabled = false
 			});
-			itens.Add(new ToolStripMenuItem(ex.Message)
+			itens.Add(new ToolStripMenuItem("ℹ️ " + ex.Message)
 			{
 				Enabled = false
 			});
@@ -573,7 +525,7 @@ public partial class FormCapturaBoletim : Form
 	{
 		_fonteScannerNome = nomeFonte;
 		_fonteAtual = (string.IsNullOrWhiteSpace(nomeFonte) ? "Scanner TWAIN (automático)" : nomeFonte);
-		btnFonteScanner.Text = _fonteAtual + " ▾";
+		btnFonteScanner.Text = "🖨️ " + _fonteAtual + " ▾";
 		lblFonteDesc.Text = "▾ Fonte (" + _fonteAtual + ")\r\nSelecionar a fonte ou importar ficheiro.";
 	}
 
@@ -655,6 +607,14 @@ public partial class FormCapturaBoletim : Form
 		chkMostrarDelimitadoresAzuis.Checked = true;
 		rdoResolucao500.Checked = true;
 		chkUsarAdf.Checked = false;
+		try
+		{
+			_idRegisto = DatabaseService.GerarProximoNumeroRegisto();
+		}
+		catch
+		{
+			// Mantém o valor atual se a base de dados não estiver acessível
+		}
 		txtNumeroRegisto.Text = _idRegisto;
 	}
 
@@ -687,8 +647,8 @@ public partial class FormCapturaBoletim : Form
 			pnlTratamentoEsquerda.Focus();
 		}
 
-		btnVoltar.Text = (isEtapa1 ? "Fechar" : "Voltar");
-		btnSeguinte.Text = (isEtapa3 ? "Submeter" : "Seguinte");
+		btnVoltar.Text = (isEtapa1 ? "✕  Fechar" : "◂  Voltar");
+		btnSeguinte.Text = (isEtapa3 ? "✔  Submeter" : "Seguinte  ▸");
 		btnSeguinte.BackColor = (isEtapa3 ? CorSernicDourado : CorSernicVermelho);
 		btnSeguinte.ForeColor = (isEtapa3 ? CorSernicNavy : Color.White);
 
@@ -700,6 +660,7 @@ public partial class FormCapturaBoletim : Form
 		AtualizarCabecalho();
 		picImagemBoletim.Invalidate();
 		AtualizarEscalaResponsiva();
+		RegistarAcaoHistorico(isEtapa1 ? "Voltar à Etapa 1" : isEtapa2 ? "Ir para Etapa 2" : "Ir para Etapa 3");
 	}
 
 	private void AtualizarResumoSubmissaoPericial()
@@ -825,8 +786,129 @@ public partial class FormCapturaBoletim : Form
 		catch (Exception ex)
 		{
 			PararAquisicao();
-			MessageBox.Show(this, "Não foi possível iniciar a aquisição do scanner.\n\n" + ex.Message, "Aquisição", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+			RestaurarSlotAposErroAquisicao();
+			ExibirErroScanner(ex.Message);
 		}
+	}
+
+	private void RestaurarSlotAposErroAquisicao()
+	{
+		if (string.IsNullOrEmpty(_slotAtivo)) return;
+		if (_imagensPorSlot.TryGetValue(_slotAtivo, out Image existente) && existente != null)
+		{
+			DefinirEstadoSlot(_slotAtivo, "Adquirido", CorAdquirido, $"{_resolucaoPpi} ppi", $"{existente.Width} x {existente.Height}");
+		}
+		else
+		{
+			DefinirEstadoSlot(_slotAtivo, "Não adquirido", CorPendente, "----", "----");
+		}
+	}
+
+	private void ExibirErroScanner(string erroBruto)
+	{
+		string detalhe = (erroBruto ?? "").Trim();
+		string lower = detalhe.ToLowerInvariant();
+
+		string titulo;
+		string mensagem;
+		string statusCurto;
+		MessageBoxIcon icone = MessageBoxIcon.Warning;
+
+		bool semScanner =
+			lower.Contains("nenhum scanner") ||
+			lower.Contains("nenhuma fonte") ||
+			lower.Contains("no scanner") ||
+			lower.Contains("not found") ||
+			lower.Contains("não encontrado") ||
+			lower.Contains("nao encontrado") ||
+			lower.Contains("não foi possível encontrar") ||
+			lower.Contains("não há dispositivos") ||
+			lower.Contains("dispositivo não") ||
+			lower.Contains("offline") ||
+			lower.Contains("desconect");
+
+		bool ocupado =
+			lower.Contains("ocupado") ||
+			lower.Contains("busy") ||
+			lower.Contains("em uso") ||
+			lower.Contains("in use") ||
+			lower.Contains("já aberto");
+
+		bool semImagem =
+			lower.Contains("não devolveu nenhuma imagem") ||
+			lower.Contains("sem resultado") ||
+			lower.Contains("nenhuma página") ||
+			lower.Contains("alimentador vazio") ||
+			lower.Contains("no paper");
+
+		bool comunicacao =
+			lower.Contains("twain") ||
+			lower.Contains("wia") ||
+			lower.Contains("timeout") ||
+			lower.Contains("tempo limite") ||
+			lower.Contains("comunica") ||
+			lower.Contains("falha") ||
+			lower.Contains("acesso") ||
+			lower.Contains("driver") ||
+			lower.Contains("erro ao iniciar") ||
+			lower.Contains("não foi possível iniciar");
+
+		if (semScanner)
+		{
+			titulo = "SIBINAC — Nenhum scanner encontrado";
+			statusCurto = "Nenhum scanner detetado. Verifique a ligação.";
+			mensagem =
+				"Nenhum scanner foi encontrado neste computador.\r\n\r\n" +
+				"Por favor, verifique:\r\n" +
+				"  • Se o scanner está ligado à corrente elétrica;\r\n" +
+				"  • Se o cabo USB ou de rede está bem conectado;\r\n" +
+				"  • Se o controlador (driver) do equipamento está instalado corretamente.\r\n\r\n" +
+				"Em alternativa, pode importar o boletim digitalizado diretamente clicando no botão de fonte (Ctrl+C).";
+		}
+		else if (ocupado)
+		{
+			titulo = "SIBINAC — Scanner ocupado";
+			statusCurto = "O scanner está ocupado ou em uso por outro programa.";
+			mensagem =
+				"O scanner está a ser utilizado por outro programa ou aguarda uma operação anterior.\r\n\r\n" +
+				"Feche outras aplicações de digitalização, aguarde alguns segundos e tente novamente (F5).";
+		}
+		else if (semImagem)
+		{
+			titulo = "SIBINAC — Nenhuma imagem recebida";
+			statusCurto = "O scanner não devolveu imagem. Verifique o papel.";
+			mensagem =
+				"O scanner não devolveu nenhuma imagem.\r\n\r\n" +
+				"Verifique se o boletim está posicionado corretamente no vidro ou no alimentador automático (ADF) e tente novamente (F5).";
+		}
+		else if (comunicacao)
+		{
+			titulo = "SIBINAC — Erro de comunicação com o scanner";
+			statusCurto = "Falha de comunicação com o scanner. Verifique a ligação.";
+			icone = MessageBoxIcon.Error;
+			mensagem =
+				"Não foi possível comunicar com o scanner. Verifique a ligação e o estado do equipamento.\r\n\r\n" +
+				"Sugestões:\r\n" +
+				"  • Desligue e volte a ligar o cabo USB/rede do scanner;\r\n" +
+				"  • Reinicie o equipamento e aguarde alguns segundos;\r\n" +
+				"  • Se o problema persistir, importe a imagem do boletim via ficheiro (Ctrl+C).";
+		}
+		else
+		{
+			titulo = "SIBINAC — Falha na aquisição";
+			statusCurto = "Falha na aquisição. Verifique o scanner.";
+			mensagem =
+				"Não foi possível concluir a aquisição da imagem.\r\n\r\n" +
+				"Verifique se o scanner está ligado e conectado corretamente e tente novamente (F5).";
+		}
+
+		if (!string.IsNullOrWhiteSpace(detalhe))
+		{
+			mensagem += "\r\n\r\nDetalhe técnico: " + detalhe;
+		}
+
+		lblControloSub.Text = statusCurto;
+		MessageBox.Show(this, mensagem, titulo, MessageBoxButtons.OK, icone);
 	}
 
 	private void Scanner_EstadoAlterado(string estado)
@@ -868,9 +950,12 @@ public partial class FormCapturaBoletim : Form
 			_zonasDetetadasDetalhe = null;
 			_roisAjustados = false;
 			_zonasInvalidas = true;
+			_mostrarDelimitadoresAmarelos = false;
+			chkMostrarDelimitadoresAzuis.Checked = true;
 			InicializarRois();
 			GarantirRoisAjustados();
 			picImagemBoletim.Invalidate();
+			picNavegador.Invalidate();
 		}
 
 	private void Scanner_DigitalizacaoConcluida(ResultadoDigitalizacao resultado)
@@ -888,7 +973,12 @@ public partial class FormCapturaBoletim : Form
 			}
 			else if (!string.IsNullOrWhiteSpace(resultado.Erro) && !_cancelamentoPeloUtilizador)
 			{
-				MessageBox.Show(this, resultado.Erro, "Aquisição", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+				RestaurarSlotAposErroAquisicao();
+				ExibirErroScanner(resultado.Erro);
+			}
+			else if (_cancelamentoPeloUtilizador)
+			{
+				RestaurarSlotAposErroAquisicao();
 			}
 		}
 	}
@@ -897,7 +987,7 @@ public partial class FormCapturaBoletim : Form
 	{
 		_aAdquirir = false;
 		tmrAquisicao.Stop();
-		btnIniciarAquisicao.Text = "Iniciar aquisição";
+		btnIniciarAquisicao.Text = "▶  Iniciar Aquisição (F5)";
 		EstilizarBotaoPrimario(btnIniciarAquisicao, CorSernicNavy, Color.White);
 		prgAquisicao.Visible = false;
 		prgAquisicao.Style = ProgressBarStyle.Blocks;
@@ -909,32 +999,107 @@ public partial class FormCapturaBoletim : Form
 		PararAquisicao();
 	}
 
+	private void ConfigurarQuadrosSlotsAdquiridos()
+	{
+		var mapa = new (string slot, Panel card, PictureBox quadro)[]
+		{
+			("FormMz", pnlCardSlot_FormMz, picQuadroSlot_FormMz),
+			("Foto", pnlCardSlot_Foto, picQuadroSlot_Foto),
+			("Foto1", pnlCardSlot_Foto1, picQuadroSlot_Foto1),
+			("Foto2", pnlCardSlot_Foto2, picQuadroSlot_Foto2)
+		};
+
+		foreach (var item in mapa)
+		{
+			string slotCap = item.slot;
+			item.card.Click += (s, e) => MostrarImagemSlot(slotCap);
+			item.quadro.Click += (s, e) => MostrarImagemSlot(slotCap);
+			_cardsPorSlot[item.slot] = item.card;
+			_quadrosPorSlot[item.slot] = item.quadro;
+		}
+
+		AtualizarDestaqueSlotAtivo();
+	}
+
+	private void PicQuadroSlot_Paint(object sender, PaintEventArgs e)
+	{
+		if (sender is not PictureBox pic || pic.Image != null) return;
+		Graphics g = e.Graphics;
+		g.SmoothingMode = SmoothingMode.AntiAlias;
+		Rectangle r = new Rectangle(4, 4, pic.ClientSize.Width - 9, pic.ClientSize.Height - 9);
+		using Pen penTracejada = new Pen(Color.FromArgb(180, 192, 208), 1f) { DashStyle = DashStyle.Dash };
+		g.DrawRectangle(penTracejada, r);
+		using Font f = new Font("Segoe UI", 6.5f, FontStyle.Regular);
+		using SolidBrush br = new SolidBrush(Color.FromArgb(148, 163, 184));
+		StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+		g.DrawString("Sem\nimagem", f, br, r, sf);
+	}
+
+	private void AtualizarQuadroMiniaturaSlot(string slot, Image imagem)
+	{
+		if (!_quadrosPorSlot.TryGetValue(slot, out PictureBox quadro)) return;
+		Image anterior = quadro.Image;
+		if (imagem != null)
+		{
+			int maxLado = 120;
+			float escala = Math.Min(1f, Math.Min((float)maxLado / imagem.Width, (float)maxLado / imagem.Height));
+			int w = Math.Max(1, (int)(imagem.Width * escala));
+			int h = Math.Max(1, (int)(imagem.Height * escala));
+			Bitmap thumb = new Bitmap(w, h);
+			using (Graphics g = Graphics.FromImage(thumb))
+			{
+				g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+				g.DrawImage(imagem, 0, 0, w, h);
+			}
+			quadro.Image = thumb;
+		}
+		else
+		{
+			quadro.Image = null;
+		}
+		anterior?.Dispose();
+		quadro.Invalidate();
+	}
+
 	private void BtnReaquisicao_Click(object sender, EventArgs e)
 	{
 		_imagensPorSlot.Remove(_slotAtivo);
 		_metaPorSlot.Remove(_slotAtivo);
+		AtualizarQuadroMiniaturaSlot(_slotAtivo, null);
 		DefinirEstadoSlot(_slotAtivo, "Não adquirido", CorPendente, "----", "----");
 		picImagemBoletim.Image = null;
 		picNavegador.Image = null;
 		lblImagemMeta.Text = "Tamanho: ----   |   Resolução: ----";
 		AtualizarContadorImagens();
 		picImagemBoletim.Invalidate();
+		picNavegador.Invalidate();
+		RegistarAcaoHistorico("Reaquisição / remover imagem");
 	}
 
 	private void ConcluirAquisicaoSlot(string slot, Image imagem, string tamanho, string resolucao)
 	{
 		_imagensPorSlot[slot] = imagem;
 		_metaPorSlot[slot] = "Tamanho: " + tamanho + "   |   Resolução: " + resolucao;
+		AtualizarQuadroMiniaturaSlot(slot, imagem);
 		DefinirEstadoSlot(slot, "Adquirido", CorAdquirido, resolucao, tamanho);
 		MostrarImagemSlot(slot);
 		AtualizarContadorImagens();
+		RegistarAcaoHistorico("Aquisição de " + ObterTituloSlot(slot));
 	}
 
 	private void DefinirEstadoSlot(string slot, string estado, Color cor, string resolucao, string tamanho)
 	{
 		Label label = ObterLabelSlot(slot);
 		string text = ObterTituloSlot(slot);
-		label.BackColor = cor;
+		if (_cardsPorSlot.TryGetValue(slot, out Panel card))
+		{
+			card.BackColor = cor;
+			label.BackColor = Color.Transparent;
+		}
+		else
+		{
+			label.BackColor = cor;
+		}
 		label.ForeColor = CorSernicNavy;
 		label.Text = text + "\r\n" + estado + "\r\nResolução: " + resolucao + "\r\nTamanho: " + tamanho;
 	}
@@ -958,6 +1123,7 @@ public partial class FormCapturaBoletim : Form
 		}
 		AtualizarDestaqueSlotAtivo();
 		picImagemBoletim.Invalidate();
+		picNavegador.Invalidate();
 	}
 
 	private void AtualizarDestaqueSlotAtivo()
@@ -967,16 +1133,18 @@ public partial class FormCapturaBoletim : Form
 		{
 			Label lbl = ObterLabelSlot(s);
 			bool adquirido = _imagensPorSlot.ContainsKey(s);
-			if (s == _slotAtivo)
+			Color fundo = (s == _slotAtivo) ? CorSernicNavy : (adquirido ? CorAdquirido : CorPendente);
+			Color texto = (s == _slotAtivo) ? Color.White : CorSernicNavy;
+			if (_cardsPorSlot.TryGetValue(s, out Panel card))
 			{
-				lbl.BackColor = CorSernicNavy;
-				lbl.ForeColor = Color.White;
+				card.BackColor = fundo;
+				lbl.BackColor = Color.Transparent;
 			}
 			else
 			{
-				lbl.BackColor = adquirido ? CorAdquirido : CorPendente;
-				lbl.ForeColor = CorSernicNavy;
+				lbl.BackColor = fundo;
 			}
+			lbl.ForeColor = texto;
 		}
 	}
 
@@ -1062,13 +1230,32 @@ public partial class FormCapturaBoletim : Form
 
 	private void BtnReajustarAutomatico_Click(object sender, EventArgs e)
 	{
+		if (picImagemBoletim.Image == null)
+		{
+			MessageBox.Show(this, "Não existe nenhuma imagem carregada para recalcular a deteção automática das digitais.", "SERNIC / SIBINAC", MessageBoxButtons.OK, MessageBoxIcon.Information);
+			return;
+		}
+
+		// Recriar sempre os delimitadores azuis base (MODELO-BIP) e recalcular a deteção precisa
 		_rois.Clear();
 		_zonasAmarelas.Clear();
 		_zonasDetetadasDetalhe = null;
+		_imagemZonas = null;
 		_roisAjustados = false;
 		_zonasInvalidas = true;
-		_roisAjustados = false;
+		_mostrarDelimitadoresAmarelos = true;
+
+		chkMostrarDelimitadoresAzuis.Checked = true;
+		chkMostrarZonasDedos.Checked = true;
+
+		InicializarRois();
+		GarantirZonasInteresse();
+		GarantirRoisAjustados();
+
 		picImagemBoletim.Invalidate();
+		picNavegador.Invalidate();
+		RegistarAcaoHistorico("Reajuste automático de delimitadores");
+		MessageBox.Show(this, $"Deteção automática recalculada com sucesso.\n\n• Delimitadores azuis: {_rois.Count}\n• Impressões detetadas (amarelos): {_zonasAmarelas.Count}", "SERNIC / SIBINAC", MessageBoxButtons.OK, MessageBoxIcon.Information);
 	}
 
 	private void BtnEditarImagemBoletim_Click(object sender, EventArgs e)
@@ -1259,7 +1446,7 @@ public partial class FormCapturaBoletim : Form
 					popup.SlotDestino == "Foto" ? "Foto" : popup.SlotDestino,
 					finalBol, tam, $"{_resolucaoPpi} ppi");
 				_fonteAtual = "Importar uma imagem de um boletim digitalizado (CTRL+C)";
-				btnFonteScanner.Text = "Importar boletim (CTRL+C) ▾";
+				btnFonteScanner.Text = "📄 Importar boletim (CTRL+C) ▾";
 				lblFonteDesc.Text = "▾ Fonte (Importação de Boletim)\r\nImagem tratada no estúdio SERNIC.";
 			}
 			if (popup.ImagemFotoFinal != null)
@@ -1375,6 +1562,231 @@ public partial class FormCapturaBoletim : Form
 		}
 	}
 
+	// === Event handlers para picNavegador (Navegação + Zoom / Lupa Magnifier) ===
+	private RectangleF ObterRectImagemNoNavegador(Image img)
+	{
+		if (img == null || img.Width <= 0 || img.Height <= 0 || picNavegador.ClientSize.Width <= 0 || picNavegador.ClientSize.Height <= 0)
+			return RectangleF.Empty;
+		float escalaNav = Math.Min(
+			(float)picNavegador.ClientSize.Width / img.Width,
+			(float)picNavegador.ClientSize.Height / img.Height);
+		float w = img.Width * escalaNav;
+		float h = img.Height * escalaNav;
+		return new RectangleF(
+			(picNavegador.ClientSize.Width - w) / 2f,
+			(picNavegador.ClientSize.Height - h) / 2f,
+			w, h);
+	}
+
+	private void NavegarImagemPrincipalParaPonto(Point pontoNav)
+	{
+		Image img = picImagemBoletim.Image;
+		if (img == null) return;
+		RectangleF rectNav = ObterRectImagemNoNavegador(img);
+		if (rectNav.IsEmpty || rectNav.Width <= 0f || rectNav.Height <= 0f) return;
+
+		float nx = Math.Max(0f, Math.Min(1f, (pontoNav.X - rectNav.X) / rectNav.Width));
+		float ny = Math.Max(0f, Math.Min(1f, (pontoNav.Y - rectNav.Y) / rectNav.Height));
+
+		float baseEscala = Math.Min(
+			(float)picImagemBoletim.ClientSize.Width / img.Width,
+			(float)picImagemBoletim.ClientSize.Height / img.Height);
+		float escala = baseEscala * (_zoomPct / 100f);
+		float w = img.Width * escala;
+		float h = img.Height * escala;
+
+		_panX = (0.5f - nx) * w;
+		_panY = (0.5f - ny) * h;
+		LimitarPan();
+		picImagemBoletim.Invalidate();
+		picNavegador.Invalidate();
+	}
+
+	private void PicNavegador_MouseDown(object sender, MouseEventArgs e)
+	{
+		if (picNavegador.Image == null) return;
+		picNavegador.Focus();
+		if (e.Button == MouseButtons.Left)
+		{
+			_navPanAtivo = true;
+			_navMousePos = e.Location;
+			picNavegador.Capture = true;
+			NavegarImagemPrincipalParaPonto(e.Location);
+		}
+	}
+
+	private void PicNavegador_MouseMove(object sender, MouseEventArgs e)
+	{
+		if (picNavegador.Image == null) return;
+		_navMousePos = e.Location;
+		_navHoverAtivo = true;
+		if (_navPanAtivo)
+		{
+			NavegarImagemPrincipalParaPonto(e.Location);
+		}
+		else
+		{
+			picNavegador.Invalidate();
+		}
+	}
+
+	private void PicNavegador_MouseUp(object sender, MouseEventArgs e)
+	{
+		_navPanAtivo = false;
+		picNavegador.Capture = false;
+		picNavegador.Invalidate();
+	}
+
+	private void PicNavegador_MouseLeave(object sender, EventArgs e)
+	{
+		_navPanAtivo = false;
+		_navHoverAtivo = false;
+		picNavegador.Capture = false;
+		picNavegador.Invalidate();
+	}
+
+	private void PicNavegador_MouseWheel(object sender, MouseEventArgs e)
+	{
+		if (picNavegador.Image == null) return;
+		Image img = picNavegador.Image;
+		RectangleF rectNav = ObterRectImagemNoNavegador(img);
+		if (ModifierKeys == Keys.Shift)
+		{
+			_navZoom = Math.Max(1.5f, Math.Min(6f, _navZoom + (e.Delta > 0 ? 0.5f : -0.5f)));
+			picNavegador.Invalidate();
+			return;
+		}
+
+		int novoZoom = _zoomPct + ((e.Delta > 0) ? 25 : (-25));
+		AplicarZoom(novoZoom);
+		if (trkZoom.Value != _zoomPct)
+		{
+			_zoomSync = true;
+			trkZoom.Value = _zoomPct;
+			numZoom.Value = _zoomPct;
+			_zoomSync = false;
+		}
+		if (!rectNav.IsEmpty && rectNav.Contains(e.Location))
+		{
+			NavegarImagemPrincipalParaPonto(e.Location);
+		}
+	}
+
+	private void PicNavegador_Paint(object sender, PaintEventArgs e)
+	{
+		if (picNavegador.Image == null) return;
+
+		Image img = picNavegador.Image;
+		Graphics g = e.Graphics;
+		g.SmoothingMode = SmoothingMode.AntiAlias;
+		g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+
+		RectangleF rectNav = ObterRectImagemNoNavegador(img);
+		if (rectNav.IsEmpty) return;
+		g.DrawImage(img, rectNav);
+
+		// Miniatura dos delimitadores azuis e amarelos no navegador
+		if (chkMostrarDelimitadoresAzuis.Checked)
+		{
+			using Pen pAzulNav = new Pen(Color.FromArgb(180, 0, 174, 239), 1f);
+			foreach (RoiRegiao roi in _rois)
+			{
+				RectangleF rn = new RectangleF(
+					rectNav.X + roi.Area.X * rectNav.Width,
+					rectNav.Y + roi.Area.Y * rectNav.Height,
+					roi.Area.Width * rectNav.Width,
+					roi.Area.Height * rectNav.Height);
+				g.DrawRectangle(pAzulNav, rn.X, rn.Y, rn.Width, rn.Height);
+			}
+		}
+		if (_mostrarDelimitadoresAmarelos && chkMostrarZonasDedos.Checked)
+		{
+			using Pen pAmarNav = new Pen(Color.FromArgb(200, 245, 208, 12), 1f);
+			foreach (ZonaAmarelaRegiao za in _zonasAmarelas)
+			{
+				RectangleF rn = new RectangleF(
+					rectNav.X + za.Area.X * rectNav.Width,
+					rectNav.Y + za.Area.Y * rectNav.Height,
+					za.Area.Width * rectNav.Width,
+					za.Area.Height * rectNav.Height);
+				g.DrawRectangle(pAmarNav, rn.X, rn.Y, rn.Width, rn.Height);
+			}
+		}
+
+		// Retângulo de viewport (área visível na imagem principal)
+		AtualizarNavViewportRect();
+		if (!_navViewportRect.IsEmpty)
+		{
+			float fx = rectNav.Width / img.Width;
+			float fy = rectNav.Height / img.Height;
+			RectangleF rectViewportNav = new RectangleF(
+				rectNav.X + _navViewportRect.X * fx,
+				rectNav.Y + _navViewportRect.Y * fy,
+				_navViewportRect.Width * fx,
+				_navViewportRect.Height * fy);
+
+			using Pen penViewport = new Pen(Color.FromArgb(220, 38, 38), 1.8f);
+			using SolidBrush brushViewport = new SolidBrush(Color.FromArgb(35, 220, 38, 38));
+			g.FillRectangle(brushViewport, rectViewportNav);
+			g.DrawRectangle(penViewport, rectViewportNav.X, rectViewportNav.Y, rectViewportNav.Width, rectViewportNav.Height);
+		}
+
+		// Lupa (magnifier) ao passar o rato no navegador
+		if (_navHoverAtivo && !_navPanAtivo && rectNav.Contains(_navMousePos))
+		{
+			float raio = 34f;
+			float nx = (_navMousePos.X - rectNav.X) / rectNav.Width;
+			float ny = (_navMousePos.Y - rectNav.Y) / rectNav.Height;
+			float srcW = Math.Max(20f, (img.Width / (_navZoom * 2.5f)));
+			float srcH = srcW;
+			float sx = Math.Max(0f, Math.Min(img.Width - srcW, nx * img.Width - srcW / 2f));
+			float sy = Math.Max(0f, Math.Min(img.Height - srcH, ny * img.Height - srcH / 2f));
+			float cx = Math.Max(raio + 2f, Math.Min(picNavegador.ClientSize.Width - raio - 2f, _navMousePos.X));
+			float cy = Math.Max(raio + 2f, Math.Min(picNavegador.ClientSize.Height - raio - 2f, _navMousePos.Y));
+			RectangleF dest = new RectangleF(cx - raio, cy - raio, raio * 2f, raio * 2f);
+
+			using GraphicsPath clip = new GraphicsPath();
+			clip.AddEllipse(dest);
+			GraphicsState st = g.Save();
+			g.SetClip(clip);
+			g.DrawImage(img, dest, new RectangleF(sx, sy, srcW, srcH), GraphicsUnit.Pixel);
+			g.Restore(st);
+
+			using Pen penLupa = new Pen(CorSernicNavy, 2f);
+			using Pen penMira = new Pen(Color.FromArgb(180, CorSernicVermelho), 1f);
+			g.DrawEllipse(penLupa, dest);
+			g.DrawLine(penMira, cx - 6f, cy, cx + 6f, cy);
+			g.DrawLine(penMira, cx, cy - 6f, cx, cy + 6f);
+		}
+	}
+
+	private void AtualizarNavViewportRect()
+	{
+		Image img = picImagemBoletim.Image;
+		if (img == null)
+		{
+			_navViewportRect = RectangleF.Empty;
+			return;
+		}
+		RectangleF rectCliente = RectImagemCliente();
+		if (rectCliente.IsEmpty || rectCliente.Width <= 0f || rectCliente.Height <= 0f)
+		{
+			_navViewportRect = new RectangleF(0, 0, img.Width, img.Height);
+			return;
+		}
+		RectangleF vis = RectangleF.Intersect(rectCliente, new RectangleF(0, 0, picImagemBoletim.ClientSize.Width, picImagemBoletim.ClientSize.Height));
+		if (vis.IsEmpty)
+		{
+			_navViewportRect = RectangleF.Empty;
+			return;
+		}
+		float nx = (vis.X - rectCliente.X) / rectCliente.Width;
+		float ny = (vis.Y - rectCliente.Y) / rectCliente.Height;
+		float nw = vis.Width / rectCliente.Width;
+		float nh = vis.Height / rectCliente.Height;
+		_navViewportRect = new RectangleF(nx * img.Width, ny * img.Height, nw * img.Width, nh * img.Height);
+	}
+
 	private void AplicarZoom(int percentual)
 	{
 		AplicarZoomEmPonto(percentual, new Point(picImagemBoletim.ClientSize.Width / 2, picImagemBoletim.ClientSize.Height / 2));
@@ -1401,6 +1813,7 @@ public partial class FormCapturaBoletim : Form
 		LimitarPan();
 		lblZoomModo.Text = ((_zoomPct == 100) ? "100%" : "Personalizado");
 		picImagemBoletim.Invalidate();
+		picNavegador.Invalidate(); // Atualizar navegador também
 	}
 
 	private void FormCapturaBoletim_KeyDown(object sender, KeyEventArgs e)
@@ -1408,7 +1821,7 @@ public partial class FormCapturaBoletim : Form
 		if (e.Control && e.KeyCode == Keys.D1)
 		{
 			_fonteAtual = "IQS Scanner (CTRL+1)";
-			btnFonteScanner.Text = "IQS Scanner (CTRL+1) ▾";
+			btnFonteScanner.Text = "🖨️ IQS Scanner (CTRL+1) ▾";
 			e.Handled = true;
 		}
 		else if (e.Control && e.KeyCode == Keys.C)
@@ -1434,6 +1847,13 @@ public partial class FormCapturaBoletim : Form
 		{
 			if (!ValidarDadosDemograficos()) return;
 			if (!ValidarImagemAdquirida()) return;
+			_mostrarDelimitadoresAmarelos = true;
+			chkMostrarDelimitadoresAzuis.Checked = true;
+			chkMostrarZonasDedos.Checked = true;
+			InicializarRois();
+			_zonasInvalidas = true;
+			GarantirZonasInteresse();
+			GarantirRoisAjustados();
 			AplicarEtapa(EtapaFluxo.TratamentoESegmentacao);
 		}
 		else if (_etapaAtual == EtapaFluxo.TratamentoESegmentacao)
@@ -1546,6 +1966,58 @@ public partial class FormCapturaBoletim : Form
 		return false;
 	}
 
+	private bool ValidarUnicidadeBoletim(bool mostrarAvisoDuplicadoPessoa)
+	{
+		string nr = txtNumeroRegisto.Text.Trim();
+		if (!string.IsNullOrEmpty(nr) && DatabaseService.NumeroRegistoExiste(nr))
+		{
+			MessageBox.Show(
+				$"O Número de Registo «{nr}» já existe na base de dados.\r\n\r\n" +
+				"Não é permitido registar dois boletins com o mesmo Número de Registo. " +
+				"Introduza um número único para continuar.",
+				"Número de Registo Duplicado",
+				MessageBoxButtons.OK,
+				MessageBoxIcon.Error);
+			txtNumeroRegisto.Focus();
+			return false;
+		}
+
+		if (mostrarAvisoDuplicadoPessoa)
+		{
+			string nome = txtNomeCompleto.Text.Trim();
+			string proc = txtNumeroProcesso.Text.Trim();
+			var duplicados = DatabaseService.BuscarDuplicadosPessoa(nome, proc, nr);
+			if (duplicados.Count > 0)
+			{
+				StringBuilder sb = new StringBuilder();
+				sb.AppendLine("Foram encontrados registos semelhantes já existentes na base de dados:");
+				sb.AppendLine();
+				foreach (var d in duplicados)
+				{
+					sb.AppendLine($"• [{d.Motivo}] Nº Registo: {d.NumeroRegisto} | Nome: {d.NomeCompleto}" +
+						(string.IsNullOrWhiteSpace(d.NumeroProcesso) ? "" : $" | Processo: {d.NumeroProcesso}") +
+						(string.IsNullOrWhiteSpace(d.CapturadoEm) ? "" : $" ({d.CapturadoEm})"));
+				}
+				sb.AppendLine();
+				sb.Append("Trata-se de uma possível duplicação de pessoa ou processo.\r\n" +
+					"Deseja continuar mesmo assim com um novo registo?");
+
+				DialogResult resp = MessageBox.Show(
+					sb.ToString(),
+					"Possível Duplicação Detetada",
+					MessageBoxButtons.YesNo,
+					MessageBoxIcon.Warning,
+					MessageBoxDefaultButton.Button2);
+				if (resp != DialogResult.Yes)
+				{
+					return false;
+				}
+			}
+		}
+
+		return true;
+	}
+
 	private bool ValidarDadosDemograficos()
 	{
 		List<string> list = new List<string>();
@@ -1569,38 +2041,139 @@ public partial class FormCapturaBoletim : Form
 		{
 			list.Add("Infração / Ocorrência");
 		}
-		if (list.Count == 0)
+		if (list.Count > 0)
 		{
-			return true;
+			StringBuilder stringBuilder = new StringBuilder("Preencha os campos obrigatórios (marcados a amarelo):\r\n\r\n");
+			foreach (string item in list)
+			{
+				stringBuilder.AppendLine("• " + item);
+			}
+			MessageBox.Show(stringBuilder.ToString(), "Campos Obrigatórios", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+			return false;
 		}
-		StringBuilder stringBuilder = new StringBuilder("Preencha os campos obrigatórios (marcados a amarelo):\r\n\r\n");
-		foreach (string item in list)
-		{
-			stringBuilder.AppendLine("• " + item);
-		}
-		MessageBox.Show(stringBuilder.ToString(), "Campos Obrigatórios", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-		return false;
+
+		return ValidarUnicidadeBoletim(true);
 	}
 
-	private void SubmeterBoletim()
+	private async void SubmeterBoletim()
 	{
 		if (cmbAdicionarUlf.SelectedIndex < 0)
 		{
 			MessageBox.Show("Selecione uma opção no campo obrigatório «Adicionar ao ULF».", "Campos Obrigatórios", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
 			return;
 		}
+
+		if (!ValidarUnicidadeBoletim(false))
+		{
+			return;
+		}
+
+		btnSeguinte.Enabled = false;
+		btnVoltar.Enabled = false;
+		btnCancelarInferior.Enabled = false;
+
+		string numeroRegistoAtual = txtNumeroRegisto.Text.Trim();
+		string resolucaoTexto = _resolucaoPpi + " PPI";
+		string ulfTexto = cmbAdicionarUlf.SelectedItem?.ToString();
+		string basesTexto = string.Join(", ", clbBasesPesquisa.CheckedItems.Cast<object>().Select(item => item.ToString()));
+		int qtdAmarelas = _zonasAmarelas.Count;
+		int qtdAzuis = _rois.Count;
+		int qtdDocs = _imagensPorSlot.Count;
+
+		using Form progresso = new Form
+		{
+			Text = "A submeter boletim…",
+			FormBorderStyle = FormBorderStyle.FixedDialog,
+			ControlBox = false,
+			MaximizeBox = false,
+			MinimizeBox = false,
+			ShowInTaskbar = false,
+			StartPosition = FormStartPosition.Manual,
+			ClientSize = new Size(420, 130),
+			BackColor = Color.FromArgb(248, 250, 252)
+		};
+
+		Label lblTitulo = new Label
+		{
+			Text = "⏳ A processar submissão do boletim",
+			Font = new Font("Segoe UI", 10f, FontStyle.Bold),
+			ForeColor = Color.FromArgb(30, 41, 59),
+			Location = new Point(20, 18),
+			AutoSize = true
+		};
+
+		Label lblEtapa = new Label
+		{
+			Text = "A validar unicidade dos dados…",
+			Font = new Font("Segoe UI", 8.5f),
+			ForeColor = Color.FromArgb(71, 85, 105),
+			Location = new Point(20, 44),
+			Size = new Size(380, 18)
+		};
+
+		ProgressBar bar = new ProgressBar
+		{
+			Location = new Point(20, 72),
+			Size = new Size(380, 22),
+			Minimum = 0,
+			Maximum = 100,
+			Value = 10,
+			Style = ProgressBarStyle.Continuous
+		};
+
+		Label lblPercent = new Label
+		{
+			Text = "10%",
+			Font = new Font("Segoe UI", 8.25f, FontStyle.Bold),
+			ForeColor = Color.FromArgb(30, 64, 175),
+			Location = new Point(350, 98),
+			Size = new Size(50, 18),
+			TextAlign = ContentAlignment.MiddleRight
+		};
+
+		progresso.Controls.AddRange(new Control[] { lblTitulo, lblEtapa, bar, lblPercent });
+
+		void AtualizarProgresso(int valor, string texto)
+		{
+			bar.Value = Math.Max(0, Math.Min(100, valor));
+			lblEtapa.Text = texto;
+			lblPercent.Text = valor + "%";
+			progresso.Refresh();
+		}
+
+		Rectangle areaEcra = Screen.FromControl(this).WorkingArea;
+		progresso.Location = new Point(
+			areaEcra.Left + Math.Max(0, (areaEcra.Width - progresso.Width) / 2),
+			areaEcra.Top + Math.Max(0, (areaEcra.Height - progresso.Height) / 2));
+		progresso.Show(this);
+
 		try
 		{
-			BoletimCaptura boletimCaptura = MontarBoletimCaptura();
-			DatabaseService.RegistarBoletim(boletimCaptura, _utilizador?.Id);
+			AtualizarProgresso(15, "A validar unicidade do registo…");
+			await System.Threading.Tasks.Task.Delay(120);
 
-			int qtdAmarelas = _zonasAmarelas.Count;
-			int qtdAzuis = _rois.Count;
-			int qtdDocs = _imagensPorSlot.Count;
+			AtualizarProgresso(40, "A preparar dados demográficos, imagens e zonas…");
+			BoletimCaptura boletimCaptura = MontarBoletimCaptura();
+			await System.Threading.Tasks.Task.Delay(120);
+
+			AtualizarProgresso(70, "A gravar boletim na base de dados…");
+			int? operadorId = _utilizador?.Id;
+			await System.Threading.Tasks.Task.Run(() =>
+			{
+				DatabaseService.RegistarBoletim(boletimCaptura, operadorId, permitirAtualizarExistente: false);
+			});
+
+			AtualizarProgresso(95, "A encaminhar para fila de perícia…");
+			await System.Threading.Tasks.Task.Delay(120);
+
+			AtualizarProgresso(100, "Submissão concluída com sucesso!");
+			await System.Threading.Tasks.Task.Delay(180);
+
+			progresso.Close();
 
 			using var popup = new FormSubmissaoBoletim(true,
 				boletimCaptura.NumeroRegisto,
-				_resolucaoPpi + " PPI",
+				resolucaoTexto,
 				boletimCaptura.AdicionarUlf,
 				string.Join(", ", boletimCaptura.BasesPesquisa),
 				qtdAmarelas, qtdAzuis, qtdDocs);
@@ -1611,14 +2184,23 @@ public partial class FormCapturaBoletim : Form
 		}
 		catch (Exception ex)
 		{
+			progresso.Close();
 			using var popup = new FormSubmissaoBoletim(false,
-				txtNumeroRegisto.Text.Trim(), _resolucaoPpi + " PPI",
-				cmbAdicionarUlf.SelectedItem?.ToString(),
-				string.Join(", ", clbBasesPesquisa.CheckedItems.Cast<object>().Select(item => item.ToString())),
-				_zonasAmarelas.Count, _rois.Count, _imagensPorSlot.Count, ex.Message);
+				numeroRegistoAtual, resolucaoTexto,
+				ulfTexto, basesTexto,
+				qtdAmarelas, qtdAzuis, qtdDocs, ex.Message);
 			if (popup.ShowDialog(this) == DialogResult.Retry)
 			{
 				IniciarNovaAquisicao();
+			}
+		}
+		finally
+		{
+			if (!IsDisposed)
+			{
+				btnSeguinte.Enabled = true;
+				btnVoltar.Enabled = true;
+				btnCancelarInferior.Enabled = true;
 			}
 		}
 	}
@@ -1739,12 +2321,17 @@ public partial class FormCapturaBoletim : Form
 		foreach (KeyValuePair<string, Image> item in _imagensPorSlot)
 		{
 			if (item.Value == null) continue;
+			boletimCaptura.ImagensBitmap[item.Key] = item.Value;
 			string b64Doc = ImagemParaBase64Png(item.Value);
 			boletimCaptura.ImagensPorSlot[item.Key] = $"{item.Value.Width}x{item.Value.Height}@{_resolucaoPpi}ppi";
 			if (!string.IsNullOrEmpty(b64Doc))
 			{
 				boletimCaptura.ImagensPorSlot[item.Key + "_BOLETIM_INTEGRAL_BASE64"] = b64Doc;
 			}
+		}
+		if (imagemBase != null && !boletimCaptura.ImagensBitmap.ContainsKey("FormMz"))
+		{
+			boletimCaptura.ImagensBitmap["FormMz"] = imagemBase;
 		}
 
 		// 2. Armazenar as partes colhidas dos delimitadores azuis (campos completos)
@@ -1934,11 +2521,15 @@ public partial class FormCapturaBoletim : Form
 
 	private void TornarPaineisRedimensionaveis()
 	{
+		if (MinimumSize.Width < 1060 || MinimumSize.Height < 680)
+		{
+			MinimumSize = new Size(Math.Max(MinimumSize.Width, 1060), Math.Max(MinimumSize.Height, 680));
+		}
 		int altura = Math.Max(360, ClientSize.Height - (pnlTopoInstitucional?.Height ?? 0));
-		int largura = ClientSize.Width;
-		int larguraMinimaEsquerda = Math.Min(260, Math.Max(120, largura / 4));
-		int larguraMinimaCentro = Math.Min(280, Math.Max(120, largura / 4));
-		int larguraMinimaDireita = Math.Min(360, Math.Max(120, largura / 4));
+		int largura = Math.Max(1060, ClientSize.Width);
+		const int larguraMinimaEsquerda = 290;
+		const int larguraMinimaCentro = 320;
+		const int larguraMinimaDireita = 390;
 		CalcularLargurasLaterais(largura, larguraMinimaEsquerda, larguraMinimaCentro, larguraMinimaDireita, out int larguraEsquerda, out int larguraDireita);
 
 		Controls.Remove(pnlEsquerda);
@@ -2026,13 +2617,19 @@ public partial class FormCapturaBoletim : Form
 
 	private static void CalcularLargurasLaterais(int larguraDisponivel, int larguraMinimaEsquerda, int larguraMinimaCentro, int larguraMinimaDireita, out int larguraEsquerda, out int larguraDireita)
 	{
-		larguraEsquerda = Math.Min(320, Math.Max(larguraMinimaEsquerda, larguraDisponivel * 22 / 100));
+		larguraEsquerda = Math.Min(340, Math.Max(larguraMinimaEsquerda, larguraDisponivel * 23 / 100));
 		int larguraEsquerdaMaxima = larguraDisponivel - larguraMinimaCentro - larguraMinimaDireita - 12;
-		larguraEsquerda = Math.Max(larguraMinimaEsquerda, Math.Min(larguraEsquerda, larguraEsquerdaMaxima));
+		if (larguraEsquerdaMaxima >= larguraMinimaEsquerda)
+			larguraEsquerda = Math.Max(larguraMinimaEsquerda, Math.Min(larguraEsquerda, larguraEsquerdaMaxima));
+		else
+			larguraEsquerda = larguraMinimaEsquerda;
 
-		larguraDireita = Math.Min(400, Math.Max(larguraMinimaDireita, larguraDisponivel * 28 / 100));
+		larguraDireita = Math.Min(430, Math.Max(larguraMinimaDireita, larguraDisponivel * 30 / 100));
 		int larguraDireitaMaxima = larguraDisponivel - larguraEsquerda - larguraMinimaCentro - 12;
-		larguraDireita = Math.Max(larguraMinimaDireita, Math.Min(larguraDireita, larguraDireitaMaxima));
+		if (larguraDireitaMaxima >= larguraMinimaDireita)
+			larguraDireita = Math.Max(larguraMinimaDireita, Math.Min(larguraDireita, larguraDireitaMaxima));
+		else
+			larguraDireita = larguraMinimaDireita;
 	}
 
 	private void PrepararEscalaResponsiva()
@@ -2134,45 +2731,55 @@ public partial class FormCapturaBoletim : Form
 	// Baseados exatamente nas imagens IMG_20261126_131248 e IMG_20261126_131311
 	// =========================================================================
 
+	private static string[] ObterCodigosDedosSimultaneos(string codigoBloco)
+	{
+		if (codigoBloco == "LFF-S")
+			return new string[4] { "LL-S", "LR-S", "LM-S", "LI-S" };
+		if (codigoBloco == "RFF-S")
+			return new string[4] { "RI-S", "RM-S", "RR-S", "RL-S" };
+		return new string[0];
+	}
+
 	private void InicializarRois()
 	{
 		if (_rois.Count <= 0)
 		{
-			string[] array = new string[5] { "RT", "RI", "RM", "RR", "RL" };
-			string[] array2 = new string[5] { "LT", "LI", "LM", "LR", "LL" };
+			string[] dir = new string[5] { "RT", "RI", "RM", "RR", "RL" };
+			string[] esq = new string[5] { "LT", "LI", "LM", "LR", "LL" };
 			for (int i = 0; i < 5; i++)
 			{
-				float num = 0.025f + (float)i * 0.193f;
+				float x = 0.025f + (float)i * 0.191f;
 				_rois.Add(new RoiRegiao
 				{
-					Codigo = array[i],
-					Area = new RectangleF(num, 0.145f, 0.180f, 0.215f)
+					Codigo = dir[i],
+					Area = new RectangleF(x, 0.145f, 0.180f, 0.215f)
 				});
 				_rois.Add(new RoiRegiao
 				{
-					Codigo = array2[i],
-					Area = new RectangleF(num, 0.375f, 0.180f, 0.215f)
+					Codigo = esq[i],
+					Area = new RectangleF(x, 0.375f, 0.180f, 0.215f)
 				});
 			}
+			// Disposição e tamanho simétricos conforme MODELO-BIP e IMG_20261126_131248 / 131311
 			_rois.Add(new RoiRegiao
 			{
 				Codigo = "LFF-S",
-				Area = new RectangleF(0.025f, 0.625f, 0.365f, 0.275f)
+				Area = new RectangleF(0.025f, 0.620f, 0.345f, 0.255f)
 			});
 			_rois.Add(new RoiRegiao
 			{
 				Codigo = "LT-S",
-				Area = new RectangleF(0.400f, 0.625f, 0.115f, 0.275f)
+				Area = new RectangleF(0.378f, 0.620f, 0.122f, 0.255f)
 			});
 			_rois.Add(new RoiRegiao
 			{
 				Codigo = "RT-S",
-				Area = new RectangleF(0.520f, 0.625f, 0.115f, 0.275f)
+				Area = new RectangleF(0.506f, 0.620f, 0.122f, 0.255f)
 			});
 			_rois.Add(new RoiRegiao
 			{
 				Codigo = "RFF-S",
-				Area = new RectangleF(0.640f, 0.625f, 0.335f, 0.275f)
+				Area = new RectangleF(0.635f, 0.620f, 0.340f, 0.255f)
 			});
 		}
 	}
@@ -2277,9 +2884,10 @@ public partial class FormCapturaBoletim : Form
 		double somaAng = 0.0;
 		int encontrados = 0;
 
-		for (int i = 1; i <= 4; i++)
+		string[] codigos = ObterCodigosDedosSimultaneos(roi.Codigo);
+		for (int i = 0; i < codigos.Length; i++)
 		{
-			string chave = roi.Codigo + i;
+			string chave = codigos[i];
 			if (_zonasDetetadasDetalhe != null && _zonasDetetadasDetalhe.TryGetValue(chave, out ZonaDetetada det))
 			{
 				if (det.CaixaAlinhada.Left < minX) minX = det.CaixaAlinhada.Left;
@@ -2291,18 +2899,17 @@ public partial class FormCapturaBoletim : Form
 			}
 		}
 
-		if (encontrados > 0 && maxX > minX && maxY > minY)
+		if (encontrados >= 2 && maxX > minX && maxY > minY)
 		{
-			float margemX = 0.014f;
-			float margemTop = 0.022f;
-			float margemBottom = 0.014f;
-			RectangleF caixa = new RectangleF(
-				minX - margemX,
-				minY - margemTop,
-				(maxX - minX) + margemX * 2f,
-				(maxY - minY) + margemTop + margemBottom);
+			float margemX = 0.012f;
+			float margemTop = 0.016f;
+			float margemBottom = 0.012f;
+			float w = Math.Max(0.24f, (maxX - minX) + margemX * 2f);
+			float h = Math.Max(0.14f, (maxY - minY) + margemTop + margemBottom);
+			RectangleF caixa = new RectangleF(minX - margemX, minY - margemTop, w, h);
 			roi.Area = LimitarRectNormalizado(caixa);
-			roi.Angulo = (float)(somaAng / encontrados);
+			float angMedio = (float)(somaAng / encontrados);
+			roi.Angulo = Math.Max(-28f, Math.Min(28f, angMedio));
 		}
 	}
 
@@ -2373,6 +2980,9 @@ public partial class FormCapturaBoletim : Form
 			int h = AlcaEmPosicao(za.Area, za.Angulo, rectZa, e.Location);
 			if (h >= 0)
 			{
+				_snapshotPreArrasto = CapturarSnapshotAtual("Ajustar delimitador amarelo");
+				_arrastandoDelimitador = true;
+				_descricaoArrasto = h == 8 ? "Rodar delimitador amarelo" : "Redimensionar delimitador amarelo";
 				_zonaAmarelaArrastando = za;
 				_roiArrastando = null;
 				_handleAtivo = h;
@@ -2396,6 +3006,9 @@ public partial class FormCapturaBoletim : Form
 			int h = AlcaEmPosicao(candidato.Area, candidato.Angulo, rectCandidato, e.Location);
 			if (h >= 0)
 			{
+				_snapshotPreArrasto = CapturarSnapshotAtual("Ajustar delimitador azul");
+				_arrastandoDelimitador = true;
+				_descricaoArrasto = h == 8 ? "Rodar delimitador azul" : "Redimensionar delimitador azul";
 				_roiArrastando = candidato;
 				_zonaAmarelaArrastando = null;
 				_handleAtivo = h;
@@ -2417,6 +3030,9 @@ public partial class FormCapturaBoletim : Form
 			{
 				RectangleF rectZa = NormalizadoParaCliente(zaClicada.Area);
 				int h = AlcaEmPosicao(zaClicada.Area, zaClicada.Angulo, rectZa, e.Location);
+				_snapshotPreArrasto = CapturarSnapshotAtual("Mover delimitador amarelo");
+				_arrastandoDelimitador = true;
+				_descricaoArrasto = h == 8 ? "Rodar delimitador amarelo" : (h >= 0 ? "Redimensionar delimitador amarelo" : "Mover delimitador amarelo");
 				DesmarcarTodasSelecoes();
 				zaClicada.Selecionada = true;
 				_zonaAmarelaArrastando = zaClicada;
@@ -2442,6 +3058,9 @@ public partial class FormCapturaBoletim : Form
 				if (!rect.IsEmpty)
 				{
 					int alca = AlcaEmPosicao(roiClicado.Area, roiClicado.Angulo, rect, e.Location);
+					_snapshotPreArrasto = CapturarSnapshotAtual("Mover delimitador azul");
+					_arrastandoDelimitador = true;
+					_descricaoArrasto = alca == 8 ? "Rodar delimitador azul" : (alca >= 0 ? "Redimensionar delimitador azul" : "Mover delimitador azul");
 					DesmarcarTodasSelecoes();
 					roiClicado.Selecionada = true;
 					_roiArrastando = roiClicado;
@@ -2478,6 +3097,7 @@ public partial class FormCapturaBoletim : Form
 			_pontoPan = e.Location;
 			LimitarPan();
 			picImagemBoletim.Invalidate();
+			picNavegador.Invalidate(); // Atualizar navegador ao fazer pan
 			return;
 		}
 
@@ -2583,14 +3203,12 @@ public partial class FormCapturaBoletim : Form
 			float ang0 = (float)Math.Atan2((double)(_pontoArrastoInicial.Y - centro.Y), (double)(_pontoArrastoInicial.X - centro.X));
 			float ang1 = (float)Math.Atan2((double)(e.Y - centro.Y), (double)(e.X - centro.X));
 			roi.Angulo = _anguloArrasto + (ang1 - ang0) * 180f / (float)Math.PI;
-			_zonasInvalidas = true;
 			picImagemBoletim.Invalidate();
 			return;
 		}
 		if (_modoToque == 2 && _handleAtivo >= 0 && _handleAtivo < 8)
 		{
 			roi.Area = CalcularAreaRedimensionada(_areaArrastoInicial, roi.Angulo, _handleAtivo, e.Location, rectImg);
-			_zonasInvalidas = true;
 			picImagemBoletim.Invalidate();
 			return;
 		}
@@ -2602,7 +3220,6 @@ public partial class FormCapturaBoletim : Form
 		areaArrastoInicial.Y = Math.Max(0f, Math.Min(1f - areaArrastoInicial.Height, areaArrastoInicial.Y + num2));
 		roi.Area = areaArrastoInicial;
 		roi.Angulo = _anguloArrasto;
-		_zonasInvalidas = true;
 		picImagemBoletim.Invalidate();
 	}
 
@@ -2686,6 +3303,7 @@ public partial class FormCapturaBoletim : Form
 		{
 			_panAtivo = false;
 			picImagemBoletim.Cursor = Cursors.Default;
+			picNavegador.Invalidate(); // Atualizar navegador quando pan termina
 		}
 		if (_roiArrastando != null)
 		{
@@ -2706,32 +3324,52 @@ public partial class FormCapturaBoletim : Form
 		{
 			picImagemBoletim.Invalidate();
 		}
+		if (_arrastandoDelimitador)
+		{
+			_arrastandoDelimitador = false;
+			string desc = _descricaoArrasto ?? "Ajustar delimitador";
+			_descricaoArrasto = null;
+			EstadoHistorico pre = _snapshotPreArrasto;
+			_snapshotPreArrasto = null;
+			if (pre != null)
+			{
+				EstadoHistorico pos = CapturarSnapshotAtual(desc);
+				if (!EstadoIgual(pre, pos))
+				{
+					ConfirmarSnapshot(pos, desc);
+				}
+			}
+		}
 	}
 
 	private void DesenharRois(Graphics g, RectangleF rectImagem, bool mostrarAmarelos)
 	{
 		InicializarRois();
-		GarantirRoisAjustados();
-		GarantirZonasInteresse();
+		if (_roiArrastando == null && _zonaAmarelaArrastando == null)
+		{
+			GarantirRoisAjustados();
+			GarantirZonasInteresse();
+		}
 
-		// Cores fiéis às imagens IMG_20261126_131248 e IMG_20261126_131311
-		using Pen penAzul = new Pen(Color.FromArgb(0, 174, 239), 2f);
-		using Pen penAzulSelecionado = new Pen(Color.FromArgb(0, 102, 204), 3f);
-		using Pen penAmarelo = new Pen(Color.FromArgb(245, 208, 12), 2.3f);
-		using Pen penAmareloSelecionado = new Pen(Color.FromArgb(206, 46, 28), 3f);
+		// Cores e estilo fiéis às imagens IMG_20261126_131248 e IMG_20261126_131311
+		using Pen penAzul = new Pen(Color.FromArgb(0, 198, 224), 2f);
+		using Pen penAzulSelecionado = new Pen(Color.FromArgb(0, 102, 204), 2.8f);
+		using Pen penAmarelo = new Pen(Color.FromArgb(245, 212, 0), 2.2f);
+		using Pen penAmareloSelecionado = new Pen(Color.FromArgb(206, 46, 28), 2.8f);
 		using Pen canetaAlca = new Pen(Color.FromArgb(17, 27, 46), 1.4f);
 
-		using Font fontAzul = new Font("Segoe UI", 8.2f, FontStyle.Bold);
-		using Font fontAmarelo = new Font("Segoe UI", 8f, FontStyle.Bold);
-		using SolidBrush brushTextoEscuro = new SolidBrush(Color.FromArgb(17, 27, 46));
-		using SolidBrush brushTextoAzul = new SolidBrush(Color.FromArgb(0, 82, 148));
-		using SolidBrush brushTextoAmarelo = new SolidBrush(Color.FromArgb(120, 82, 0));
-		using SolidBrush fundoEtiquetaAzul = new SolidBrush(Color.FromArgb(225, 244, 250, 255));
-		using SolidBrush fundoEtiquetaAmarela = new SolidBrush(Color.FromArgb(235, 254, 249, 195));
+		using Font fontAzul = new Font("Segoe UI", 8f, FontStyle.Bold);
+		using Font fontAmarelo = new Font("Segoe UI", 7.6f, FontStyle.Bold);
+		using SolidBrush brushTextoAzul = new SolidBrush(Color.FromArgb(15, 23, 42));
+		using SolidBrush brushTextoAmarelo = new SolidBrush(Color.FromArgb(22, 101, 24));
+		using SolidBrush fundoEtiquetaAzul = new SolidBrush(Color.FromArgb(238, 230, 250, 255));
+		using SolidBrush fundoEtiquetaAmarela = new SolidBrush(Color.FromArgb(230, 254, 249, 195));
+		using SolidBrush focoAzul = new SolidBrush(Color.FromArgb(24, 0, 198, 224));
+		using SolidBrush focoAmarelo = new SolidBrush(Color.FromArgb(28, 245, 212, 0));
 		using SolidBrush fundoAlcaAzul = new SolidBrush(Color.White);
 		using SolidBrush fundoAlcaAmarela = new SolidBrush(Color.FromArgb(253, 224, 71));
 
-		// 1. Delimitadores Azuis (caixas externas com rótulo no canto superior esquerdo)
+		// 1. Delimitadores Azuis (caixa com aba/rectângulo pequeno superior para o código)
 		if (chkMostrarDelimitadoresAzuis.Checked)
 		{
 			foreach (RoiRegiao roi in _rois)
@@ -2741,16 +3379,23 @@ public partial class FormCapturaBoletim : Form
 				{
 					continue;
 				}
-				PointF posTagAzul = PontoRotacionado(rectangleF, roi.Angulo, rectangleF.X + 2f, rectangleF.Y + 2f);
-				DesenharEtiqueta(g, fontAzul, fundoEtiquetaAzul, brushTextoAzul, roi.Codigo, posTagAzul.X, posTagAzul.Y);
+				Pen canetaCaixa = roi.Selecionada ? penAzulSelecionado : penAzul;
 				if (Math.Abs(roi.Angulo) > 0.01f)
 				{
-					DrawRotatedRectangle(g, rectangleF, roi.Angulo, roi.Selecionada ? penAzulSelecionado : penAzul);
+					DrawRotatedRectangle(g, rectangleF, roi.Angulo, canetaCaixa);
 				}
 				else
 				{
-					g.DrawRectangle(roi.Selecionada ? penAzulSelecionado : penAzul, rectangleF.X, rectangleF.Y, rectangleF.Width, rectangleF.Height);
+					if (roi.Selecionada) g.FillRectangle(focoAzul, rectangleF);
+					g.DrawRectangle(canetaCaixa, rectangleF.X, rectangleF.Y, rectangleF.Width, rectangleF.Height);
 				}
+
+				SizeF tamTag = g.MeasureString(roi.Codigo, fontAzul);
+				float tagW = Math.Min(rectangleF.Width, tamTag.Width + 6f);
+				float tagH = tamTag.Height + 2f;
+				RectangleF rectTagAzul = new RectangleF(rectangleF.X, rectangleF.Y - tagH, tagW, tagH);
+				DesenharAbaSuperior(g, fontAzul, fundoEtiquetaAzul, canetaCaixa, brushTextoAzul, roi.Codigo, rectTagAzul, rectangleF, roi.Angulo);
+
 				if (roi.Selecionada)
 				{
 					PointF[] alcas = PosicoesAlcas(roi.Angulo, rectangleF);
@@ -2771,17 +3416,23 @@ public partial class FormCapturaBoletim : Form
 				{
 					continue;
 				}
-				// Etiqueta no canto superior esquerdo dentro da caixa amarela (como na foto IMG_20261126_131311: RT, RI, RM, RR, RL, LT...)
-				PointF posEtiqueta = PontoRotacionado(rectangleF2, za.Angulo, rectangleF2.X + 2f, rectangleF2.Y + 2f);
-				DesenharEtiqueta(g, fontAmarelo, fundoEtiquetaAmarela, brushTextoAmarelo, za.Codigo, posEtiqueta.X, posEtiqueta.Y);
+				Pen canetaZa = za.Selecionada ? penAmareloSelecionado : penAmarelo;
 				if (Math.Abs(za.Angulo) > 0.01f)
 				{
-					DrawRotatedRectangle(g, rectangleF2, za.Angulo, za.Selecionada ? penAmareloSelecionado : penAmarelo);
+					DrawRotatedRectangle(g, rectangleF2, za.Angulo, canetaZa);
 				}
 				else
 				{
-					g.DrawRectangle(za.Selecionada ? penAmareloSelecionado : penAmarelo, rectangleF2.X, rectangleF2.Y, rectangleF2.Width, rectangleF2.Height);
+					if (za.Selecionada) g.FillRectangle(focoAmarelo, rectangleF2);
+					g.DrawRectangle(canetaZa, rectangleF2.X, rectangleF2.Y, rectangleF2.Width, rectangleF2.Height);
 				}
+
+				SizeF tamZa = g.MeasureString(za.Codigo, fontAmarelo);
+				float zaTagW = tamZa.Width + 5f;
+				float zaTagH = tamZa.Height + 1f;
+				RectangleF rectTagZa = new RectangleF(rectangleF2.X, rectangleF2.Y - zaTagH, zaTagW, zaTagH);
+				DesenharAbaSuperior(g, fontAmarelo, fundoEtiquetaAmarela, canetaZa, brushTextoAmarelo, za.Codigo, rectTagZa, rectangleF2, za.Angulo);
+
 				if (za.Selecionada)
 				{
 					PointF[] alcasZa = PosicoesAlcas(za.Angulo, rectangleF2);
@@ -2901,6 +3552,31 @@ public partial class FormCapturaBoletim : Form
 		return pointF.X >= -4f && pointF.X <= rectangleF.Width + 4f && pointF.Y >= -4f && pointF.Y <= rectangleF.Height + 4f;
 	}
 
+	private static void DesenharAbaSuperior(Graphics g, Font font, Brush fundo, Pen borda, Brush texto,
+		string rotulo, RectangleF rectTag, RectangleF rectCaixa, float angulo)
+	{
+		if (Math.Abs(angulo) > 0.01f)
+		{
+			PointF centro = new PointF(rectCaixa.X + rectCaixa.Width / 2f, rectCaixa.Y + rectCaixa.Height / 2f);
+			GraphicsState state = g.Save();
+			g.TranslateTransform(centro.X, centro.Y);
+			g.RotateTransform(angulo);
+			RectangleF localTag = new RectangleF(
+				rectTag.X - centro.X,
+				rectTag.Y - centro.Y,
+				rectTag.Width,
+				rectTag.Height);
+			g.FillRectangle(fundo, localTag);
+			g.DrawRectangle(borda, localTag.X, localTag.Y, localTag.Width, localTag.Height);
+			g.DrawString(rotulo, font, texto, localTag.X + 2f, localTag.Y + 0.5f);
+			g.Restore(state);
+			return;
+		}
+		g.FillRectangle(fundo, rectTag);
+		g.DrawRectangle(borda, rectTag.X, rectTag.Y, rectTag.Width, rectTag.Height);
+		g.DrawString(rotulo, font, texto, rectTag.X + 2f, rectTag.Y + 0.5f);
+	}
+
 	private static void DesenharEtiqueta(Graphics g, Font font, Brush fundo, Brush texto, string rotulo, float x, float y)
 	{
 		SizeF sizeF = g.MeasureString(rotulo, font);
@@ -2974,10 +3650,11 @@ public partial class FormCapturaBoletim : Form
 		{
 			if (roi.Codigo == "LFF-S" || roi.Codigo == "RFF-S")
 			{
+				string[] codigosDedos = ObterCodigosDedosSimultaneos(roi.Codigo);
 				List<RectangleF> fatias = SegmentarQuatroDedosPorVales(image, roi.Area);
 				for (int i = 0; i < 4; i++)
 				{
-					string chave = roi.Codigo + (i + 1);
+					string chave = codigosDedos[i];
 					RectangleF sub = fatias[i];
 					ZonaDetetada detSub = DetetarZonaInteresseDetalhada(image, sub, ignorarTopoCabecalho: true);
 					if (detSub != null && !detSub.CaixaAlinhada.IsEmpty)
@@ -3481,11 +4158,11 @@ public partial class FormCapturaBoletim : Form
 			histograma[lum[i]]++;
 		}
 		int limiarOtsu = LimiarOtsu(histograma);
-		int limiar = Math.Max(45, Math.Min(192, limiarOtsu - 8));
+		int limiar = Math.Max(42, Math.Min(186, limiarOtsu - 6));
 
 		bool[,] mask = new bool[sh, sw];
-		int topoIgnorado = ignorarTopoCabecalho ? Math.Max(1, (int)(sh * 0.11f)) : 0;
-		int rodapeIgnorado = ignorarTopoCabecalho ? Math.Max(1, (int)(sh * 0.04f)) : 0;
+		int topoIgnorado = ignorarTopoCabecalho ? Math.Max(1, (int)(sh * 0.13f)) : 0;
+		int rodapeIgnorado = ignorarTopoCabecalho ? Math.Max(1, (int)(sh * 0.06f)) : 0;
 
 		for (int j = topoIgnorado; j < sh - rodapeIgnorado; j++)
 		{
@@ -3506,7 +4183,7 @@ public partial class FormCapturaBoletim : Form
 			{
 				if (mask[j, k]) escurosLinha++;
 			}
-			if (escurosLinha > sw * 0.68f)
+			if (escurosLinha > sw * 0.62f)
 			{
 				for (int k = 0; k < sw; k++) mask[j, k] = false;
 			}
@@ -3519,7 +4196,7 @@ public partial class FormCapturaBoletim : Form
 			{
 				if (mask[j, k]) escurosColuna++;
 			}
-			if (escurosColuna > sh * 0.68f)
+			if (escurosColuna > sh * 0.62f)
 			{
 				for (int j = 0; j < sh; j++) mask[j, k] = false;
 			}
@@ -3603,888 +4280,531 @@ public partial class FormCapturaBoletim : Form
 		}
 	}
 
-	// =========================================================================
-	// POPUP LATERAL DE IMPORTAÇÃO E ESTÚDIO DE APRIMORAMENTO DE IMAGEM
-	// Inspirado na IMG_20261209_122508 + Ferramentas Periciais Avançadas
-	// =========================================================================
-	private sealed class FormImportarBoletimEstudio : Form
+	#region Histórico Desfazer / Refazer
+
+	private sealed class RoiSnapshot
 	{
-		private Image _origBoletim;
-		private Image _origFoto;
-		private Bitmap _procBoletim;
-		private Bitmap _procFoto;
+		public string Codigo;
+		public RectangleF Area;
+		public float Angulo;
+		public bool Selecionada;
+	}
 
-		private int _rotBoletim;
-		private int _rotFoto;
-		private bool _flipHBoletim;
-		private bool _flipVBoletim;
-		private bool _editarFoto;
-		private bool _cropAtivo;
-		private Point _cropInicio;
-		private Point _cropFim;
+	private sealed class ZonaAmarelaSnapshot
+	{
+		public string Codigo;
+		public string PaiCodigo;
+		public RectangleF Area;
+		public float Angulo;
+		public bool Selecionada;
+		public bool AjustadaManualmente;
+	}
 
-		private PictureBox _picBoletim;
-		private PictureBox _picFoto;
-		private PictureBox _picPreviewAtivo;
-		private Button _btnCrop;
+	private sealed class CheckedListSnapshot
+	{
+		public CheckedListBox Controle;
+		public bool[] Marcados;
+	}
 
-		private TrackBar _trkBrilho;
-		private TrackBar _trkContraste;
-		private TrackBar _trkSaturacao;
-		private TrackBar _trkDehaze;
-		private TrackBar _trkNitidez;
-		private TrackBar _trkGama;
-		private ComboBox _cmbColorizacao;
-		private CheckBox _chkEqualizarHist;
-		private CheckBox _chkInverter;
-		private CheckBox _chkBinarizar;
+	private sealed class EstadoHistorico
+	{
+		public string Descricao;
+		public EtapaFluxo Etapa;
+		public string IdRegisto;
+		public string FonteAtual;
+		public string SlotAtivo;
+		public int ResolucaoPpi;
+		public bool UsarAdf;
+		public bool RoisAjustados;
+		public bool MostrarDelimitadoresAmarelos;
+		public List<RoiSnapshot> Rois = new List<RoiSnapshot>();
+		public List<ZonaAmarelaSnapshot> ZonasAmarelas = new List<ZonaAmarelaSnapshot>();
+		public Dictionary<string, Image> Imagens = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+		public Dictionary<string, string> Metas = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+		public Dictionary<TextBoxBase, string> Textos = new Dictionary<TextBoxBase, string>();
+		public Dictionary<ComboBox, Tuple<int, string>> Combos = new Dictionary<ComboBox, Tuple<int, string>>();
+		public Dictionary<CheckBox, bool> Checks = new Dictionary<CheckBox, bool>();
+		public Dictionary<RadioButton, bool> Radios = new Dictionary<RadioButton, bool>();
+		public Dictionary<DateTimePicker, Tuple<DateTime, bool>> Datas = new Dictionary<DateTimePicker, Tuple<DateTime, bool>>();
+		public Dictionary<NumericUpDown, decimal> Numericos = new Dictionary<NumericUpDown, decimal>();
+		public List<CheckedListSnapshot> ListasMarcadas = new List<CheckedListSnapshot>();
+	}
 
-		private Label _lblValBrilho;
-		private Label _lblValContraste;
-		private Label _lblValSaturacao;
-		private Label _lblValDehaze;
-		private Label _lblValNitidez;
-		private Label _lblValGama;
+	private void ConfigurarHistoricoUndoRedo()
+	{
+		if (grpZoom == null || btnDesfazer == null || btnRefazer == null || lblHistoricoEstado == null) return;
 
-		private bool _atualizando;
+		_separadorHistoricoZoom = pnlSeparadorHistoricoZoom;
+		_btnDesfazer = btnDesfazer;
+		_btnRefazer = btnRefazer;
+		_lblHistoricoEstado = lblHistoricoEstado;
 
-		public Image ImagemBoletimFinal { get; private set; }
-		public Image ImagemFotoFinal { get; private set; }
-		public string SlotDestino { get; }
-
-		public FormImportarBoletimEstudio(Image boletimInicial, Image fotoInicial,
-			bool iniciarDiretoNoEditor, string slotDestino)
+		_toolTipHistorico = new ToolTip
 		{
-			_origBoletim = boletimInicial != null ? (Image)boletimInicial.Clone() : null;
-			_origFoto = fotoInicial != null ? (Image)fotoInicial.Clone() : null;
-			SlotDestino = string.IsNullOrWhiteSpace(slotDestino) ? "FormMz" : slotDestino;
+			AutoPopDelay = 5000,
+			InitialDelay = 250,
+			ReshowDelay = 100
+		};
 
-			Text = "SERNIC / SIBINAC — Importar e Aprimorar Imagem do Boletim";
-			StartPosition = FormStartPosition.CenterParent;
-			FormBorderStyle = FormBorderStyle.FixedDialog;
-			MaximizeBox = false;
-			MinimizeBox = false;
-			ClientSize = new Size(1060, 650);
-			BackColor = CorFundoBase;
-			Font = new Font("Segoe UI", 8.5f);
+		_btnDesfazer.Click += (s, e) => Desfazer();
+		_btnDesfazer.EnabledChanged += (s, e) => AtualizarEstiloBotaoHistorico(_btnDesfazer);
+		_toolTipHistorico.SetToolTip(_btnDesfazer, "Desfazer última ação (Ctrl+Z)");
 
-			ConstruirInterface();
-			_cropAtivo = true;
-			AtualizarPrevisualizacao();
-		}
+		_btnRefazer.Click += (s, e) => Refazer();
+		_btnRefazer.EnabledChanged += (s, e) => AtualizarEstiloBotaoHistorico(_btnRefazer);
+		_toolTipHistorico.SetToolTip(_btnRefazer, "Refazer ação desfeita (Ctrl+Y)");
+		if (btnIniciarAquisicao != null)
+			_toolTipHistorico.SetToolTip(btnIniciarAquisicao, "Iniciar ou parar aquisição (F5)");
 
-		private void ConstruirInterface()
+		PosicionarControlosHistorico();
+		grpZoom.Resize += (s, e) => PosicionarControlosHistorico();
+
+		_timerHistorico = new System.Windows.Forms.Timer { Interval = 550 };
+		_timerHistorico.Tick += (s, e) =>
 		{
-			// Cabeçalho institucional SERNIC
-			Panel pnlHeader = new Panel
-			{
-				Dock = DockStyle.Top,
-				Height = 46,
-				BackColor = CorSernicNavy,
-				Padding = new Padding(14, 0, 14, 0)
-			};
-			Panel pnlLinha = new Panel
-			{
-				Dock = DockStyle.Bottom,
-				Height = 3,
-				BackColor = CorSernicVermelho
-			};
-			Label lblTit = new Label
-			{
-				AutoSize = true,
-				Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-				ForeColor = Color.White,
-				Location = new Point(14, 6),
-				Text = "Importar Imagem do Boletim & Estúdio de Aprimoramento Biométrico"
-			};
-			Label lblSub = new Label
-			{
-				AutoSize = true,
-				Font = new Font("Segoe UI", 7.5f),
-				ForeColor = Color.FromArgb(245, 208, 118),
-				Location = new Point(14, 25),
-				Text = "Ajuste rotação, brilho, contraste, dehaze, nitidez e colorização antes de segmentar as impressões digitais"
-			};
-			pnlHeader.Controls.Add(lblTit);
-			pnlHeader.Controls.Add(lblSub);
-			pnlHeader.Controls.Add(pnlLinha);
+			_timerHistorico.Stop();
+			ConfirmarAcaoPendente();
+		};
 
-			// Rodapé OK / Cancelar
-			Panel pnlFooter = new Panel
-			{
-				Dock = DockStyle.Bottom,
-				Height = 52,
-				BackColor = Color.White,
-				Padding = new Padding(12, 8, 12, 8)
-			};
-			Button btnOk = new Button
-			{
-				Text = "OK — Usar imagem editada",
-				Size = new Size(190, 36),
-				Location = new Point(ClientSize.Width - 396, 8),
-				Anchor = AnchorStyles.Top | AnchorStyles.Right,
-				Font = new Font("Segoe UI", 8.5f, FontStyle.Bold)
-			};
-			EstilizarBotaoPrimario(btnOk, CorSernicVermelho, Color.White);
-			AcceptButton = btnOk;
-			btnOk.Click += (object s, EventArgs e) =>
-			{
-				ImagemBoletimFinal = _procBoletim != null ? (Image)_procBoletim.Clone() : (_origBoletim != null ? (Image)_origBoletim.Clone() : null);
-				ImagemFotoFinal = _procFoto != null ? (Image)_procFoto.Clone() : (_origFoto != null ? (Image)_origFoto.Clone() : null);
-				DialogResult = DialogResult.OK;
-				Close();
-			};
+		LigarEventosHistoricoRecursivo(this);
 
-			Button btnCancel = new Button
-			{
-				Text = "Cancelar",
-				Size = new Size(180, 36),
-				Location = new Point(ClientSize.Width - 196, 8),
-				Anchor = AnchorStyles.Top | AnchorStyles.Right,
-				Font = new Font("Segoe UI", 8.5f)
-			};
-			EstilizarBotaoSecundario(btnCancel);
-			btnCancel.Click += (object s, EventArgs e) =>
-			{
-				DialogResult = DialogResult.Cancel;
-				Close();
-			};
+		_snapshotAtual = CapturarSnapshotAtual("Estado inicial");
+		_historicoInicializado = true;
+		AtualizarBotoesHistorico();
 
-			Button btnReset = new Button
-			{
-				Text = "Repor Original",
-				Size = new Size(140, 36),
-				Location = new Point(14, 8),
-				Font = new Font("Segoe UI", 8.2f)
-			};
-			EstilizarBotaoSecundario(btnReset);
-			btnReset.Click += (object s, EventArgs e) => ResetarParametros();
-
-			_btnCrop = new Button
-			{
-				Text = "✓ Aplicar recorte",
-				Size = new Size(150, 36),
-				Location = new Point(164, 8),
-				Font = new Font("Segoe UI", 8.2f, FontStyle.Bold)
-			};
-			EstilizarBotaoSecundario(_btnCrop);
-			_btnCrop.Click += (object s, EventArgs e) =>
-			{
-				if (_cropAtivo)
-				{
-					AplicarCropSelecionado();
-				}
-				else
-				{
-					_cropAtivo = true;
-					_cropInicio = Point.Empty;
-					_cropFim = Point.Empty;
-					_btnCrop.Text = "✓ Aplicar recorte";
-					_picPreviewAtivo.Cursor = Cursors.Cross;
-					AtualizarPrevisualizacao();
-				}
-			};
-
-			pnlFooter.Controls.Add(btnReset);
-			pnlFooter.Controls.Add(_btnCrop);
-			pnlFooter.Controls.Add(btnOk);
-			pnlFooter.Controls.Add(btnCancel);
-
-			// Painel Esquerdo: Slots de Importação (exatamente como IMG_20261209_122508)
-			Panel pnlSlots = new Panel
-			{
-				Dock = DockStyle.Left,
-				Width = 370,
-				Padding = new Padding(10),
-				BackColor = CorFundoBase
-			};
-
-			// Bloco 1: Formulário de Dados MZ - Frente
-			GroupBox grpSlot1 = new GroupBox
-			{
-				Text = "Formulário de Dados MZ - Frente",
-				Font = new Font("Segoe UI", 8.2f, FontStyle.Bold),
-				ForeColor = CorSernicNavy,
-				BackColor = Color.White,
-				Location = new Point(10, 10),
-				Size = new Size(350, 260)
-			};
-			_picBoletim = new PictureBox
-			{
-				Location = new Point(10, 22),
-				Size = new Size(210, 226),
-				BorderStyle = BorderStyle.FixedSingle,
-				BackColor = Color.FromArgb(248, 250, 252),
-				SizeMode = PictureBoxSizeMode.Zoom,
-				Cursor = Cursors.Hand
-			};
-			_picBoletim.Click += (object s, EventArgs e) =>
-			{
-				_editarFoto = false;
-				AtualizarPrevisualizacao();
-			};
-
-			Button btnRotEsq1 = CriarBotaoIcone("↺", new Point(228, 44));
-			btnRotEsq1.Click += (object s, EventArgs e) => { _rotBoletim = (_rotBoletim + 270) % 360; AtualizarPrevisualizacao(); };
-			Button btnRotDir1 = CriarBotaoIcone("↻", new Point(228, 86));
-			btnRotDir1.Click += (object s, EventArgs e) => { _rotBoletim = (_rotBoletim + 90) % 360; AtualizarPrevisualizacao(); };
-
-			Button btnAdd1 = new Button { Text = "Adicionar", Location = new Point(272, 44), Size = new Size(68, 34), Font = new Font("Segoe UI", 7.8f) };
-			EstilizarBotaoPrimario(btnAdd1, CorSernicNavy, Color.White);
-			btnAdd1.Click += (object s, EventArgs e) => CarregarImagemSlot(isFoto: false);
-
-			Button btnDel1 = new Button { Text = "Remover", Location = new Point(272, 86), Size = new Size(68, 34), Font = new Font("Segoe UI", 7.8f) };
-			EstilizarBotaoSecundario(btnDel1);
-			btnDel1.Click += (object s, EventArgs e) => { _origBoletim = null; _procBoletim = null; AtualizarPrevisualizacao(); };
-
-			Button btnFlipH = new Button { Text = "Espelhar H", Location = new Point(228, 134), Size = new Size(112, 28), Font = new Font("Segoe UI", 7.5f) };
-			EstilizarBotaoSecundario(btnFlipH);
-			btnFlipH.Click += (object s, EventArgs e) => { _flipHBoletim = !_flipHBoletim; AtualizarPrevisualizacao(); };
-
-			Button btnFlipV = new Button { Text = "Espelhar V", Location = new Point(228, 168), Size = new Size(112, 28), Font = new Font("Segoe UI", 7.5f) };
-			EstilizarBotaoSecundario(btnFlipV);
-			btnFlipV.Click += (object s, EventArgs e) => { _flipVBoletim = !_flipVBoletim; AtualizarPrevisualizacao(); };
-
-			grpSlot1.Controls.AddRange(new Control[] { _picBoletim, btnRotEsq1, btnRotDir1, btnAdd1, btnDel1, btnFlipH, btnFlipV });
-
-			// Bloco 2: Cartão de Foto - Frente
-			GroupBox grpSlot2 = new GroupBox
-			{
-				Text = "Cartão de Foto - Frente",
-				Font = new Font("Segoe UI", 8.2f, FontStyle.Bold),
-				ForeColor = CorSernicNavy,
-				BackColor = Color.White,
-				Location = new Point(10, 278),
-				Size = new Size(350, 252)
-			};
-			_picFoto = new PictureBox
-			{
-				Location = new Point(10, 22),
-				Size = new Size(210, 218),
-				BorderStyle = BorderStyle.FixedSingle,
-				BackColor = Color.FromArgb(248, 250, 252),
-				SizeMode = PictureBoxSizeMode.Zoom,
-				Cursor = Cursors.Hand
-			};
-			_picFoto.Click += (object s, EventArgs e) =>
-			{
-				if (_origFoto != null)
-				{
-					_editarFoto = true;
-					AtualizarPrevisualizacao();
-				}
-			};
-
-			Button btnRotEsq2 = CriarBotaoIcone("↺", new Point(228, 54));
-			btnRotEsq2.Click += (object s, EventArgs e) => { _rotFoto = (_rotFoto + 270) % 360; AtualizarPrevisualizacao(); };
-			Button btnRotDir2 = CriarBotaoIcone("↻", new Point(228, 96));
-			btnRotDir2.Click += (object s, EventArgs e) => { _rotFoto = (_rotFoto + 90) % 360; AtualizarPrevisualizacao(); };
-
-			Button btnAdd2 = new Button { Text = "Adicionar", Location = new Point(272, 54), Size = new Size(68, 34), Font = new Font("Segoe UI", 7.8f) };
-			EstilizarBotaoPrimario(btnAdd2, CorSernicNavy, Color.White);
-			btnAdd2.Click += (object s, EventArgs e) => CarregarImagemSlot(isFoto: true);
-
-			Button btnDel2 = new Button { Text = "Remover", Location = new Point(272, 96), Size = new Size(68, 34), Font = new Font("Segoe UI", 7.8f) };
-			EstilizarBotaoSecundario(btnDel2);
-			btnDel2.Click += (object s, EventArgs e) => { _origFoto = null; _procFoto = null; _editarFoto = false; AtualizarPrevisualizacao(); };
-
-			grpSlot2.Controls.AddRange(new Control[] { _picFoto, btnRotEsq2, btnRotDir2, btnAdd2, btnDel2 });
-
-			pnlSlots.Controls.Add(grpSlot1);
-			pnlSlots.Controls.Add(grpSlot2);
-
-			// Painel Direito: Ferramentas Avançadas de Aprimoramento e Edição
-			Panel pnlFerramentas = new Panel
-			{
-				Dock = DockStyle.Right,
-				Width = 310,
-				Padding = new Padding(8, 10, 10, 10),
-				BackColor = CorFundoBase
-			};
-
-			GroupBox grpAjustes = new GroupBox
-			{
-				Text = "Aprimoramento & Edição Pericial",
-				Font = new Font("Segoe UI", 8.2f, FontStyle.Bold),
-				ForeColor = CorSernicNavy,
-				BackColor = Color.White,
-				Dock = DockStyle.Fill
-			};
-
-			int y = 26;
-			_trkBrilho = CriarSlider(grpAjustes, "Brilho:", -100, 100, 0, ref y, out _lblValBrilho);
-			_trkContraste = CriarSlider(grpAjustes, "Contraste:", -100, 100, 0, ref y, out _lblValContraste);
-			_trkSaturacao = CriarSlider(grpAjustes, "Saturação:", -100, 100, 0, ref y, out _lblValSaturacao);
-			_trkDehaze = CriarSlider(grpAjustes, "Dehaze (Desembaçar):", 0, 100, 0, ref y, out _lblValDehaze);
-			_trkNitidez = CriarSlider(grpAjustes, "Sharpness (Nitidez):", 0, 100, 0, ref y, out _lblValNitidez);
-			_trkGama = CriarSlider(grpAjustes, "Gama / Exposição:", 50, 220, 100, ref y, out _lblValGama);
-
-			Label lblCol = new Label
-			{
-				Text = "Colorização / Filtro Espectral:",
-				Font = new Font("Segoe UI", 7.8f, FontStyle.Bold),
-				Location = new Point(12, y),
-				AutoSize = true
-			};
-			y += 18;
-			_cmbColorizacao = new ComboBox
-			{
-				DropDownStyle = ComboBoxStyle.DropDownList,
-				Font = new Font("Segoe UI", 8f),
-				Location = new Point(12, y),
-				Size = new Size(266, 22)
-			};
-			_cmbColorizacao.Items.AddRange(new object[]
-			{
-				"Original (Sem filtro)",
-				"Escala de Cinza Forense (500 PPI)",
-				"Realce de Cristas Papilares (Azul Cobalto)",
-				"Sépia Documental",
-				"Canal Verde (Remoção de Fundo)",
-				"Canal Vermelho (Contraste de Tinta)"
-			});
-			_cmbColorizacao.SelectedIndex = 0;
-			_cmbColorizacao.SelectedIndexChanged += (object s, EventArgs e) => AtualizarPrevisualizacao();
-			y += 32;
-
-			_chkEqualizarHist = new CheckBox
-			{
-				Text = "Aprimoramento Automático (Realce Adaptativo)",
-				Font = new Font("Segoe UI", 7.8f),
-				Location = new Point(12, y),
-				AutoSize = true
-			};
-			_chkEqualizarHist.CheckedChanged += (object s, EventArgs e) => AtualizarPrevisualizacao();
-			y += 24;
-
-			_chkBinarizar = new CheckBox
-			{
-				Text = "Binarização Limpa (Preto/Branco Otsu)",
-				Font = new Font("Segoe UI", 7.8f),
-				Location = new Point(12, y),
-				AutoSize = true
-			};
-			_chkBinarizar.CheckedChanged += (object s, EventArgs e) => AtualizarPrevisualizacao();
-			y += 24;
-
-			_chkInverter = new CheckBox
-			{
-				Text = "Inverter Polaridade (Negativo / Latente)",
-				Font = new Font("Segoe UI", 7.8f),
-				Location = new Point(12, y),
-				AutoSize = true
-			};
-			_chkInverter.CheckedChanged += (object s, EventArgs e) => AtualizarPrevisualizacao();
-			y += 30;
-
-			Button btnPresetForense = new Button
-			{
-				Text = "Aplicar Preset Pericial (Cristas Nítidas)",
-				Location = new Point(12, y),
-				Size = new Size(266, 30),
-				Font = new Font("Segoe UI", 7.8f, FontStyle.Bold)
-			};
-			EstilizarBotaoPrimario(btnPresetForense, CorSernicDourado, CorSernicNavy);
-			btnPresetForense.Click += (object s, EventArgs e) =>
-			{
-				_atualizando = true;
-				_trkBrilho.Value = 8;
-				_trkContraste.Value = 32;
-				_trkSaturacao.Value = -100;
-				_trkDehaze.Value = 35;
-				_trkNitidez.Value = 45;
-				_trkGama.Value = 105;
-				_cmbColorizacao.SelectedIndex = 1;
-				_chkEqualizarHist.Checked = true;
-				_chkBinarizar.Checked = false;
-				_chkInverter.Checked = false;
-				_atualizando = false;
-				AtualizarPrevisualizacao();
-			};
-
-			grpAjustes.Controls.Add(lblCol);
-			grpAjustes.Controls.Add(_cmbColorizacao);
-			grpAjustes.Controls.Add(_chkEqualizarHist);
-			grpAjustes.Controls.Add(_chkBinarizar);
-			grpAjustes.Controls.Add(_chkInverter);
-			grpAjustes.Controls.Add(btnPresetForense);
-			pnlFerramentas.Controls.Add(grpAjustes);
-
-			// Painel Central: Pré-visualização em Alta Definição
-			Panel pnlCentroPrev = new Panel
-			{
-				Dock = DockStyle.Fill,
-				Padding = new Padding(4, 10, 4, 10),
-				BackColor = CorFundoBase
-			};
-			GroupBox grpPrev = new GroupBox
-			{
-				Text = "Pré-visualização em Tempo Real (Alta Definição)",
-				Font = new Font("Segoe UI", 8.2f, FontStyle.Bold),
-				ForeColor = CorSernicNavy,
-				BackColor = Color.White,
-				Dock = DockStyle.Fill
-			};
-			_picPreviewAtivo = new PictureBox
-			{
-				Dock = DockStyle.Fill,
-				BackColor = Color.FromArgb(241, 245, 249),
-				SizeMode = PictureBoxSizeMode.Zoom
-			};
-			_picPreviewAtivo.Paint += PicPreviewAtivo_Paint;
-			_picPreviewAtivo.MouseDown += PicPreviewAtivo_MouseDown;
-			_picPreviewAtivo.MouseMove += PicPreviewAtivo_MouseMove;
-			_picPreviewAtivo.MouseUp += PicPreviewAtivo_MouseUp;
-			grpPrev.Controls.Add(_picPreviewAtivo);
-			pnlCentroPrev.Controls.Add(grpPrev);
-
-			Controls.Add(pnlCentroPrev);
-			Controls.Add(pnlFerramentas);
-			Controls.Add(pnlSlots);
-			Controls.Add(pnlFooter);
-			Controls.Add(pnlHeader);
-		}
-
-		private static Button CriarBotaoIcone(string texto, Point loc)
+		Shown += (s, e) =>
 		{
-			Button b = new Button
+			if (_pilhaDesfazer.Count == 0 && _pilhaRefazer.Count == 0)
 			{
-				Text = texto,
-				Location = loc,
-				Size = new Size(36, 34),
-				Font = new Font("Segoe UI", 12f, FontStyle.Bold),
-				FlatStyle = FlatStyle.Flat,
-				BackColor = Color.FromArgb(238, 242, 247),
-				ForeColor = CorSernicNavy,
-				Cursor = Cursors.Hand
-			};
-			b.FlatAppearance.BorderColor = CorBordaSuave;
-			return b;
-		}
-
-		private TrackBar CriarSlider(GroupBox pai, string titulo, int min, int max, int val, ref int y, out Label lblVal)
-		{
-			Label lblTit = new Label
-			{
-				Text = titulo,
-				Font = new Font("Segoe UI", 7.8f, FontStyle.Regular),
-				Location = new Point(12, y),
-				AutoSize = true
-			};
-			lblVal = new Label
-			{
-				Text = val.ToString(),
-				Font = new Font("Segoe UI", 7.8f, FontStyle.Bold),
-				ForeColor = CorSernicVermelho,
-				Location = new Point(236, y),
-				Size = new Size(42, 15),
-				TextAlign = ContentAlignment.MiddleRight
-			};
-			y += 16;
-			TrackBar trk = new TrackBar
-			{
-				Minimum = min,
-				Maximum = max,
-				Value = val,
-				TickFrequency = Math.Max(1, (max - min) / 10),
-				Location = new Point(10, y),
-				Size = new Size(270, 30),
-				AutoSize = false
-			};
-			Label refLbl = lblVal;
-			trk.Scroll += (object s, EventArgs e) =>
-			{
-				refLbl.Text = trk.Value.ToString();
-				AtualizarPrevisualizacao();
-			};
-			pai.Controls.Add(lblTit);
-			pai.Controls.Add(lblVal);
-			pai.Controls.Add(trk);
-			y += 32;
-			return trk;
-		}
-
-		private void CarregarImagemSlot(bool isFoto)
-		{
-			using OpenFileDialog ofd = new OpenFileDialog();
-			ofd.Title = isFoto ? "Selecionar Cartão de Foto" : "Selecionar Imagem do Boletim";
-			ofd.Filter = "Imagens|*.png;*.jpg;*.jpeg;*.tif;*.tiff;*.bmp|Todos os ficheiros|*.*";
-			if (ofd.ShowDialog(this) == DialogResult.OK)
-			{
-				Image img = Image.FromFile(ofd.FileName);
-				if (isFoto)
-				{
-					_origFoto = img;
-					_editarFoto = true;
-				}
-				else
-				{
-					_origBoletim = img;
-					_editarFoto = false;
-				}
-				AtualizarPrevisualizacao();
+				_snapshotAtual = CapturarSnapshotAtual("Estado inicial");
+				AtualizarBotoesHistorico();
 			}
-		}
+		};
+	}
 
-		private void ResetarParametros()
+	private Button CriarBotaoHistorico(string nome, string texto)
+	{
+		var btn = new Button
 		{
-			_atualizando = true;
-			_rotBoletim = 0;
-			_rotFoto = 0;
-			_flipHBoletim = false;
-			_flipVBoletim = false;
-			_trkBrilho.Value = 0;
-			_trkContraste.Value = 0;
-			_trkSaturacao.Value = 0;
-			_trkDehaze.Value = 0;
-			_trkNitidez.Value = 0;
-			_trkGama.Value = 100;
-			_cmbColorizacao.SelectedIndex = 0;
-			_chkEqualizarHist.Checked = false;
-			_chkBinarizar.Checked = false;
-			_chkInverter.Checked = false;
-			_atualizando = false;
-			AtualizarPrevisualizacao();
-		}
+			Name = nome,
+			Text = texto,
+			Font = new Font("Segoe UI Semibold", 8.25f, FontStyle.Bold),
+			FlatStyle = FlatStyle.Flat,
+			BackColor = Color.FromArgb(244, 246, 249),
+			ForeColor = CorSernicNavy,
+			Cursor = Cursors.Hand,
+			UseVisualStyleBackColor = false,
+			TextAlign = ContentAlignment.MiddleCenter
+		};
+		btn.FlatAppearance.BorderSize = 1;
+		btn.FlatAppearance.BorderColor = CorBordaSuave;
+		btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(230, 236, 244);
+		btn.FlatAppearance.MouseDownBackColor = Color.FromArgb(214, 224, 236);
+		btn.EnabledChanged += (s, e) => AtualizarEstiloBotaoHistorico(btn);
+		return btn;
+	}
 
-		private void AtualizarPrevisualizacao()
+	private void AtualizarEstiloBotaoHistorico(Button btn)
+	{
+		if (btn == null) return;
+		if (btn.Enabled)
 		{
-			if (_atualizando) return;
-
-			_lblValBrilho.Text = _trkBrilho.Value.ToString();
-			_lblValContraste.Text = _trkContraste.Value.ToString();
-			_lblValSaturacao.Text = _trkSaturacao.Value.ToString();
-			_lblValDehaze.Text = _trkDehaze.Value + "%";
-			_lblValNitidez.Text = _trkNitidez.Value + "%";
-			_lblValGama.Text = (_trkGama.Value / 100f).ToString("0.00");
-
-			if (_origBoletim != null)
-			{
-				_procBoletim?.Dispose();
-				_procBoletim = ProcessarImagem(_origBoletim, _rotBoletim, _flipHBoletim, _flipVBoletim);
-				_picBoletim.Image = _procBoletim;
-			}
-			else
-			{
-				_picBoletim.Image = null;
-			}
-
-			if (_origFoto != null)
-			{
-				_procFoto?.Dispose();
-				_procFoto = ProcessarImagem(_origFoto, _rotFoto, false, false);
-				_picFoto.Image = _procFoto;
-			}
-			else
-			{
-				_picFoto.Image = null;
-			}
-
-			_picPreviewAtivo.Image = (_editarFoto && _procFoto != null) ? _procFoto : _procBoletim;
-			if (_cropAtivo && _cropInicio.IsEmpty && _picPreviewAtivo.Image != null)
-			{
-				RectangleF rect = RectImagemPreview();
-				float margemX = rect.Width * 0.08f;
-				float margemY = rect.Height * 0.08f;
-				_cropInicio = new Point((int)(rect.Left + margemX), (int)(rect.Top + margemY));
-				_cropFim = new Point((int)(rect.Right - margemX), (int)(rect.Bottom - margemY));
-			}
+			btn.BackColor = Color.FromArgb(244, 246, 249);
+			btn.ForeColor = CorSernicNavy;
+			btn.FlatAppearance.BorderColor = CorSernicNavy;
+			btn.Cursor = Cursors.Hand;
 		}
-
-		private RectangleF RectImagemPreview()
+		else
 		{
-			Image imagem = _picPreviewAtivo.Image;
-			if (imagem == null || imagem.Width <= 0 || imagem.Height <= 0)
-				return RectangleF.Empty;
-			float escala = Math.Min(
-				_picPreviewAtivo.ClientSize.Width / (float)imagem.Width,
-				_picPreviewAtivo.ClientSize.Height / (float)imagem.Height);
-			float largura = imagem.Width * escala;
-			float altura = imagem.Height * escala;
-			return new RectangleF(
-				(_picPreviewAtivo.ClientSize.Width - largura) / 2f,
-				(_picPreviewAtivo.ClientSize.Height - altura) / 2f,
-				largura, altura);
-		}
-
-		private Point PontoNormalizadoPreview(Point ponto)
-		{
-			RectangleF rect = RectImagemPreview();
-			if (rect.Width <= 0 || rect.Height <= 0) return Point.Empty;
-			return new Point(
-				(int)Math.Max(rect.Left, Math.Min(rect.Right, ponto.X)),
-				(int)Math.Max(rect.Top, Math.Min(rect.Bottom, ponto.Y)));
-		}
-
-		private void PicPreviewAtivo_MouseDown(object sender, MouseEventArgs e)
-		{
-			if (!_cropAtivo || e.Button != MouseButtons.Left || _picPreviewAtivo.Image == null) return;
-			_cropInicio = PontoNormalizadoPreview(e.Location);
-			_cropFim = _cropInicio;
-			_picPreviewAtivo.Capture = true;
-		}
-
-		private void PicPreviewAtivo_MouseMove(object sender, MouseEventArgs e)
-		{
-			if (!_cropAtivo || !_picPreviewAtivo.Capture) return;
-			_cropFim = PontoNormalizadoPreview(e.Location);
-			_picPreviewAtivo.Invalidate();
-		}
-
-		private void PicPreviewAtivo_MouseUp(object sender, MouseEventArgs e)
-		{
-			if (!_cropAtivo || !_picPreviewAtivo.Capture) return;
-			_picPreviewAtivo.Capture = false;
-			_cropFim = PontoNormalizadoPreview(e.Location);
-			AplicarCropSelecionado();
-		}
-
-		private void PicPreviewAtivo_Paint(object sender, PaintEventArgs e)
-		{
-			if (!_cropAtivo || _cropInicio.IsEmpty || _cropFim.IsEmpty) return;
-			Rectangle rect = Rectangle.FromLTRB(
-				Math.Min(_cropInicio.X, _cropFim.X),
-				Math.Min(_cropInicio.Y, _cropFim.Y),
-				Math.Max(_cropInicio.X, _cropFim.X),
-				Math.Max(_cropInicio.Y, _cropFim.Y));
-			using var pen = new Pen(CorSernicVermelho, 2f);
-			using var brush = new SolidBrush(Color.FromArgb(70, CorSernicDourado));
-			e.Graphics.FillRectangle(brush, rect);
-			e.Graphics.DrawRectangle(pen, rect);
-		}
-
-		private void AplicarCropSelecionado()
-		{
-			RectangleF rectImagem = RectImagemPreview();
-			Image origem = _editarFoto ? _origFoto : _origBoletim;
-			if (origem == null || rectImagem.Width <= 0 || rectImagem.Height <= 0) return;
-
-			int x1 = Math.Min(_cropInicio.X, _cropFim.X);
-			int y1 = Math.Min(_cropInicio.Y, _cropFim.Y);
-			int x2 = Math.Max(_cropInicio.X, _cropFim.X);
-			int y2 = Math.Max(_cropInicio.Y, _cropFim.Y);
-			if (x2 - x1 < 20 || y2 - y1 < 20) return;
-
-			int xOrigem = (int)((x1 - rectImagem.X) / rectImagem.Width * origem.Width);
-			int yOrigem = (int)((y1 - rectImagem.Y) / rectImagem.Height * origem.Height);
-			int largura = (int)((x2 - x1) / rectImagem.Width * origem.Width);
-			int altura = (int)((y2 - y1) / rectImagem.Height * origem.Height);
-			xOrigem = Math.Max(0, Math.Min(origem.Width - 1, xOrigem));
-			yOrigem = Math.Max(0, Math.Min(origem.Height - 1, yOrigem));
-			largura = Math.Max(1, Math.Min(origem.Width - xOrigem, largura));
-			altura = Math.Max(1, Math.Min(origem.Height - yOrigem, altura));
-
-			using var imagemRecortada = new Bitmap(origem);
-			var recorte = new Bitmap(largura, altura, PixelFormat.Format24bppRgb);
-			using (Graphics graphics = Graphics.FromImage(recorte))
-			{
-				graphics.DrawImage(imagemRecortada,
-					new Rectangle(0, 0, largura, altura),
-					new Rectangle(xOrigem, yOrigem, largura, altura),
-					GraphicsUnit.Pixel);
-			}
-
-			if (_editarFoto)
-			{
-				_origFoto?.Dispose();
-				_origFoto = recorte;
-				_rotFoto = 0;
-			}
-			else
-			{
-				_origBoletim?.Dispose();
-				_origBoletim = recorte;
-				_rotBoletim = 0;
-				_flipHBoletim = false;
-				_flipVBoletim = false;
-			}
-
-			_cropAtivo = false;
-			_btnCrop.Text = "✂ Selecionar recorte";
-			_picPreviewAtivo.Cursor = Cursors.Hand;
-			AtualizarPrevisualizacao();
-		}
-
-		private Bitmap ProcessarImagem(Image origem, int rotacao, bool flipH, bool flipV)
-		{
-			Bitmap bmp = new Bitmap(origem.Width, origem.Height, PixelFormat.Format24bppRgb);
-			using (Graphics g = Graphics.FromImage(bmp))
-			{
-				g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-				g.DrawImage(origem, 0, 0, origem.Width, origem.Height);
-			}
-
-			RotateFlipType rf = RotateFlipType.RotateNoneFlipNone;
-			if (rotacao == 90) rf = RotateFlipType.Rotate90FlipNone;
-			else if (rotacao == 180) rf = RotateFlipType.Rotate180FlipNone;
-			else if (rotacao == 270) rf = RotateFlipType.Rotate270FlipNone;
-			if (rf != RotateFlipType.RotateNoneFlipNone) bmp.RotateFlip(rf);
-			if (flipH) bmp.RotateFlip(RotateFlipType.RotateNoneFlipX);
-			if (flipV) bmp.RotateFlip(RotateFlipType.RotateNoneFlipY);
-
-			int w = bmp.Width;
-			int h = bmp.Height;
-			BitmapData data = bmp.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadWrite, PixelFormat.Format24bppRgb);
-			int stride = Math.Abs(data.Stride);
-			byte[] buf = new byte[stride * h];
-			Marshal.Copy(data.Scan0, buf, 0, buf.Length);
-
-			float brilho = _trkBrilho.Value * 1.25f;
-			float contrasteFator = (259f * (_trkContraste.Value + 255f)) / (255f * (259f - _trkContraste.Value));
-			float satFator = 1f + (_trkSaturacao.Value / 100f);
-			float dehaze = _trkDehaze.Value / 100f;
-			float gama = Math.Max(0.2f, _trkGama.Value / 100f);
-			int modoCor = _cmbColorizacao.SelectedIndex;
-			bool equalizar = _chkEqualizarHist.Checked;
-			bool binarizar = _chkBinarizar.Checked;
-			bool inverter = _chkInverter.Checked;
-
-			byte minLum = 255, maxLum = 0;
-			if (equalizar || binarizar)
-			{
-				for (int y = 0; y < h; y++)
-				{
-					int row = y * stride;
-					for (int x = 0; x < w; x++)
-					{
-						int idx = row + x * 3;
-						byte lum = (byte)((buf[idx + 2] * 299 + buf[idx + 1] * 587 + buf[idx] * 114) / 1000);
-						if (lum < minLum) minLum = lum;
-						if (lum > maxLum) maxLum = lum;
-					}
-				}
-			}
-			float spanLum = Math.Max(1f, maxLum - minLum);
-			byte limiarBin = (byte)((minLum + maxLum) / 2);
-
-			byte[] lutGama = new byte[256];
-			for (int i = 0; i < 256; i++)
-			{
-				double norm = i / 255.0;
-				lutGama[i] = (byte)Math.Max(0, Math.Min(255, Math.Round(Math.Pow(norm, 1.0 / gama) * 255.0)));
-			}
-
-			for (int y = 0; y < h; y++)
-			{
-				int row = y * stride;
-				for (int x = 0; x < w; x++)
-				{
-					int idx = row + x * 3;
-					float b = buf[idx];
-					float g = buf[idx + 1];
-					float r = buf[idx + 2];
-
-					// Dehaze (aumento de contraste local e remoção de véu acinzentado)
-					if (dehaze > 0.01f)
-					{
-						float minC = Math.Min(r, Math.Min(g, b));
-						float airlight = 235f;
-						float t = Math.Max(0.25f, 1f - dehaze * 0.75f * (minC / airlight));
-						r = (r - airlight * (1f - t)) / t;
-						g = (g - airlight * (1f - t)) / t;
-						b = (b - airlight * (1f - t)) / t;
-					}
-
-					// Brilho e Contraste
-					r = contrasteFator * (r + brilho - 128f) + 128f;
-					g = contrasteFator * (g + brilho - 128f) + 128f;
-					b = contrasteFator * (b + brilho - 128f) + 128f;
-
-					// Saturação
-					float lum = 0.299f * r + 0.587f * g + 0.114f * b;
-					r = lum + satFator * (r - lum);
-					g = lum + satFator * (g - lum);
-					b = lum + satFator * (b - lum);
-
-					// Equalização adaptativa linear
-					if (equalizar)
-					{
-						r = (r - minLum) * (255f / spanLum);
-						g = (g - minLum) * (255f / spanLum);
-						b = (b - minLum) * (255f / spanLum);
-					}
-
-					// Colorização / Filtro Espectral
-					if (modoCor == 1) // Escala de Cinza Forense
-					{
-						float gray = 0.299f * r + 0.587f * g + 0.114f * b;
-						r = g = b = gray;
-					}
-					else if (modoCor == 2) // Realce Azul Cobalto
-					{
-						float gray = 0.299f * r + 0.587f * g + 0.114f * b;
-						r = gray * 0.78f;
-						g = gray * 0.92f;
-						b = Math.Min(255f, gray * 1.15f + 18f);
-					}
-					else if (modoCor == 3) // Sépia Documental
-					{
-						float sr = r * 0.393f + g * 0.769f + b * 0.189f;
-						float sg = r * 0.349f + g * 0.686f + b * 0.168f;
-						float sb = r * 0.272f + g * 0.534f + b * 0.131f;
-						r = sr; g = sg; b = sb;
-					}
-					else if (modoCor == 4) // Canal Verde
-					{
-						r = b = g;
-					}
-					else if (modoCor == 5) // Canal Vermelho
-					{
-						g = b = r;
-					}
-
-					byte rb = lutGama[(byte)Math.Max(0, Math.Min(255, (int)r))];
-					byte gb = lutGama[(byte)Math.Max(0, Math.Min(255, (int)g))];
-					byte bb = lutGama[(byte)Math.Max(0, Math.Min(255, (int)b))];
-
-					if (binarizar)
-					{
-						byte lFinal = (byte)((rb * 299 + gb * 587 + bb * 114) / 1000);
-						byte vBin = (lFinal < limiarBin) ? (byte)0 : (byte)255;
-						rb = gb = bb = vBin;
-					}
-
-					if (inverter)
-					{
-						rb = (byte)(255 - rb);
-						gb = (byte)(255 - gb);
-						bb = (byte)(255 - bb);
-					}
-
-					buf[idx] = bb;
-					buf[idx + 1] = gb;
-					buf[idx + 2] = rb;
-				}
-			}
-
-			// Sharpness (Nitidez Unsharp Mask 3x3 para realçar cristas papilares)
-			float sharp = _trkNitidez.Value / 100f;
-			if (sharp > 0.02f && w > 3 && h > 3)
-			{
-				byte[] copia = (byte[])buf.Clone();
-				float amount = sharp * 1.6f;
-				for (int y = 1; y < h - 1; y++)
-				{
-					int row = y * stride;
-					int rowUp = (y - 1) * stride;
-					int rowDn = (y + 1) * stride;
-					for (int x = 1; x < w - 1; x++)
-					{
-						int c = row + x * 3;
-						for (int ch = 0; ch < 3; ch++)
-						{
-							int center = copia[c + ch];
-							int blur = (copia[rowUp + x * 3 + ch] + copia[rowDn + x * 3 + ch] + copia[c - 3 + ch] + copia[c + 3 + ch]) >> 2;
-							int val = (int)(center + amount * (center - blur));
-							buf[c + ch] = (byte)Math.Max(0, Math.Min(255, val));
-						}
-					}
-				}
-			}
-
-			Marshal.Copy(buf, 0, data.Scan0, buf.Length);
-			bmp.UnlockBits(data);
-			return bmp;
+			btn.BackColor = Color.FromArgb(248, 249, 250);
+			btn.ForeColor = Color.FromArgb(160, 170, 182);
+			btn.FlatAppearance.BorderColor = Color.FromArgb(220, 225, 232);
+			btn.Cursor = Cursors.Default;
 		}
 	}
+
+	private void PosicionarControlosHistorico()
+	{
+		if (grpZoom == null || _btnDesfazer == null || _btnRefazer == null || _lblHistoricoEstado == null || _separadorHistoricoZoom == null)
+			return;
+		int margem = 10;
+		int espaco = 8;
+		int larguraTotal = Math.Max(140, grpZoom.ClientSize.Width - margem * 2);
+		int larguraBotao = (larguraTotal - espaco) / 2;
+		int yBase = Math.Max(66, (trkZoom != null ? trkZoom.Bottom + 4 : 68));
+		_separadorHistoricoZoom.SetBounds(margem, yBase, larguraTotal, 1);
+		_btnDesfazer.SetBounds(margem, yBase + 8, larguraBotao, 32);
+		_btnRefazer.SetBounds(margem + larguraBotao + espaco, yBase + 8, larguraTotal - larguraBotao - espaco, 32);
+		_lblHistoricoEstado.SetBounds(margem, yBase + 44, larguraTotal, 18);
+	}
+
+	private void LigarEventosHistoricoRecursivo(Control raiz)
+	{
+		if (raiz == null) return;
+		foreach (Control c in raiz.Controls)
+		{
+			if (ReferenceEquals(c, _btnDesfazer) || ReferenceEquals(c, _btnRefazer) || ReferenceEquals(c, _lblHistoricoEstado) || ReferenceEquals(c, numZoom) || ReferenceEquals(c, trkZoom))
+				continue;
+
+			if (c is TextBoxBase tb)
+			{
+				tb.TextChanged += (s, e) => AgendarAcaoHistorico("Editar campo");
+				tb.Leave += (s, e) => ConfirmarAcaoPendente();
+			}
+			else if (c is ComboBox cb)
+			{
+				cb.SelectedIndexChanged += (s, e) => RegistarAcaoHistorico("Alterar seleção");
+				cb.TextUpdate += (s, e) => AgendarAcaoHistorico("Editar seleção");
+				cb.Leave += (s, e) => ConfirmarAcaoPendente();
+			}
+			else if (c is CheckBox chk)
+			{
+				chk.CheckedChanged += (s, e) => RegistarAcaoHistorico("Alternar opção");
+			}
+			else if (c is RadioButton rb)
+			{
+				rb.CheckedChanged += (s, e) => RegistarAcaoHistorico("Alterar opção");
+			}
+			else if (c is DateTimePicker dtp)
+			{
+				dtp.ValueChanged += (s, e) => RegistarAcaoHistorico("Alterar data");
+			}
+			else if (c is NumericUpDown nud)
+			{
+				nud.ValueChanged += (s, e) => AgendarAcaoHistorico("Alterar valor");
+				nud.Leave += (s, e) => ConfirmarAcaoPendente();
+			}
+			else if (c is CheckedListBox clb)
+			{
+				clb.ItemCheck += (s, e) =>
+				{
+					if (_restaurandoHistorico || !_historicoInicializado) return;
+					BeginInvoke((Action)(() => RegistarAcaoHistorico("Alterar lista")));
+				};
+			}
+
+			if (c.HasChildren)
+				LigarEventosHistoricoRecursivo(c);
+		}
+	}
+
+	protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+	{
+		if (keyData == (Keys.Control | Keys.Z))
+		{
+			Desfazer();
+			return true;
+		}
+		if (keyData == (Keys.Control | Keys.Y) || keyData == (Keys.Control | Keys.Shift | Keys.Z))
+		{
+			Refazer();
+			return true;
+		}
+		if (keyData == Keys.F5 && btnIniciarAquisicao != null && btnIniciarAquisicao.Visible && btnIniciarAquisicao.Enabled)
+		{
+			btnIniciarAquisicao.PerformClick();
+			return true;
+		}
+		return base.ProcessCmdKey(ref msg, keyData);
+	}
+
+	private void AgendarAcaoHistorico(string descricao)
+	{
+		if (!_historicoInicializado || _restaurandoHistorico || _arrastandoDelimitador) return;
+		_descricaoPendente = descricao;
+		_timerHistorico?.Stop();
+		_timerHistorico?.Start();
+	}
+
+	private void ConfirmarAcaoPendente()
+	{
+		_timerHistorico?.Stop();
+		if (!_historicoInicializado || _restaurandoHistorico || string.IsNullOrEmpty(_descricaoPendente)) return;
+		string desc = _descricaoPendente;
+		_descricaoPendente = null;
+		RegistarAcaoHistorico(desc);
+	}
+
+	private void RegistarAcaoHistorico(string descricao)
+	{
+		if (!_historicoInicializado || _restaurandoHistorico || _arrastandoDelimitador) return;
+		EstadoHistorico novo = CapturarSnapshotAtual(descricao);
+		if (_snapshotAtual != null && EstadoIgual(_snapshotAtual, novo))
+			return;
+		ConfirmarSnapshot(novo, descricao);
+	}
+
+	private void ConfirmarSnapshot(EstadoHistorico novo, string descricao)
+	{
+		if (novo == null) return;
+		novo.Descricao = descricao;
+		if (_snapshotAtual != null)
+		{
+			_pilhaDesfazer.Add(_snapshotAtual);
+			if (_pilhaDesfazer.Count > MaxHistorico)
+				_pilhaDesfazer.RemoveAt(0);
+		}
+		_snapshotAtual = novo;
+		_pilhaRefazer.Clear();
+		AtualizarBotoesHistorico();
+	}
+
+	private void Desfazer()
+	{
+		ConfirmarAcaoPendente();
+		if (_pilhaDesfazer.Count == 0) return;
+		EstadoHistorico anterior = _pilhaDesfazer[_pilhaDesfazer.Count - 1];
+		_pilhaDesfazer.RemoveAt(_pilhaDesfazer.Count - 1);
+		if (_snapshotAtual != null)
+			_pilhaRefazer.Add(_snapshotAtual);
+		_snapshotAtual = anterior;
+		AplicarSnapshot(anterior);
+		AtualizarBotoesHistorico();
+	}
+
+	private void Refazer()
+	{
+		ConfirmarAcaoPendente();
+		if (_pilhaRefazer.Count == 0) return;
+		EstadoHistorico proximo = _pilhaRefazer[_pilhaRefazer.Count - 1];
+		_pilhaRefazer.RemoveAt(_pilhaRefazer.Count - 1);
+		if (_snapshotAtual != null)
+			_pilhaDesfazer.Add(_snapshotAtual);
+		_snapshotAtual = proximo;
+		AplicarSnapshot(proximo);
+		AtualizarBotoesHistorico();
+	}
+
+	private void AtualizarBotoesHistorico()
+	{
+		if (_btnDesfazer == null || _btnRefazer == null || _lblHistoricoEstado == null) return;
+		bool podeDesfazer = _pilhaDesfazer.Count > 0;
+		bool podeRefazer = _pilhaRefazer.Count > 0;
+		_btnDesfazer.Enabled = podeDesfazer;
+		_btnRefazer.Enabled = podeRefazer;
+		AtualizarEstiloBotaoHistorico(_btnDesfazer);
+		AtualizarEstiloBotaoHistorico(_btnRefazer);
+
+		if (podeDesfazer && _snapshotAtual != null)
+		{
+			string desc = string.IsNullOrWhiteSpace(_snapshotAtual.Descricao) ? "Ação" : _snapshotAtual.Descricao;
+			_lblHistoricoEstado.Text = $"{desc}  ·  Desfazer: {_pilhaDesfazer.Count}  |  Refazer: {_pilhaRefazer.Count}";
+		}
+		else if (podeRefazer)
+		{
+			_lblHistoricoEstado.Text = $"Pronto para refazer  ·  Refazer: {_pilhaRefazer.Count}";
+		}
+		else
+		{
+			_lblHistoricoEstado.Text = "Atalhos: Ctrl+Z desfazer  ·  Ctrl+Y refazer";
+		}
+	}
+
+	private EstadoHistorico CapturarSnapshotAtual(string descricao)
+	{
+		var estado = new EstadoHistorico
+		{
+			Descricao = descricao,
+			Etapa = _etapaAtual,
+			IdRegisto = _idRegisto,
+			FonteAtual = _fonteAtual,
+			SlotAtivo = _slotAtivo,
+			ResolucaoPpi = _resolucaoPpi,
+			UsarAdf = _usarAdf,
+			RoisAjustados = _roisAjustados,
+			MostrarDelimitadoresAmarelos = _mostrarDelimitadoresAmarelos
+		};
+
+		foreach (var r in _rois)
+		{
+			estado.Rois.Add(new RoiSnapshot { Codigo = r.Codigo, Area = r.Area, Angulo = r.Angulo, Selecionada = r.Selecionada });
+		}
+		foreach (var z in _zonasAmarelas)
+		{
+			estado.ZonasAmarelas.Add(new ZonaAmarelaSnapshot { Codigo = z.Codigo, PaiCodigo = z.PaiCodigo, Area = z.Area, Angulo = z.Angulo, Selecionada = z.Selecionada, AjustadaManualmente = z.AjustadaManualmente });
+		}
+		foreach (var kv in _imagensPorSlot)
+		{
+			estado.Imagens[kv.Key] = kv.Value;
+		}
+		foreach (var kv in _metaPorSlot)
+		{
+			estado.Metas[kv.Key] = kv.Value;
+		}
+
+		CapturarControlosRecursivo(this, estado);
+		return estado;
+	}
+
+	private void CapturarControlosRecursivo(Control raiz, EstadoHistorico estado)
+	{
+		foreach (Control c in raiz.Controls)
+		{
+			if (ReferenceEquals(c, _btnDesfazer) || ReferenceEquals(c, _btnRefazer) || ReferenceEquals(c, _lblHistoricoEstado) || ReferenceEquals(c, numZoom) || ReferenceEquals(c, trkZoom))
+				continue;
+
+			if (c is TextBoxBase tb) estado.Textos[tb] = tb.Text;
+			else if (c is ComboBox cb) estado.Combos[cb] = Tuple.Create(cb.SelectedIndex, cb.Text);
+			else if (c is CheckBox chk) estado.Checks[chk] = chk.Checked;
+			else if (c is RadioButton rb) estado.Radios[rb] = rb.Checked;
+			else if (c is DateTimePicker dtp) estado.Datas[dtp] = Tuple.Create(dtp.Value, dtp.Checked);
+			else if (c is NumericUpDown nud) estado.Numericos[nud] = nud.Value;
+			else if (c is CheckedListBox clb)
+			{
+				var arr = new bool[clb.Items.Count];
+				for (int i = 0; i < clb.Items.Count; i++) arr[i] = clb.GetItemChecked(i);
+				estado.ListasMarcadas.Add(new CheckedListSnapshot { Controle = clb, Marcados = arr });
+			}
+
+			if (c.HasChildren)
+				CapturarControlosRecursivo(c, estado);
+		}
+	}
+
+	private void AplicarSnapshot(EstadoHistorico estado)
+	{
+		if (estado == null) return;
+		_restaurandoHistorico = true;
+		try
+		{
+			_idRegisto = estado.IdRegisto;
+			_fonteAtual = estado.FonteAtual;
+			_slotAtivo = estado.SlotAtivo;
+			_resolucaoPpi = estado.ResolucaoPpi;
+			_usarAdf = estado.UsarAdf;
+			_roisAjustados = estado.RoisAjustados;
+			_mostrarDelimitadoresAmarelos = estado.MostrarDelimitadoresAmarelos;
+
+			_rois.Clear();
+			foreach (var r in estado.Rois)
+			{
+				_rois.Add(new RoiRegiao { Codigo = r.Codigo, Area = r.Area, Angulo = r.Angulo, Selecionada = r.Selecionada });
+			}
+			_zonasAmarelas.Clear();
+			foreach (var z in estado.ZonasAmarelas)
+			{
+				_zonasAmarelas.Add(new ZonaAmarelaRegiao { Codigo = z.Codigo, PaiCodigo = z.PaiCodigo, Area = z.Area, Angulo = z.Angulo, Selecionada = z.Selecionada, AjustadaManualmente = z.AjustadaManualmente });
+			}
+
+			_imagensPorSlot.Clear();
+			foreach (var kv in estado.Imagens) _imagensPorSlot[kv.Key] = kv.Value;
+			_metaPorSlot.Clear();
+			foreach (var kv in estado.Metas) _metaPorSlot[kv.Key] = kv.Value;
+
+			foreach (var kv in estado.Textos) if (!kv.Key.IsDisposed && kv.Key.Text != kv.Value) kv.Key.Text = kv.Value;
+			foreach (var kv in estado.Combos)
+			{
+				if (kv.Key.IsDisposed) continue;
+				if (kv.Value.Item1 >= -1 && kv.Value.Item1 < kv.Key.Items.Count && kv.Key.SelectedIndex != kv.Value.Item1)
+					kv.Key.SelectedIndex = kv.Value.Item1;
+				if (kv.Key.DropDownStyle != ComboBoxStyle.DropDownList && kv.Key.Text != kv.Value.Item2)
+					kv.Key.Text = kv.Value.Item2;
+			}
+			foreach (var kv in estado.Checks) if (!kv.Key.IsDisposed && kv.Key.Checked != kv.Value) kv.Key.Checked = kv.Value;
+			foreach (var kv in estado.Radios) if (!kv.Key.IsDisposed && kv.Key.Checked != kv.Value) kv.Key.Checked = kv.Value;
+			foreach (var kv in estado.Datas)
+			{
+				if (kv.Key.IsDisposed) continue;
+				if (kv.Key.ShowCheckBox) kv.Key.Checked = kv.Value.Item2;
+				if (kv.Value.Item1 >= kv.Key.MinDate && kv.Value.Item1 <= kv.Key.MaxDate && kv.Key.Value != kv.Value.Item1)
+					kv.Key.Value = kv.Value.Item1;
+			}
+			foreach (var kv in estado.Numericos)
+			{
+				if (kv.Key.IsDisposed) continue;
+				decimal v = Math.Max(kv.Key.Minimum, Math.Min(kv.Key.Maximum, kv.Value));
+				if (kv.Key.Value != v) kv.Key.Value = v;
+			}
+			foreach (var ls in estado.ListasMarcadas)
+			{
+				if (ls.Controle.IsDisposed) continue;
+				for (int i = 0; i < Math.Min(ls.Marcados.Length, ls.Controle.Items.Count); i++)
+					ls.Controle.SetItemChecked(i, ls.Marcados[i]);
+			}
+
+			foreach (string slotKey in _cardsPorSlot.Keys)
+			{
+				if (_imagensPorSlot.TryGetValue(slotKey, out Image imgSlot) && imgSlot != null)
+				{
+					AtualizarQuadroMiniaturaSlot(slotKey, imgSlot);
+					DefinirEstadoSlot(slotKey, "Adquirido", CorAdquirido, _resolucaoPpi + " ppi", imgSlot.Width + "x" + imgSlot.Height);
+				}
+				else
+				{
+					AtualizarQuadroMiniaturaSlot(slotKey, null);
+					DefinirEstadoSlot(slotKey, "Não adquirido", CorPendente, "----", "----");
+				}
+			}
+
+			if (!string.IsNullOrEmpty(_slotAtivo) && _imagensPorSlot.TryGetValue(_slotAtivo, out Image ativa) && ativa != null)
+			{
+				MostrarImagemSlot(_slotAtivo);
+			}
+			else
+			{
+				picImagemBoletim.Image = null;
+				picNavegador.Image = null;
+				lblImagemMeta.Text = "Tamanho: ----   |   Resolução: ----";
+			}
+
+			AtualizarContadorImagens();
+			if (_etapaAtual != estado.Etapa)
+				AplicarEtapa(estado.Etapa);
+			else
+				AtualizarCabecalho();
+
+			_zonasInvalidas = true;
+			picImagemBoletim.Invalidate();
+			picNavegador.Invalidate();
+		}
+		finally
+		{
+			_restaurandoHistorico = false;
+		}
+	}
+
+	private static bool EstadoIgual(EstadoHistorico a, EstadoHistorico b)
+	{
+		if (a == null || b == null) return false;
+		if (a.Etapa != b.Etapa || a.IdRegisto != b.IdRegisto || a.FonteAtual != b.FonteAtual ||
+			a.SlotAtivo != b.SlotAtivo || a.ResolucaoPpi != b.ResolucaoPpi || a.UsarAdf != b.UsarAdf ||
+			a.RoisAjustados != b.RoisAjustados || a.MostrarDelimitadoresAmarelos != b.MostrarDelimitadoresAmarelos)
+			return false;
+		if (a.Rois.Count != b.Rois.Count || a.ZonasAmarelas.Count != b.ZonasAmarelas.Count) return false;
+		for (int i = 0; i < a.Rois.Count; i++)
+		{
+			if (a.Rois[i].Codigo != b.Rois[i].Codigo || a.Rois[i].Area != b.Rois[i].Area ||
+				Math.Abs(a.Rois[i].Angulo - b.Rois[i].Angulo) > 0.01f || a.Rois[i].Selecionada != b.Rois[i].Selecionada)
+				return false;
+		}
+		for (int i = 0; i < a.ZonasAmarelas.Count; i++)
+		{
+			if (a.ZonasAmarelas[i].Codigo != b.ZonasAmarelas[i].Codigo || a.ZonasAmarelas[i].Area != b.ZonasAmarelas[i].Area ||
+				Math.Abs(a.ZonasAmarelas[i].Angulo - b.ZonasAmarelas[i].Angulo) > 0.01f || a.ZonasAmarelas[i].Selecionada != b.ZonasAmarelas[i].Selecionada ||
+				a.ZonasAmarelas[i].AjustadaManualmente != b.ZonasAmarelas[i].AjustadaManualmente)
+				return false;
+		}
+		if (a.Imagens.Count != b.Imagens.Count) return false;
+		foreach (var kv in a.Imagens)
+		{
+			if (!b.Imagens.TryGetValue(kv.Key, out Image imgB) || !ReferenceEquals(kv.Value, imgB))
+				return false;
+		}
+		foreach (var kv in a.Textos) if (!b.Textos.TryGetValue(kv.Key, out string t) || t != kv.Value) return false;
+		foreach (var kv in a.Combos) if (!b.Combos.TryGetValue(kv.Key, out var cb) || cb.Item1 != kv.Value.Item1 || cb.Item2 != kv.Value.Item2) return false;
+		foreach (var kv in a.Checks) if (!b.Checks.TryGetValue(kv.Key, out bool ck) || ck != kv.Value) return false;
+		foreach (var kv in a.Radios) if (!b.Radios.TryGetValue(kv.Key, out bool rd) || rd != kv.Value) return false;
+		foreach (var kv in a.Datas) if (!b.Datas.TryGetValue(kv.Key, out var dt) || dt.Item1 != kv.Value.Item1 || dt.Item2 != kv.Value.Item2) return false;
+		foreach (var kv in a.Numericos) if (!b.Numericos.TryGetValue(kv.Key, out decimal nv) || nv != kv.Value) return false;
+		for (int i = 0; i < a.ListasMarcadas.Count; i++)
+		{
+			var la = a.ListasMarcadas[i].Marcados;
+			var lb = b.ListasMarcadas[i].Marcados;
+			if (la.Length != lb.Length) return false;
+			for (int j = 0; j < la.Length; j++) if (la[j] != lb[j]) return false;
+		}
+		return true;
+	}
+
+	#endregion
 }

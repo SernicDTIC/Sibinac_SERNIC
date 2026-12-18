@@ -6,6 +6,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using SibinacDesktop.Controls;
+using SibinacDesktop.Forms.AoVivo.AquisicaoAoVivo;
 using SibinacDesktop.Forms.AoVivo.FaceExpert;
 using SibinacDesktop.Forms.Dashboard;
 using SibinacDesktop.Forms.Latente;
@@ -187,7 +188,13 @@ public partial class SplashScreenModulo : Form
 		}
 		if (modulo.Codigo == "PES-PER-LAT" || modulo.Codigo == "LAT-PER-ANA")
 		{
-			return new PeritoDashboardForm(utilizador?.NomeExibicao ?? "Perito SIBINAC");
+			PeritoDashboardForm dashboard = new PeritoDashboardForm(utilizador?.NomeExibicao ?? "Perito SIBINAC");
+			dashboard.ConfigurarArea(AreaAplicacao.ObterAreaUtil(Screen.PrimaryScreen.WorkingArea));
+			return dashboard;
+		}
+		if (modulo.Codigo == "VIVO-AQUIS-LIVE" || string.Equals(modulo.Titulo, "Aquisição ao Vivo", StringComparison.OrdinalIgnoreCase))
+		{
+			return new FormDashboardAquisicao(utilizador?.NomeExibicao);
 		}
 		if (modulo.Codigo == "VIVO-FACE-EXPERT")
 		{

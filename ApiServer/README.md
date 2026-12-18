@@ -2,14 +2,14 @@
 
 ## Visão Geral
 
-O ApiServer é o backend central do sistema SIBINAC, fornecendo uma API REST para todos os clientes (DesktopApp, WebApp, MobileApp). É construído com .NET 8 e ASP.NET Core Minimal API, utilizando SQLite como base de dados.
+O ApiServer é o backend central do sistema SIBINAC, fornecendo uma API REST para todos os clientes (DesktopApp, WebApp, MobileApp). É construído com .NET 8 e ASP.NET Core Minimal API, utilizando PostgreSQL (schema `sibinac`) como base de dados.
 
 ## Tecnologias
 
 - **Framework**: .NET 8.0
 - **API**: ASP.NET Core Minimal API
-- **Base de Dados**: SQLite (Microsoft.Data.Sqlite)
-- **Autenticação**: Token JWT (Bearer)
+- **Base de Dados**: PostgreSQL (`Npgsql` 8.0.5, schema `sibinac`)
+- **Autenticação**: Token Bearer de sessão (`tbl_sessao`)
 - **Serialização**: System.Text.Json
 
 ## Estrutura do Projeto
@@ -30,35 +30,35 @@ ApiServer/
 
 ```json
 {
-  "Database": {
-    "Path": "Database/sibinac.db"
-  },
-  "Mobile": {
-    "UploadsPath": "Data/ocorrencias"
-  },
-  "Desktop": {
-    "AuthUrl": "http://127.0.0.1:47832/api/auth/login"
-  },
+  "Urls": "http://0.0.0.0:5080",
   "Logging": {
     "LogLevel": {
       "Default": "Information",
       "Microsoft.AspNetCore": "Warning"
     }
   },
-  "AllowedHosts": "*"
+  "Database": {
+    "ConnectionString": "Host=localhost;Port=5432;Database=sibinac_db;Username=postgres;Password=postgres;Search Path=sibinac",
+    "Path": ""
+  },
+  "Desktop": {
+    "AuthUrl": "http://127.0.0.1:47832/api/auth/login"
+  },
+  "Mobile": {
+    "UploadsPath": ""
+  }
 }
 ```
 
 ### Variáveis de Ambiente
 
-- `Database__Path`: Caminho para a base de dados SQLite
+- `SIBINAC_PG_CONNECTION`: String de ligação PostgreSQL (tem precedência sobre `Database:ConnectionString`)
+- `Database__ConnectionString`: Override via configuração ASP.NET Core para a ligação PostgreSQL
 - `Mobile__UploadsPath`: Caminho para uploads de ocorrências mobile
 - `Desktop__AuthUrl`: URL do serviço de autenticação desktop
 - `ASPNETCORE_URLS`: URL de escuta (ex: `http://0.0.0.0:5080`)
 
-O `Database__Path` deve apontar para o mesmo ficheiro usado pelo DesktopApp quando os clientes precisam de partilhar os registos. O DesktopApp passa o seu caminho ao iniciar a API local; para executar a API separadamente, configure `Database__Path` ou `Database:Path` explicitamente. Sem configuração, a API procura a base Debug do DesktopApp no repositório e, fora dele, usa `Data/sibinac.db` junto da aplicação.
-
-O endpoint local `POST /api/internal/database-check` compara o identificador estável da base de dados com o DesktopApp. Só aceita pedidos loopback e devolve se ambos estão ligados ao mesmo ficheiro, sem expor o caminho. A app móvel mantém uma base local offline; as ocorrências sincronizadas são inseridas de forma idempotente na base central.
+O `Database:ConnectionString` (ou `SIBINAC_PG_CONNECTION`) deve apontar para a mesma base PostgreSQL (`sibinac_db`, schema `sibinac`) utilizada pelo DesktopApp. O endpoint local `POST /api/internal/database-check` compara o identificador estável (`database_id` em `tbl_database_info WHERE id = 1`) com o DesktopApp. Só aceita pedidos loopback e devolve `{ "sameDatabase": true|false }`. A app móvel mantém uma base SQLite local offline e sincroniza ocorrências com a API central.
 
 ## Endpoints da API
 
@@ -145,7 +145,7 @@ Serve imagem de um slot de boletim.
 
 ### Face Expert
 
-Os casos são persistidos na mesma base SQLite usada pelo DesktopApp.
+Os casos são persistidos na tabela `sibinac.tbl_face_expert_caso` no PostgreSQL partilhado com o DesktopApp.
 
 #### GET `/api/face-expert/casos`
 Lista casos Face Expert; requer nível de acesso Expert (3) ou superior.
@@ -248,23 +248,16 @@ Devolve histórico de actividade.
 
 ## Base de Dados
 
-### Esquema SQLite
+### Esquema PostgreSQL (`sibinac`)
 
-A base de dados é inicializada automaticamente no arranque. Principais tabelas:
+O esquema deve ser criado previamente executando `Database/sibinac_db.sql`. No arranque, `Database.Inicializar()` valida a existência de `sibinac.tbl_usuario`, garante o identificador em `tbl_database_info` e assegura o utilizador administrador inicial. Principais tabelas:
 
-- `usuarios` - Utilizadores do sistema
-- `sessoes` - Sessões activas
-- `pessoas` - Dados demográficos
-- `boletins` - Boletins de captura
-- `zonas_segmentacao` - Delimitadores
-- `impressoes_digitais` - Impressões processadas
-- `imagens_boletim` - Metadados de imagens
-- `ocorrencias_mobile` - Ocorrências mobile
-- `auditoria` - Registo de auditoria
-
-### Migrações
-
-O esquema é criado automaticamente via `Database.Inicializar()`. Para migrações futuras, modificar `Database.cs`.
+- `tbl_usuario` / `tbl_sessao` / `tbl_auditoria` / `tbl_database_info`
+- `tbl_pessoa` / `tbl_ficha` / `tbl_boletim` / `tbl_imagem` / `tbl_zona`
+- `tbl_analise_pericia` / `tbl_comparacao_biometrica` / `tbl_edicao_impressao`
+- `tbl_aquisicao_aovivo` / `tbl_aquisicao_imagem`
+- `tbl_face_expert_caso`
+- `tbl_ocorrencia` / `tbl_ocorrencia_evento`
 
 ## Segurança
 
@@ -306,14 +299,14 @@ ENTRYPOINT ["dotnet", "Sibinac.Api.dll"]
 
 ## Troubleshooting
 
-### Erro: "Database path not found"
-Verifique se o caminho em `appsettings.json` é válido e a pasta existe.
+### Erro: "O schema PostgreSQL 'sibinac' ou a tabela 'tbl_usuario' não existem"
+Execute o script `Database/sibinac_db.sql` na base `sibinac_db` e confirme o `Search Path=sibinac` na string de ligação.
+
+### Erro: "A API local e o DesktopApp estão ligados a bases de dados diferentes"
+Encerre qualquer instância antiga da API na porta `5080`, confirme que `DesktopApp/SibinacDesktop/App.config` (`PostgresConnectionString`) e `ApiServer/appsettings.json` (`Database:ConnectionString`) apontam para o mesmo servidor/base PostgreSQL e reinicie a API.
 
 ### Erro: "401 Unauthorized"
 Verifique se o token é válido e não expirou. Use `/api/auth/me` para testar.
-
-### Erro: "SQLite locked"
-Verifique se há múltiplas instâncias da API a aceder à mesma BD. Use WAL mode se necessário.
 
 ## Contribuição
 

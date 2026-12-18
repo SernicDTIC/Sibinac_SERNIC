@@ -1,12 +1,270 @@
-using System;
-using System.Drawing;
-using System.Windows.Forms;
-
 namespace SIBINAC.Pericia
 {
     partial class AnalisePericialForm
     {
         private System.ComponentModel.IContainer components = null;
+
+        // Header Toolbar
+        private System.Windows.Forms.Panel pnlTopBar;
+        private System.Windows.Forms.Panel pnlTopAccent;
+        private System.Windows.Forms.Button btnPesquisarRegistos;
+        private System.Windows.Forms.TextBox txtRegistoId;
+        private System.Windows.Forms.TextBox txtIncidenteId;
+        private System.Windows.Forms.Button btnNavAnterior;
+        private System.Windows.Forms.Button btnNavProximo;
+        private System.Windows.Forms.Button btnReverterHistorico;
+        private System.Windows.Forms.Button btnExportarRelatorio;
+        private System.Windows.Forms.Button btnImprimirBoletim;
+        private System.Windows.Forms.Button btnConfiguracoes;
+        private System.Windows.Forms.Button btnCompararCandidatos;
+        private System.Windows.Forms.Button btnAlternarOrdem;
+        private System.Windows.Forms.Label lblRoladas;
+        private System.Windows.Forms.ComboBox cmbFiltroRoladas;
+        private System.Windows.Forms.Label lblPlanas;
+        private System.Windows.Forms.ComboBox cmbFiltroPlanas;
+        private System.Windows.Forms.Label lblPeritoWork;
+
+        // Tabs
+        private System.Windows.Forms.TabControl tabAnalise;
+        private System.Windows.Forms.TabPage tabImpressoes;
+        private System.Windows.Forms.TabPage tabPalmares;
+        private System.Windows.Forms.TabPage tabRostos;
+        private System.Windows.Forms.TabPage tabSimbolos;
+        private System.Windows.Forms.TabPage tabDescricoes;
+        private System.Windows.Forms.TabPage tabTipo1;
+        private System.Windows.Forms.TabPage tabLigacoes;
+        private System.Windows.Forms.TabPage tabHistoricoFluxo;
+
+        // Fingerprints Tab Chrome
+        private System.Windows.Forms.Panel pnlFerramentasLateral;
+        private System.Windows.Forms.Button btnToolGrade;
+        private System.Windows.Forms.Button btnToolInfo;
+        private System.Windows.Forms.Button btnToolZoomMais;
+        private System.Windows.Forms.Button btnToolZoomMenos;
+        private System.Windows.Forms.Button btnToolEditar;
+        private System.Windows.Forms.Button btnToolRodar;
+        private System.Windows.Forms.Button btnToolDelimitadores;
+        private System.Windows.Forms.Button btnToolAjustar;
+        private System.Windows.Forms.Panel pnlImpressoesTopo;
+        private System.Windows.Forms.Label lblImpressoesResumo;
+        private System.Windows.Forms.Button btnModoCartao;
+        private System.Windows.Forms.Button btnModoPilha;
+
+        // Stack (Pilha) View
+        private System.Windows.Forms.Panel pnlModoPilha;
+        private System.Windows.Forms.PictureBox picPilhaPreview;
+        private System.Windows.Forms.Panel pnlPilhaControles;
+        private System.Windows.Forms.Label lblPilhaInfo;
+        private System.Windows.Forms.Button btnPilhaAnterior;
+        private System.Windows.Forms.Button btnPilhaSeguinte;
+        private System.Windows.Forms.Button btnPilhaEditar;
+
+        // 20-Impression Grid
+        private System.Windows.Forms.TableLayoutPanel tblGridDedos;
+
+        // Row 1: f1..f5
+        private System.Windows.Forms.Panel pnlImp_f1;
+        private System.Windows.Forms.PictureBox picImp_f1;
+        private System.Windows.Forms.Panel pnlBar_f1;
+        private System.Windows.Forms.CheckBox chkImp_f1;
+        private System.Windows.Forms.ComboBox cmbPadrao_f1;
+        private System.Windows.Forms.Label lblQ_f1;
+        private System.Windows.Forms.Label lblM_f1;
+        private System.Windows.Forms.Label lblStatus_f1;
+
+        private System.Windows.Forms.Panel pnlImp_f2;
+        private System.Windows.Forms.PictureBox picImp_f2;
+        private System.Windows.Forms.Panel pnlBar_f2;
+        private System.Windows.Forms.CheckBox chkImp_f2;
+        private System.Windows.Forms.ComboBox cmbPadrao_f2;
+        private System.Windows.Forms.Label lblQ_f2;
+        private System.Windows.Forms.Label lblM_f2;
+        private System.Windows.Forms.Label lblStatus_f2;
+
+        private System.Windows.Forms.Panel pnlImp_f3;
+        private System.Windows.Forms.PictureBox picImp_f3;
+        private System.Windows.Forms.Panel pnlBar_f3;
+        private System.Windows.Forms.CheckBox chkImp_f3;
+        private System.Windows.Forms.ComboBox cmbPadrao_f3;
+        private System.Windows.Forms.Label lblQ_f3;
+        private System.Windows.Forms.Label lblM_f3;
+        private System.Windows.Forms.Label lblStatus_f3;
+
+        private System.Windows.Forms.Panel pnlImp_f4;
+        private System.Windows.Forms.PictureBox picImp_f4;
+        private System.Windows.Forms.Panel pnlBar_f4;
+        private System.Windows.Forms.CheckBox chkImp_f4;
+        private System.Windows.Forms.ComboBox cmbPadrao_f4;
+        private System.Windows.Forms.Label lblQ_f4;
+        private System.Windows.Forms.Label lblM_f4;
+        private System.Windows.Forms.Label lblStatus_f4;
+
+        private System.Windows.Forms.Panel pnlImp_f5;
+        private System.Windows.Forms.PictureBox picImp_f5;
+        private System.Windows.Forms.Panel pnlBar_f5;
+        private System.Windows.Forms.CheckBox chkImp_f5;
+        private System.Windows.Forms.ComboBox cmbPadrao_f5;
+        private System.Windows.Forms.Label lblQ_f5;
+        private System.Windows.Forms.Label lblM_f5;
+        private System.Windows.Forms.Label lblStatus_f5;
+
+        // Row 2: f6..f10
+        private System.Windows.Forms.Panel pnlImp_f6;
+        private System.Windows.Forms.PictureBox picImp_f6;
+        private System.Windows.Forms.Panel pnlBar_f6;
+        private System.Windows.Forms.CheckBox chkImp_f6;
+        private System.Windows.Forms.ComboBox cmbPadrao_f6;
+        private System.Windows.Forms.Label lblQ_f6;
+        private System.Windows.Forms.Label lblM_f6;
+        private System.Windows.Forms.Label lblStatus_f6;
+
+        private System.Windows.Forms.Panel pnlImp_f7;
+        private System.Windows.Forms.PictureBox picImp_f7;
+        private System.Windows.Forms.Panel pnlBar_f7;
+        private System.Windows.Forms.CheckBox chkImp_f7;
+        private System.Windows.Forms.ComboBox cmbPadrao_f7;
+        private System.Windows.Forms.Label lblQ_f7;
+        private System.Windows.Forms.Label lblM_f7;
+        private System.Windows.Forms.Label lblStatus_f7;
+
+        private System.Windows.Forms.Panel pnlImp_f8;
+        private System.Windows.Forms.PictureBox picImp_f8;
+        private System.Windows.Forms.Panel pnlBar_f8;
+        private System.Windows.Forms.CheckBox chkImp_f8;
+        private System.Windows.Forms.ComboBox cmbPadrao_f8;
+        private System.Windows.Forms.Label lblQ_f8;
+        private System.Windows.Forms.Label lblM_f8;
+        private System.Windows.Forms.Label lblStatus_f8;
+
+        private System.Windows.Forms.Panel pnlImp_f9;
+        private System.Windows.Forms.PictureBox picImp_f9;
+        private System.Windows.Forms.Panel pnlBar_f9;
+        private System.Windows.Forms.CheckBox chkImp_f9;
+        private System.Windows.Forms.ComboBox cmbPadrao_f9;
+        private System.Windows.Forms.Label lblQ_f9;
+        private System.Windows.Forms.Label lblM_f9;
+        private System.Windows.Forms.Label lblStatus_f9;
+
+        private System.Windows.Forms.Panel pnlImp_f10;
+        private System.Windows.Forms.PictureBox picImp_f10;
+        private System.Windows.Forms.Panel pnlBar_f10;
+        private System.Windows.Forms.CheckBox chkImp_f10;
+        private System.Windows.Forms.ComboBox cmbPadrao_f10;
+        private System.Windows.Forms.Label lblQ_f10;
+        private System.Windows.Forms.Label lblM_f10;
+        private System.Windows.Forms.Label lblStatus_f10;
+
+        // Row 3: 3 slap blocks (s10..s7, s6 & s1, s2..s5)
+        private System.Windows.Forms.Panel pnlBlocoSlapEsq;
+        private System.Windows.Forms.PictureBox picSlapEsq;
+        private System.Windows.Forms.TableLayoutPanel tblSlapEsqBar;
+        private System.Windows.Forms.Panel pnlBar_s10;
+        private System.Windows.Forms.CheckBox chkImp_s10;
+        private System.Windows.Forms.ComboBox cmbPadrao_s10;
+        private System.Windows.Forms.Label lblQ_s10;
+        private System.Windows.Forms.Label lblM_s10;
+        private System.Windows.Forms.Label lblStatus_s10;
+        private System.Windows.Forms.Panel pnlBar_s9;
+        private System.Windows.Forms.CheckBox chkImp_s9;
+        private System.Windows.Forms.ComboBox cmbPadrao_s9;
+        private System.Windows.Forms.Label lblQ_s9;
+        private System.Windows.Forms.Label lblM_s9;
+        private System.Windows.Forms.Label lblStatus_s9;
+        private System.Windows.Forms.Panel pnlBar_s8;
+        private System.Windows.Forms.CheckBox chkImp_s8;
+        private System.Windows.Forms.ComboBox cmbPadrao_s8;
+        private System.Windows.Forms.Label lblQ_s8;
+        private System.Windows.Forms.Label lblM_s8;
+        private System.Windows.Forms.Label lblStatus_s8;
+        private System.Windows.Forms.Panel pnlBar_s7;
+        private System.Windows.Forms.CheckBox chkImp_s7;
+        private System.Windows.Forms.ComboBox cmbPadrao_s7;
+        private System.Windows.Forms.Label lblQ_s7;
+        private System.Windows.Forms.Label lblM_s7;
+        private System.Windows.Forms.Label lblStatus_s7;
+
+        private System.Windows.Forms.Panel pnlBlocoSlapCentro;
+        private System.Windows.Forms.PictureBox picSlapCentro;
+        private System.Windows.Forms.TableLayoutPanel tblSlapCentroBar;
+        private System.Windows.Forms.Panel pnlBar_s6;
+        private System.Windows.Forms.CheckBox chkImp_s6;
+        private System.Windows.Forms.ComboBox cmbPadrao_s6;
+        private System.Windows.Forms.Label lblQ_s6;
+        private System.Windows.Forms.Label lblM_s6;
+        private System.Windows.Forms.Label lblStatus_s6;
+        private System.Windows.Forms.Panel pnlBar_s1;
+        private System.Windows.Forms.CheckBox chkImp_s1;
+        private System.Windows.Forms.ComboBox cmbPadrao_s1;
+        private System.Windows.Forms.Label lblQ_s1;
+        private System.Windows.Forms.Label lblM_s1;
+        private System.Windows.Forms.Label lblStatus_s1;
+
+        private System.Windows.Forms.Panel pnlBlocoSlapDir;
+        private System.Windows.Forms.PictureBox picSlapDir;
+        private System.Windows.Forms.TableLayoutPanel tblSlapDirBar;
+        private System.Windows.Forms.Panel pnlBar_s2;
+        private System.Windows.Forms.CheckBox chkImp_s2;
+        private System.Windows.Forms.ComboBox cmbPadrao_s2;
+        private System.Windows.Forms.Label lblQ_s2;
+        private System.Windows.Forms.Label lblM_s2;
+        private System.Windows.Forms.Label lblStatus_s2;
+        private System.Windows.Forms.Panel pnlBar_s3;
+        private System.Windows.Forms.CheckBox chkImp_s3;
+        private System.Windows.Forms.ComboBox cmbPadrao_s3;
+        private System.Windows.Forms.Label lblQ_s3;
+        private System.Windows.Forms.Label lblM_s3;
+        private System.Windows.Forms.Label lblStatus_s3;
+        private System.Windows.Forms.Panel pnlBar_s4;
+        private System.Windows.Forms.CheckBox chkImp_s4;
+        private System.Windows.Forms.ComboBox cmbPadrao_s4;
+        private System.Windows.Forms.Label lblQ_s4;
+        private System.Windows.Forms.Label lblM_s4;
+        private System.Windows.Forms.Label lblStatus_s4;
+        private System.Windows.Forms.Panel pnlBar_s5;
+        private System.Windows.Forms.CheckBox chkImp_s5;
+        private System.Windows.Forms.ComboBox cmbPadrao_s5;
+        private System.Windows.Forms.Label lblQ_s5;
+        private System.Windows.Forms.Label lblM_s5;
+        private System.Windows.Forms.Label lblStatus_s5;
+
+        // Other Tabs
+        private System.Windows.Forms.Label lblPalmaresInfo;
+        private System.Windows.Forms.TableLayoutPanel tblPalmares;
+        private System.Windows.Forms.Panel pnlPalmaEsq;
+        private System.Windows.Forms.PictureBox picPalmaEsq;
+        private System.Windows.Forms.Label lblPalmaEsqTitulo;
+        private System.Windows.Forms.Panel pnlPalmaDir;
+        private System.Windows.Forms.PictureBox picPalmaDir;
+        private System.Windows.Forms.Label lblPalmaDirTitulo;
+
+        private System.Windows.Forms.Label lblRostosInfo;
+        private System.Windows.Forms.TableLayoutPanel tblRostos;
+        private System.Windows.Forms.Panel pnlRostoFrente;
+        private System.Windows.Forms.PictureBox picRostoFrente;
+        private System.Windows.Forms.Label lblRostoFrenteTitulo;
+        private System.Windows.Forms.Panel pnlRostoPerfilEsq;
+        private System.Windows.Forms.PictureBox picRostoPerfilEsq;
+        private System.Windows.Forms.Label lblRostoPerfilEsqTitulo;
+        private System.Windows.Forms.Panel pnlRostoPerfilDir;
+        private System.Windows.Forms.PictureBox picRostoPerfilDir;
+        private System.Windows.Forms.Label lblRostoPerfilDirTitulo;
+
+        private System.Windows.Forms.Label lblSimbolosInfo;
+        private System.Windows.Forms.DataGridView dgvSimbolos;
+
+        private System.Windows.Forms.Panel pnlDemograficosContainer;
+        private System.Windows.Forms.DataGridView dgvTipo1;
+        private System.Windows.Forms.DataGridView dgvLigacoes;
+        private System.Windows.Forms.DataGridView dgvHistoricoFluxo;
+
+        // Bottom Actions
+        private System.Windows.Forms.Panel pnlBottomActions;
+        private System.Windows.Forms.Label lblResumoQualidade;
+        private System.Windows.Forms.Button btnControloQualidade;
+        private System.Windows.Forms.Button btnAlterarIncidenteId;
+        private System.Windows.Forms.Button btnParametrosPesquisa;
+        private System.Windows.Forms.Button btnAprovarSalvar;
+        private System.Windows.Forms.Button btnLimpar;
 
         protected override void Dispose(bool disposing)
         {
@@ -17,661 +275,2672 @@ namespace SIBINAC.Pericia
             base.Dispose(disposing);
         }
 
+        #region Windows Form Designer generated code
+
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(AnalisePericialForm));
             this.pnlTopBar = new System.Windows.Forms.Panel();
-            this.btnDetalhesTransacao = new System.Windows.Forms.Button();
+            this.pnlTopAccent = new System.Windows.Forms.Panel();
+            this.btnPesquisarRegistos = new System.Windows.Forms.Button();
+            this.txtRegistoId = new System.Windows.Forms.TextBox();
+            this.txtIncidenteId = new System.Windows.Forms.TextBox();
+            this.btnNavAnterior = new System.Windows.Forms.Button();
+            this.btnNavProximo = new System.Windows.Forms.Button();
+            this.btnReverterHistorico = new System.Windows.Forms.Button();
+            this.btnExportarRelatorio = new System.Windows.Forms.Button();
+            this.btnImprimirBoletim = new System.Windows.Forms.Button();
+            this.btnConfiguracoes = new System.Windows.Forms.Button();
             this.btnCompararCandidatos = new System.Windows.Forms.Button();
+            this.btnAlternarOrdem = new System.Windows.Forms.Button();
+            this.lblRoladas = new System.Windows.Forms.Label();
+            this.cmbFiltroRoladas = new System.Windows.Forms.ComboBox();
+            this.lblPlanas = new System.Windows.Forms.Label();
+            this.cmbFiltroPlanas = new System.Windows.Forms.ComboBox();
             this.lblPeritoWork = new System.Windows.Forms.Label();
-            this.lblCasoFilaBadge = new System.Windows.Forms.Label();
-            this.lblCasoIdTitulo = new System.Windows.Forms.Label();
-            this.btnVoltarLista = new System.Windows.Forms.Button();
             this.tabAnalise = new System.Windows.Forms.TabControl();
             this.tabImpressoes = new System.Windows.Forms.TabPage();
-            this.pnlEditorIndividual = new System.Windows.Forms.Panel();
-            this.picDedoAmpliado = new System.Windows.Forms.PictureBox();
-            this.pnlEditorFerramentas = new System.Windows.Forms.Panel();
-            this.btnSalvarDedo = new System.Windows.Forms.Button();
-            this.btnExportarImagem = new System.Windows.Forms.Button();
-            this.btnProcessarImpressao = new System.Windows.Forms.Button();
-            this.numLimiteMinucia = new System.Windows.Forms.NumericUpDown();
-            this.lblLimiteMinucia = new System.Windows.Forms.Label();
-            this.cmbPrefComposta = new System.Windows.Forms.ComboBox();
-            this.lblPrefComposta = new System.Windows.Forms.Label();
-            this.cmbInversao = new System.Windows.Forms.ComboBox();
-            this.lblInversao = new System.Windows.Forms.Label();
-            this.chkSalvarAutoProxima = new System.Windows.Forms.CheckBox();
-            this.grpMaoVisual = new System.Windows.Forms.GroupBox();
-            this.pnlEditorTop = new System.Windows.Forms.Panel();
-            this.btnFecharEditorDedo = new System.Windows.Forms.Button();
-            this.lblEditorDedoTitulo = new System.Windows.Forms.Label();
-            this.tblGridDedos = new System.Windows.Forms.TableLayoutPanel();
-            this.tabDemograficos = new System.Windows.Forms.TabPage();
-            this.pnlDemograficosContainer = new System.Windows.Forms.Panel();
+            this.tabPalmares = new System.Windows.Forms.TabPage();
+            this.tabRostos = new System.Windows.Forms.TabPage();
+            this.tabSimbolos = new System.Windows.Forms.TabPage();
+            this.tabDescricoes = new System.Windows.Forms.TabPage();
             this.tabTipo1 = new System.Windows.Forms.TabPage();
+            this.tabLigacoes = new System.Windows.Forms.TabPage();
+            this.tabHistoricoFluxo = new System.Windows.Forms.TabPage();
+            this.pnlFerramentasLateral = new System.Windows.Forms.Panel();
+            this.btnToolGrade = new System.Windows.Forms.Button();
+            this.btnToolInfo = new System.Windows.Forms.Button();
+            this.btnToolZoomMais = new System.Windows.Forms.Button();
+            this.btnToolZoomMenos = new System.Windows.Forms.Button();
+            this.btnToolEditar = new System.Windows.Forms.Button();
+            this.btnToolRodar = new System.Windows.Forms.Button();
+            this.btnToolDelimitadores = new System.Windows.Forms.Button();
+            this.btnToolAjustar = new System.Windows.Forms.Button();
+            this.pnlImpressoesTopo = new System.Windows.Forms.Panel();
+            this.lblImpressoesResumo = new System.Windows.Forms.Label();
+            this.btnModoCartao = new System.Windows.Forms.Button();
+            this.btnModoPilha = new System.Windows.Forms.Button();
+            this.pnlModoPilha = new System.Windows.Forms.Panel();
+            this.picPilhaPreview = new System.Windows.Forms.PictureBox();
+            this.pnlPilhaControles = new System.Windows.Forms.Panel();
+            this.lblPilhaInfo = new System.Windows.Forms.Label();
+            this.btnPilhaAnterior = new System.Windows.Forms.Button();
+            this.btnPilhaSeguinte = new System.Windows.Forms.Button();
+            this.btnPilhaEditar = new System.Windows.Forms.Button();
+            this.tblGridDedos = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlImp_f1 = new System.Windows.Forms.Panel();
+            this.picImp_f1 = new System.Windows.Forms.PictureBox();
+            this.pnlBar_f1 = new System.Windows.Forms.Panel();
+            this.chkImp_f1 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_f1 = new System.Windows.Forms.ComboBox();
+            this.lblQ_f1 = new System.Windows.Forms.Label();
+            this.lblM_f1 = new System.Windows.Forms.Label();
+            this.lblStatus_f1 = new System.Windows.Forms.Label();
+            this.pnlImp_f2 = new System.Windows.Forms.Panel();
+            this.picImp_f2 = new System.Windows.Forms.PictureBox();
+            this.pnlBar_f2 = new System.Windows.Forms.Panel();
+            this.chkImp_f2 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_f2 = new System.Windows.Forms.ComboBox();
+            this.lblQ_f2 = new System.Windows.Forms.Label();
+            this.lblM_f2 = new System.Windows.Forms.Label();
+            this.lblStatus_f2 = new System.Windows.Forms.Label();
+            this.pnlImp_f3 = new System.Windows.Forms.Panel();
+            this.picImp_f3 = new System.Windows.Forms.PictureBox();
+            this.pnlBar_f3 = new System.Windows.Forms.Panel();
+            this.chkImp_f3 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_f3 = new System.Windows.Forms.ComboBox();
+            this.lblQ_f3 = new System.Windows.Forms.Label();
+            this.lblM_f3 = new System.Windows.Forms.Label();
+            this.lblStatus_f3 = new System.Windows.Forms.Label();
+            this.pnlImp_f4 = new System.Windows.Forms.Panel();
+            this.picImp_f4 = new System.Windows.Forms.PictureBox();
+            this.pnlBar_f4 = new System.Windows.Forms.Panel();
+            this.chkImp_f4 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_f4 = new System.Windows.Forms.ComboBox();
+            this.lblQ_f4 = new System.Windows.Forms.Label();
+            this.lblM_f4 = new System.Windows.Forms.Label();
+            this.lblStatus_f4 = new System.Windows.Forms.Label();
+            this.pnlImp_f5 = new System.Windows.Forms.Panel();
+            this.picImp_f5 = new System.Windows.Forms.PictureBox();
+            this.pnlBar_f5 = new System.Windows.Forms.Panel();
+            this.chkImp_f5 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_f5 = new System.Windows.Forms.ComboBox();
+            this.lblQ_f5 = new System.Windows.Forms.Label();
+            this.lblM_f5 = new System.Windows.Forms.Label();
+            this.lblStatus_f5 = new System.Windows.Forms.Label();
+            this.pnlImp_f6 = new System.Windows.Forms.Panel();
+            this.picImp_f6 = new System.Windows.Forms.PictureBox();
+            this.pnlBar_f6 = new System.Windows.Forms.Panel();
+            this.chkImp_f6 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_f6 = new System.Windows.Forms.ComboBox();
+            this.lblQ_f6 = new System.Windows.Forms.Label();
+            this.lblM_f6 = new System.Windows.Forms.Label();
+            this.lblStatus_f6 = new System.Windows.Forms.Label();
+            this.pnlImp_f7 = new System.Windows.Forms.Panel();
+            this.picImp_f7 = new System.Windows.Forms.PictureBox();
+            this.pnlBar_f7 = new System.Windows.Forms.Panel();
+            this.chkImp_f7 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_f7 = new System.Windows.Forms.ComboBox();
+            this.lblQ_f7 = new System.Windows.Forms.Label();
+            this.lblM_f7 = new System.Windows.Forms.Label();
+            this.lblStatus_f7 = new System.Windows.Forms.Label();
+            this.pnlImp_f8 = new System.Windows.Forms.Panel();
+            this.picImp_f8 = new System.Windows.Forms.PictureBox();
+            this.pnlBar_f8 = new System.Windows.Forms.Panel();
+            this.chkImp_f8 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_f8 = new System.Windows.Forms.ComboBox();
+            this.lblQ_f8 = new System.Windows.Forms.Label();
+            this.lblM_f8 = new System.Windows.Forms.Label();
+            this.lblStatus_f8 = new System.Windows.Forms.Label();
+            this.pnlImp_f9 = new System.Windows.Forms.Panel();
+            this.picImp_f9 = new System.Windows.Forms.PictureBox();
+            this.pnlBar_f9 = new System.Windows.Forms.Panel();
+            this.chkImp_f9 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_f9 = new System.Windows.Forms.ComboBox();
+            this.lblQ_f9 = new System.Windows.Forms.Label();
+            this.lblM_f9 = new System.Windows.Forms.Label();
+            this.lblStatus_f9 = new System.Windows.Forms.Label();
+            this.pnlImp_f10 = new System.Windows.Forms.Panel();
+            this.picImp_f10 = new System.Windows.Forms.PictureBox();
+            this.pnlBar_f10 = new System.Windows.Forms.Panel();
+            this.chkImp_f10 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_f10 = new System.Windows.Forms.ComboBox();
+            this.lblQ_f10 = new System.Windows.Forms.Label();
+            this.lblM_f10 = new System.Windows.Forms.Label();
+            this.lblStatus_f10 = new System.Windows.Forms.Label();
+            this.pnlBlocoSlapEsq = new System.Windows.Forms.Panel();
+            this.picSlapEsq = new System.Windows.Forms.PictureBox();
+            this.tblSlapEsqBar = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlBar_s10 = new System.Windows.Forms.Panel();
+            this.chkImp_s10 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_s10 = new System.Windows.Forms.ComboBox();
+            this.lblQ_s10 = new System.Windows.Forms.Label();
+            this.lblM_s10 = new System.Windows.Forms.Label();
+            this.lblStatus_s10 = new System.Windows.Forms.Label();
+            this.pnlBar_s9 = new System.Windows.Forms.Panel();
+            this.chkImp_s9 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_s9 = new System.Windows.Forms.ComboBox();
+            this.lblQ_s9 = new System.Windows.Forms.Label();
+            this.lblM_s9 = new System.Windows.Forms.Label();
+            this.lblStatus_s9 = new System.Windows.Forms.Label();
+            this.pnlBar_s8 = new System.Windows.Forms.Panel();
+            this.chkImp_s8 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_s8 = new System.Windows.Forms.ComboBox();
+            this.lblQ_s8 = new System.Windows.Forms.Label();
+            this.lblM_s8 = new System.Windows.Forms.Label();
+            this.lblStatus_s8 = new System.Windows.Forms.Label();
+            this.pnlBar_s7 = new System.Windows.Forms.Panel();
+            this.chkImp_s7 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_s7 = new System.Windows.Forms.ComboBox();
+            this.lblQ_s7 = new System.Windows.Forms.Label();
+            this.lblM_s7 = new System.Windows.Forms.Label();
+            this.lblStatus_s7 = new System.Windows.Forms.Label();
+            this.pnlBlocoSlapCentro = new System.Windows.Forms.Panel();
+            this.picSlapCentro = new System.Windows.Forms.PictureBox();
+            this.tblSlapCentroBar = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlBar_s6 = new System.Windows.Forms.Panel();
+            this.chkImp_s6 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_s6 = new System.Windows.Forms.ComboBox();
+            this.lblQ_s6 = new System.Windows.Forms.Label();
+            this.lblM_s6 = new System.Windows.Forms.Label();
+            this.lblStatus_s6 = new System.Windows.Forms.Label();
+            this.pnlBar_s1 = new System.Windows.Forms.Panel();
+            this.chkImp_s1 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_s1 = new System.Windows.Forms.ComboBox();
+            this.lblQ_s1 = new System.Windows.Forms.Label();
+            this.lblM_s1 = new System.Windows.Forms.Label();
+            this.lblStatus_s1 = new System.Windows.Forms.Label();
+            this.pnlBlocoSlapDir = new System.Windows.Forms.Panel();
+            this.picSlapDir = new System.Windows.Forms.PictureBox();
+            this.tblSlapDirBar = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlBar_s2 = new System.Windows.Forms.Panel();
+            this.chkImp_s2 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_s2 = new System.Windows.Forms.ComboBox();
+            this.lblQ_s2 = new System.Windows.Forms.Label();
+            this.lblM_s2 = new System.Windows.Forms.Label();
+            this.lblStatus_s2 = new System.Windows.Forms.Label();
+            this.pnlBar_s3 = new System.Windows.Forms.Panel();
+            this.chkImp_s3 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_s3 = new System.Windows.Forms.ComboBox();
+            this.lblQ_s3 = new System.Windows.Forms.Label();
+            this.lblM_s3 = new System.Windows.Forms.Label();
+            this.lblStatus_s3 = new System.Windows.Forms.Label();
+            this.pnlBar_s4 = new System.Windows.Forms.Panel();
+            this.chkImp_s4 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_s4 = new System.Windows.Forms.ComboBox();
+            this.lblQ_s4 = new System.Windows.Forms.Label();
+            this.lblM_s4 = new System.Windows.Forms.Label();
+            this.lblStatus_s4 = new System.Windows.Forms.Label();
+            this.pnlBar_s5 = new System.Windows.Forms.Panel();
+            this.chkImp_s5 = new System.Windows.Forms.CheckBox();
+            this.cmbPadrao_s5 = new System.Windows.Forms.ComboBox();
+            this.lblQ_s5 = new System.Windows.Forms.Label();
+            this.lblM_s5 = new System.Windows.Forms.Label();
+            this.lblStatus_s5 = new System.Windows.Forms.Label();
+            this.lblPalmaresInfo = new System.Windows.Forms.Label();
+            this.tblPalmares = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlPalmaEsq = new System.Windows.Forms.Panel();
+            this.picPalmaEsq = new System.Windows.Forms.PictureBox();
+            this.lblPalmaEsqTitulo = new System.Windows.Forms.Label();
+            this.pnlPalmaDir = new System.Windows.Forms.Panel();
+            this.picPalmaDir = new System.Windows.Forms.PictureBox();
+            this.lblPalmaDirTitulo = new System.Windows.Forms.Label();
+            this.lblRostosInfo = new System.Windows.Forms.Label();
+            this.tblRostos = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlRostoFrente = new System.Windows.Forms.Panel();
+            this.picRostoFrente = new System.Windows.Forms.PictureBox();
+            this.lblRostoFrenteTitulo = new System.Windows.Forms.Label();
+            this.pnlRostoPerfilEsq = new System.Windows.Forms.Panel();
+            this.picRostoPerfilEsq = new System.Windows.Forms.PictureBox();
+            this.lblRostoPerfilEsqTitulo = new System.Windows.Forms.Label();
+            this.pnlRostoPerfilDir = new System.Windows.Forms.Panel();
+            this.picRostoPerfilDir = new System.Windows.Forms.PictureBox();
+            this.lblRostoPerfilDirTitulo = new System.Windows.Forms.Label();
+            this.lblSimbolosInfo = new System.Windows.Forms.Label();
+            this.dgvSimbolos = new System.Windows.Forms.DataGridView();
+            this.pnlDemograficosContainer = new System.Windows.Forms.Panel();
             this.dgvTipo1 = new System.Windows.Forms.DataGridView();
+            this.dgvLigacoes = new System.Windows.Forms.DataGridView();
+            this.dgvHistoricoFluxo = new System.Windows.Forms.DataGridView();
             this.pnlBottomActions = new System.Windows.Forms.Panel();
-            this.btnCancelar = new System.Windows.Forms.Button();
-            this.btnPausar = new System.Windows.Forms.Button();
-            this.btnAprovarSalvar = new System.Windows.Forms.Button();
-            this.chkProximoCaso = new System.Windows.Forms.CheckBox();
-            this.btnRejeitar = new System.Windows.Forms.Button();
-            this.btnParametrosPesquisa = new System.Windows.Forms.Button();
             this.lblResumoQualidade = new System.Windows.Forms.Label();
+            this.btnControloQualidade = new System.Windows.Forms.Button();
+            this.btnAlterarIncidenteId = new System.Windows.Forms.Button();
+            this.btnParametrosPesquisa = new System.Windows.Forms.Button();
+            this.btnAprovarSalvar = new System.Windows.Forms.Button();
+            this.btnLimpar = new System.Windows.Forms.Button();
+
             this.pnlTopBar.SuspendLayout();
             this.tabAnalise.SuspendLayout();
             this.tabImpressoes.SuspendLayout();
-            this.pnlEditorIndividual.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.picDedoAmpliado)).BeginInit();
-            this.pnlEditorFerramentas.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.numLimiteMinucia)).BeginInit();
-            this.pnlEditorTop.SuspendLayout();
-            this.tabDemograficos.SuspendLayout();
+            this.pnlFerramentasLateral.SuspendLayout();
+            this.pnlImpressoesTopo.SuspendLayout();
+            this.pnlModoPilha.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picPilhaPreview)).BeginInit();
+            this.pnlPilhaControles.SuspendLayout();
+            this.tblGridDedos.SuspendLayout();
+            this.pnlImp_f1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f1)).BeginInit();
+            this.pnlBar_f1.SuspendLayout();
+            this.pnlImp_f2.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f2)).BeginInit();
+            this.pnlBar_f2.SuspendLayout();
+            this.pnlImp_f3.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f3)).BeginInit();
+            this.pnlBar_f3.SuspendLayout();
+            this.pnlImp_f4.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f4)).BeginInit();
+            this.pnlBar_f4.SuspendLayout();
+            this.pnlImp_f5.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f5)).BeginInit();
+            this.pnlBar_f5.SuspendLayout();
+            this.pnlImp_f6.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f6)).BeginInit();
+            this.pnlBar_f6.SuspendLayout();
+            this.pnlImp_f7.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f7)).BeginInit();
+            this.pnlBar_f7.SuspendLayout();
+            this.pnlImp_f8.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f8)).BeginInit();
+            this.pnlBar_f8.SuspendLayout();
+            this.pnlImp_f9.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f9)).BeginInit();
+            this.pnlBar_f9.SuspendLayout();
+            this.pnlImp_f10.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f10)).BeginInit();
+            this.pnlBar_f10.SuspendLayout();
+            this.pnlBlocoSlapEsq.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picSlapEsq)).BeginInit();
+            this.tblSlapEsqBar.SuspendLayout();
+            this.pnlBar_s10.SuspendLayout();
+            this.pnlBar_s9.SuspendLayout();
+            this.pnlBar_s8.SuspendLayout();
+            this.pnlBar_s7.SuspendLayout();
+            this.pnlBlocoSlapCentro.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picSlapCentro)).BeginInit();
+            this.tblSlapCentroBar.SuspendLayout();
+            this.pnlBar_s6.SuspendLayout();
+            this.pnlBar_s1.SuspendLayout();
+            this.pnlBlocoSlapDir.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picSlapDir)).BeginInit();
+            this.tblSlapDirBar.SuspendLayout();
+            this.pnlBar_s2.SuspendLayout();
+            this.pnlBar_s3.SuspendLayout();
+            this.pnlBar_s4.SuspendLayout();
+            this.pnlBar_s5.SuspendLayout();
+            this.tabPalmares.SuspendLayout();
+            this.tblPalmares.SuspendLayout();
+            this.pnlPalmaEsq.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picPalmaEsq)).BeginInit();
+            this.pnlPalmaDir.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picPalmaDir)).BeginInit();
+            this.tabRostos.SuspendLayout();
+            this.tblRostos.SuspendLayout();
+            this.pnlRostoPerfilEsq.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picRostoPerfilEsq)).BeginInit();
+            this.pnlRostoFrente.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picRostoFrente)).BeginInit();
+            this.pnlRostoPerfilDir.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picRostoPerfilDir)).BeginInit();
+            this.tabSimbolos.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvSimbolos)).BeginInit();
+            this.tabDescricoes.SuspendLayout();
             this.tabTipo1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvTipo1)).BeginInit();
+            this.tabLigacoes.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvLigacoes)).BeginInit();
+            this.tabHistoricoFluxo.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvHistoricoFluxo)).BeginInit();
             this.pnlBottomActions.SuspendLayout();
             this.SuspendLayout();
-            // 
+
             // pnlTopBar
-            // 
-            this.pnlTopBar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(34)))), ((int)(((byte)(56)))));
-            this.pnlTopBar.Controls.Add(this.btnDetalhesTransacao);
+            this.pnlTopBar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.pnlTopBar.Controls.Add(this.btnPesquisarRegistos);
+            this.pnlTopBar.Controls.Add(this.txtRegistoId);
+            this.pnlTopBar.Controls.Add(this.txtIncidenteId);
+            this.pnlTopBar.Controls.Add(this.btnNavAnterior);
+            this.pnlTopBar.Controls.Add(this.btnNavProximo);
+            this.pnlTopBar.Controls.Add(this.btnReverterHistorico);
+            this.pnlTopBar.Controls.Add(this.btnExportarRelatorio);
+            this.pnlTopBar.Controls.Add(this.btnImprimirBoletim);
+            this.pnlTopBar.Controls.Add(this.btnConfiguracoes);
             this.pnlTopBar.Controls.Add(this.btnCompararCandidatos);
+            this.pnlTopBar.Controls.Add(this.btnAlternarOrdem);
+            this.pnlTopBar.Controls.Add(this.lblRoladas);
+            this.pnlTopBar.Controls.Add(this.cmbFiltroRoladas);
+            this.pnlTopBar.Controls.Add(this.lblPlanas);
+            this.pnlTopBar.Controls.Add(this.cmbFiltroPlanas);
             this.pnlTopBar.Controls.Add(this.lblPeritoWork);
-            this.pnlTopBar.Controls.Add(this.lblCasoFilaBadge);
-            this.pnlTopBar.Controls.Add(this.lblCasoIdTitulo);
-            this.pnlTopBar.Controls.Add(this.btnVoltarLista);
+            this.pnlTopBar.Controls.Add(this.pnlTopAccent);
             this.pnlTopBar.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlTopBar.Location = new System.Drawing.Point(0, 0);
             this.pnlTopBar.Name = "pnlTopBar";
-            this.pnlTopBar.Size = new System.Drawing.Size(1366, 44);
-            this.pnlTopBar.TabIndex = 2;
-            // 
-            // btnDetalhesTransacao
-            // 
-            this.btnDetalhesTransacao.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnDetalhesTransacao.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(64)))), ((int)(((byte)(175)))));
-            this.btnDetalhesTransacao.FlatAppearance.BorderSize = 0;
-            this.btnDetalhesTransacao.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnDetalhesTransacao.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            this.btnDetalhesTransacao.ForeColor = System.Drawing.Color.White;
-            this.btnDetalhesTransacao.Location = new System.Drawing.Point(870, 8);
-            this.btnDetalhesTransacao.Name = "btnDetalhesTransacao";
-            this.btnDetalhesTransacao.Size = new System.Drawing.Size(145, 28);
-            this.btnDetalhesTransacao.TabIndex = 5;
-            this.btnDetalhesTransacao.Text = "Detalhes Transação";
-            this.btnDetalhesTransacao.UseVisualStyleBackColor = false;
-            this.btnDetalhesTransacao.Click += new System.EventHandler(this.btnDetalhesTransacao_Click);
-            // 
+            this.pnlTopBar.Size = new System.Drawing.Size(1140, 42);
+            this.pnlTopBar.TabIndex = 0;
+
+            // pnlTopAccent
+            this.pnlTopAccent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(61)))), ((int)(((byte)(13)))));
+            this.pnlTopAccent.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlTopAccent.Location = new System.Drawing.Point(0, 39);
+            this.pnlTopAccent.Name = "pnlTopAccent";
+            this.pnlTopAccent.Size = new System.Drawing.Size(1140, 3);
+
+            // btnPesquisarRegistos
+            this.btnPesquisarRegistos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(61)))), ((int)(((byte)(13)))));
+            this.btnPesquisarRegistos.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnPesquisarRegistos.FlatAppearance.BorderSize = 0;
+            this.btnPesquisarRegistos.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnPesquisarRegistos.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
+            this.btnPesquisarRegistos.ForeColor = System.Drawing.Color.White;
+            this.btnPesquisarRegistos.Location = new System.Drawing.Point(8, 7);
+            this.btnPesquisarRegistos.Name = "btnPesquisarRegistos";
+            this.btnPesquisarRegistos.Size = new System.Drawing.Size(118, 25);
+            this.btnPesquisarRegistos.Text = "Pesquisar Registos";
+            this.btnPesquisarRegistos.Click += new System.EventHandler(this.btnPesquisarRegistos_Click);
+
+            // txtRegistoId
+            this.txtRegistoId.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
+            this.txtRegistoId.Font = new System.Drawing.Font("Segoe UI", 8.2F, System.Drawing.FontStyle.Bold);
+            this.txtRegistoId.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.txtRegistoId.Location = new System.Drawing.Point(131, 8);
+            this.txtRegistoId.Name = "txtRegistoId";
+            this.txtRegistoId.Size = new System.Drawing.Size(112, 22);
+            this.txtRegistoId.Text = "000000000001";
+
+            // txtIncidenteId
+            this.txtIncidenteId.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
+            this.txtIncidenteId.Font = new System.Drawing.Font("Segoe UI", 8.2F);
+            this.txtIncidenteId.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.txtIncidenteId.Location = new System.Drawing.Point(247, 8);
+            this.txtIncidenteId.Name = "txtIncidenteId";
+            this.txtIncidenteId.Size = new System.Drawing.Size(112, 22);
+            this.txtIncidenteId.Text = "000000000001";
+
+            // btnNavAnterior
+            this.btnNavAnterior.AccessibleDescription = "Impressão / Registo anterior";
+            this.btnNavAnterior.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnNavAnterior.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnNavAnterior.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.btnNavAnterior.FlatAppearance.BorderSize = 1;
+            this.btnNavAnterior.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnNavAnterior.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold);
+            this.btnNavAnterior.ForeColor = System.Drawing.Color.White;
+            this.btnNavAnterior.Location = new System.Drawing.Point(366, 7);
+            this.btnNavAnterior.Name = "btnNavAnterior";
+            this.btnNavAnterior.Size = new System.Drawing.Size(27, 25);
+            this.btnNavAnterior.Text = "◀";
+            this.btnNavAnterior.Click += new System.EventHandler(this.btnNavAnterior_Click);
+
+            // btnNavProximo
+            this.btnNavProximo.AccessibleDescription = "Próxima impressão / registo";
+            this.btnNavProximo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnNavProximo.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnNavProximo.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.btnNavProximo.FlatAppearance.BorderSize = 1;
+            this.btnNavProximo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnNavProximo.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold);
+            this.btnNavProximo.ForeColor = System.Drawing.Color.White;
+            this.btnNavProximo.Location = new System.Drawing.Point(396, 7);
+            this.btnNavProximo.Name = "btnNavProximo";
+            this.btnNavProximo.Size = new System.Drawing.Size(27, 25);
+            this.btnNavProximo.Text = "▶";
+            this.btnNavProximo.Click += new System.EventHandler(this.btnNavProximo_Click);
+
+            // btnReverterHistorico
+            this.btnReverterHistorico.AccessibleDescription = "Histórico do fluxo de trabalho";
+            this.btnReverterHistorico.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnReverterHistorico.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnReverterHistorico.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.btnReverterHistorico.FlatAppearance.BorderSize = 1;
+            this.btnReverterHistorico.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnReverterHistorico.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold);
+            this.btnReverterHistorico.ForeColor = System.Drawing.Color.White;
+            this.btnReverterHistorico.Location = new System.Drawing.Point(426, 7);
+            this.btnReverterHistorico.Name = "btnReverterHistorico";
+            this.btnReverterHistorico.Size = new System.Drawing.Size(27, 25);
+            this.btnReverterHistorico.Text = "RH";
+            this.btnReverterHistorico.Click += new System.EventHandler(this.btnReverterHistorico_Click);
+
+            // btnExportarRelatorio
+            this.btnExportarRelatorio.AccessibleDescription = "Exportar relatório / imagem";
+            this.btnExportarRelatorio.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnExportarRelatorio.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnExportarRelatorio.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.btnExportarRelatorio.FlatAppearance.BorderSize = 1;
+            this.btnExportarRelatorio.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnExportarRelatorio.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold);
+            this.btnExportarRelatorio.ForeColor = System.Drawing.Color.White;
+            this.btnExportarRelatorio.Location = new System.Drawing.Point(456, 7);
+            this.btnExportarRelatorio.Name = "btnExportarRelatorio";
+            this.btnExportarRelatorio.Size = new System.Drawing.Size(27, 25);
+            this.btnExportarRelatorio.Text = "📄";
+            this.btnExportarRelatorio.Click += new System.EventHandler(this.btnExportarRelatorio_Click);
+
+            // btnImprimirBoletim
+            this.btnImprimirBoletim.AccessibleDescription = "Imprimir ficha pericial";
+            this.btnImprimirBoletim.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnImprimirBoletim.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnImprimirBoletim.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.btnImprimirBoletim.FlatAppearance.BorderSize = 1;
+            this.btnImprimirBoletim.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnImprimirBoletim.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold);
+            this.btnImprimirBoletim.ForeColor = System.Drawing.Color.White;
+            this.btnImprimirBoletim.Location = new System.Drawing.Point(486, 7);
+            this.btnImprimirBoletim.Name = "btnImprimirBoletim";
+            this.btnImprimirBoletim.Size = new System.Drawing.Size(27, 25);
+            this.btnImprimirBoletim.Text = "🖨";
+            this.btnImprimirBoletim.Click += new System.EventHandler(this.btnImprimirBoletim_Click);
+
+            // btnConfiguracoes
+            this.btnConfiguracoes.AccessibleDescription = "Parâmetros de pesquisa";
+            this.btnConfiguracoes.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnConfiguracoes.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnConfiguracoes.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.btnConfiguracoes.FlatAppearance.BorderSize = 1;
+            this.btnConfiguracoes.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnConfiguracoes.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold);
+            this.btnConfiguracoes.ForeColor = System.Drawing.Color.White;
+            this.btnConfiguracoes.Location = new System.Drawing.Point(516, 7);
+            this.btnConfiguracoes.Name = "btnConfiguracoes";
+            this.btnConfiguracoes.Size = new System.Drawing.Size(27, 25);
+            this.btnConfiguracoes.Text = "⚙";
+            this.btnConfiguracoes.Click += new System.EventHandler(this.btnParametrosPesquisa_Click);
+
             // btnCompararCandidatos
-            // 
-            this.btnCompararCandidatos.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnCompararCandidatos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(118)))), ((int)(((byte)(110)))));
-            this.btnCompararCandidatos.FlatAppearance.BorderSize = 0;
+            this.btnCompararCandidatos.AccessibleDescription = "Comparar candidatos (1:1 / 1:N)";
+            this.btnCompararCandidatos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnCompararCandidatos.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCompararCandidatos.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.btnCompararCandidatos.FlatAppearance.BorderSize = 1;
             this.btnCompararCandidatos.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCompararCandidatos.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.btnCompararCandidatos.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold);
             this.btnCompararCandidatos.ForeColor = System.Drawing.Color.White;
-            this.btnCompararCandidatos.Location = new System.Drawing.Point(715, 8);
+            this.btnCompararCandidatos.Location = new System.Drawing.Point(546, 7);
             this.btnCompararCandidatos.Name = "btnCompararCandidatos";
-            this.btnCompararCandidatos.Size = new System.Drawing.Size(148, 28);
-            this.btnCompararCandidatos.TabIndex = 4;
-            this.btnCompararCandidatos.Text = "Comparação (1:1 / 1:N)";
-            this.btnCompararCandidatos.UseVisualStyleBackColor = false;
+            this.btnCompararCandidatos.Size = new System.Drawing.Size(27, 25);
+            this.btnCompararCandidatos.Text = "👥";
             this.btnCompararCandidatos.Click += new System.EventHandler(this.btnCompararCandidatos_Click);
-            // 
+
+            // btnAlternarOrdem
+            this.btnAlternarOrdem.AccessibleDescription = "Alternar modo Cartão / Pilha";
+            this.btnAlternarOrdem.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnAlternarOrdem.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnAlternarOrdem.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.btnAlternarOrdem.FlatAppearance.BorderSize = 1;
+            this.btnAlternarOrdem.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAlternarOrdem.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold);
+            this.btnAlternarOrdem.ForeColor = System.Drawing.Color.White;
+            this.btnAlternarOrdem.Location = new System.Drawing.Point(576, 7);
+            this.btnAlternarOrdem.Name = "btnAlternarOrdem";
+            this.btnAlternarOrdem.Size = new System.Drawing.Size(27, 25);
+            this.btnAlternarOrdem.Text = "⇄";
+            this.btnAlternarOrdem.Click += new System.EventHandler(this.btnAlternarOrdem_Click);
+
+            // lblRoladas
+            this.lblRoladas.AutoSize = true;
+            this.lblRoladas.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
+            this.lblRoladas.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(233)))), ((int)(((byte)(172)))), ((int)(((byte)(0)))));
+            this.lblRoladas.Location = new System.Drawing.Point(612, 12);
+            this.lblRoladas.Name = "lblRoladas";
+            this.lblRoladas.Text = "Roladas:";
+
+            // cmbFiltroRoladas
+            this.cmbFiltroRoladas.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbFiltroRoladas.Font = new System.Drawing.Font("Segoe UI", 8F);
+            this.cmbFiltroRoladas.Items.AddRange(new object[] { "Todas", "Com alerta", "Baixa qualidade", "OK" });
+            this.cmbFiltroRoladas.Location = new System.Drawing.Point(664, 8);
+            this.cmbFiltroRoladas.Name = "cmbFiltroRoladas";
+            this.cmbFiltroRoladas.SelectedIndex = 0;
+            this.cmbFiltroRoladas.Size = new System.Drawing.Size(92, 21);
+            this.cmbFiltroRoladas.SelectedIndexChanged += new System.EventHandler(this.cmbFiltroRoladas_SelectedIndexChanged);
+
+            // lblPlanas
+            this.lblPlanas.AutoSize = true;
+            this.lblPlanas.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
+            this.lblPlanas.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(233)))), ((int)(((byte)(172)))), ((int)(((byte)(0)))));
+            this.lblPlanas.Location = new System.Drawing.Point(764, 12);
+            this.lblPlanas.Name = "lblPlanas";
+            this.lblPlanas.Text = "Planas:";
+
+            // cmbFiltroPlanas
+            this.cmbFiltroPlanas.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbFiltroPlanas.Font = new System.Drawing.Font("Segoe UI", 8F);
+            this.cmbFiltroPlanas.Items.AddRange(new object[] { "Todas", "Mão Esquerda", "Polegares", "Mão Direita" });
+            this.cmbFiltroPlanas.Location = new System.Drawing.Point(808, 8);
+            this.cmbFiltroPlanas.Name = "cmbFiltroPlanas";
+            this.cmbFiltroPlanas.SelectedIndex = 0;
+            this.cmbFiltroPlanas.Size = new System.Drawing.Size(96, 21);
+            this.cmbFiltroPlanas.SelectedIndexChanged += new System.EventHandler(this.cmbFiltroPlanas_SelectedIndexChanged);
+
             // lblPeritoWork
-            // 
             this.lblPeritoWork.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblPeritoWork.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lblPeritoWork.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
-            this.lblPeritoWork.Location = new System.Drawing.Point(1024, 13);
+            this.lblPeritoWork.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
+            this.lblPeritoWork.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(208)))), ((int)(((byte)(240)))));
+            this.lblPeritoWork.Location = new System.Drawing.Point(912, 11);
             this.lblPeritoWork.Name = "lblPeritoWork";
-            this.lblPeritoWork.Size = new System.Drawing.Size(330, 18);
-            this.lblPeritoWork.TabIndex = 0;
-            this.lblPeritoWork.Text = "Perito: berta.chindie";
+            this.lblPeritoWork.Size = new System.Drawing.Size(218, 18);
+            this.lblPeritoWork.Text = "👤 perito | ntl-frt01";
             this.lblPeritoWork.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // lblCasoFilaBadge
-            // 
-            this.lblCasoFilaBadge.AutoSize = true;
-            this.lblCasoFilaBadge.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
-            this.lblCasoFilaBadge.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            this.lblCasoFilaBadge.ForeColor = System.Drawing.Color.White;
-            this.lblCasoFilaBadge.Location = new System.Drawing.Point(435, 13);
-            this.lblCasoFilaBadge.Name = "lblCasoFilaBadge";
-            this.lblCasoFilaBadge.Padding = new System.Windows.Forms.Padding(6, 2, 6, 2);
-            this.lblCasoFilaBadge.Size = new System.Drawing.Size(197, 19);
-            this.lblCasoFilaBadge.TabIndex = 1;
-            this.lblCasoFilaBadge.Text = "Controlo de Qualidade | Scanner";
-            // 
-            // lblCasoIdTitulo
-            // 
-            this.lblCasoIdTitulo.AutoSize = true;
-            this.lblCasoIdTitulo.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
-            this.lblCasoIdTitulo.ForeColor = System.Drawing.Color.White;
-            this.lblCasoIdTitulo.Location = new System.Drawing.Point(160, 12);
-            this.lblCasoIdTitulo.Name = "lblCasoIdTitulo";
-            this.lblCasoIdTitulo.Size = new System.Drawing.Size(165, 19);
-            this.lblCasoIdTitulo.TabIndex = 2;
-            this.lblCasoIdTitulo.Text = "Boletim: 000000000001";
-            // 
-            // btnVoltarLista
-            // 
-            this.btnVoltarLista.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
-            this.btnVoltarLista.FlatAppearance.BorderSize = 0;
-            this.btnVoltarLista.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnVoltarLista.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnVoltarLista.ForeColor = System.Drawing.Color.White;
-            this.btnVoltarLista.Location = new System.Drawing.Point(10, 8);
-            this.btnVoltarLista.Name = "btnVoltarLista";
-            this.btnVoltarLista.Size = new System.Drawing.Size(135, 28);
-            this.btnVoltarLista.TabIndex = 3;
-            this.btnVoltarLista.Text = "← Voltar à Fila";
-            this.btnVoltarLista.UseVisualStyleBackColor = false;
-            this.btnVoltarLista.Click += new System.EventHandler(this.btnCancelar_Click);
-            // 
+
+            // pnlBottomActions
+            this.pnlBottomActions.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.pnlBottomActions.Controls.Add(this.lblResumoQualidade);
+            this.pnlBottomActions.Controls.Add(this.btnControloQualidade);
+            this.pnlBottomActions.Controls.Add(this.btnAlterarIncidenteId);
+            this.pnlBottomActions.Controls.Add(this.btnParametrosPesquisa);
+            this.pnlBottomActions.Controls.Add(this.btnAprovarSalvar);
+            this.pnlBottomActions.Controls.Add(this.btnLimpar);
+            this.pnlBottomActions.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlBottomActions.Location = new System.Drawing.Point(0, 608);
+            this.pnlBottomActions.Name = "pnlBottomActions";
+            this.pnlBottomActions.Size = new System.Drawing.Size(1140, 42);
+            this.pnlBottomActions.TabIndex = 2;
+
+            // lblResumoQualidade
+            this.lblResumoQualidade.Font = new System.Drawing.Font("Segoe UI", 8.2F, System.Drawing.FontStyle.Bold);
+            this.lblResumoQualidade.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
+            this.lblResumoQualidade.Location = new System.Drawing.Point(12, 12);
+            this.lblResumoQualidade.Name = "lblResumoQualidade";
+            this.lblResumoQualidade.Size = new System.Drawing.Size(440, 18);
+            this.lblResumoQualidade.Text = "Controlo de qualidade: 20/20 impressões carregadas";
+
+            // btnControloQualidade
+            this.btnControloQualidade.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnControloQualidade.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(233)))), ((int)(((byte)(172)))), ((int)(((byte)(0)))));
+            this.btnControloQualidade.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnControloQualidade.FlatAppearance.BorderSize = 0;
+            this.btnControloQualidade.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnControloQualidade.Font = new System.Drawing.Font("Segoe UI", 8.2F, System.Drawing.FontStyle.Bold);
+            this.btnControloQualidade.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.btnControloQualidade.Location = new System.Drawing.Point(468, 7);
+            this.btnControloQualidade.Name = "btnControloQualidade";
+            this.btnControloQualidade.Size = new System.Drawing.Size(152, 28);
+            this.btnControloQualidade.Text = "Controlo de Qualidade";
+            this.btnControloQualidade.Click += new System.EventHandler(this.btnControloQualidade_Click);
+
+            // btnAlterarIncidenteId
+            this.btnAlterarIncidenteId.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnAlterarIncidenteId.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnAlterarIncidenteId.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnAlterarIncidenteId.FlatAppearance.BorderSize = 0;
+            this.btnAlterarIncidenteId.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAlterarIncidenteId.Font = new System.Drawing.Font("Segoe UI", 8.2F, System.Drawing.FontStyle.Bold);
+            this.btnAlterarIncidenteId.ForeColor = System.Drawing.Color.White;
+            this.btnAlterarIncidenteId.Location = new System.Drawing.Point(626, 7);
+            this.btnAlterarIncidenteId.Name = "btnAlterarIncidenteId";
+            this.btnAlterarIncidenteId.Size = new System.Drawing.Size(144, 28);
+            this.btnAlterarIncidenteId.Text = "Alterar ID Incidente";
+            this.btnAlterarIncidenteId.Click += new System.EventHandler(this.btnAlterarIncidenteId_Click);
+
+            // btnParametrosPesquisa
+            this.btnParametrosPesquisa.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnParametrosPesquisa.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnParametrosPesquisa.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnParametrosPesquisa.FlatAppearance.BorderSize = 0;
+            this.btnParametrosPesquisa.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnParametrosPesquisa.Font = new System.Drawing.Font("Segoe UI", 8.2F, System.Drawing.FontStyle.Bold);
+            this.btnParametrosPesquisa.ForeColor = System.Drawing.Color.White;
+            this.btnParametrosPesquisa.Location = new System.Drawing.Point(776, 7);
+            this.btnParametrosPesquisa.Name = "btnParametrosPesquisa";
+            this.btnParametrosPesquisa.Size = new System.Drawing.Size(128, 28);
+            this.btnParametrosPesquisa.Text = "Parâm. Pesquisa";
+            this.btnParametrosPesquisa.Click += new System.EventHandler(this.btnParametrosPesquisa_Click);
+
+            // btnAprovarSalvar
+            this.btnAprovarSalvar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnAprovarSalvar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(61)))), ((int)(((byte)(13)))));
+            this.btnAprovarSalvar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnAprovarSalvar.FlatAppearance.BorderSize = 0;
+            this.btnAprovarSalvar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAprovarSalvar.Font = new System.Drawing.Font("Segoe UI", 8.2F, System.Drawing.FontStyle.Bold);
+            this.btnAprovarSalvar.ForeColor = System.Drawing.Color.White;
+            this.btnAprovarSalvar.Location = new System.Drawing.Point(910, 7);
+            this.btnAprovarSalvar.Name = "btnAprovarSalvar";
+            this.btnAprovarSalvar.Size = new System.Drawing.Size(110, 28);
+            this.btnAprovarSalvar.Text = "Guardar";
+            this.btnAprovarSalvar.Click += new System.EventHandler(this.btnAprovarSalvar_Click);
+
+            // btnLimpar
+            this.btnLimpar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnLimpar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(90)))), ((int)(((byte)(62)))), ((int)(((byte)(48)))));
+            this.btnLimpar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLimpar.FlatAppearance.BorderSize = 0;
+            this.btnLimpar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLimpar.Font = new System.Drawing.Font("Segoe UI", 8.2F, System.Drawing.FontStyle.Bold);
+            this.btnLimpar.ForeColor = System.Drawing.Color.White;
+            this.btnLimpar.Location = new System.Drawing.Point(1026, 7);
+            this.btnLimpar.Name = "btnLimpar";
+            this.btnLimpar.Size = new System.Drawing.Size(102, 28);
+            this.btnLimpar.Text = "Limpar";
+            this.btnLimpar.Click += new System.EventHandler(this.btnLimpar_Click);
+
             // tabAnalise
-            // 
             this.tabAnalise.Controls.Add(this.tabImpressoes);
-            this.tabAnalise.Controls.Add(this.tabDemograficos);
+            this.tabAnalise.Controls.Add(this.tabPalmares);
+            this.tabAnalise.Controls.Add(this.tabRostos);
+            this.tabAnalise.Controls.Add(this.tabSimbolos);
+            this.tabAnalise.Controls.Add(this.tabDescricoes);
             this.tabAnalise.Controls.Add(this.tabTipo1);
+            this.tabAnalise.Controls.Add(this.tabLigacoes);
+            this.tabAnalise.Controls.Add(this.tabHistoricoFluxo);
             this.tabAnalise.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tabAnalise.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.tabAnalise.Location = new System.Drawing.Point(0, 44);
+            this.tabAnalise.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.tabAnalise.Location = new System.Drawing.Point(0, 42);
             this.tabAnalise.Name = "tabAnalise";
             this.tabAnalise.SelectedIndex = 0;
-            this.tabAnalise.Size = new System.Drawing.Size(1366, 676);
-            this.tabAnalise.TabIndex = 0;
-            // 
+            this.tabAnalise.Size = new System.Drawing.Size(1140, 566);
+            this.tabAnalise.TabIndex = 1;
+
             // tabImpressoes
-            // 
-            this.tabImpressoes.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(240)))), ((int)(((byte)(245)))));
-            this.tabImpressoes.Controls.Add(this.pnlEditorIndividual);
+            this.tabImpressoes.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
             this.tabImpressoes.Controls.Add(this.tblGridDedos);
-            this.tabImpressoes.Location = new System.Drawing.Point(4, 26);
+            this.tabImpressoes.Controls.Add(this.pnlModoPilha);
+            this.tabImpressoes.Controls.Add(this.pnlImpressoesTopo);
+            this.tabImpressoes.Controls.Add(this.pnlFerramentasLateral);
             this.tabImpressoes.Name = "tabImpressoes";
-            this.tabImpressoes.Padding = new System.Windows.Forms.Padding(6);
-            this.tabImpressoes.Size = new System.Drawing.Size(1358, 646);
+            this.tabImpressoes.Padding = new System.Windows.Forms.Padding(0);
+            this.tabImpressoes.Size = new System.Drawing.Size(1132, 540);
             this.tabImpressoes.TabIndex = 0;
-            this.tabImpressoes.Text = "Impressões digitais";
-            // 
-            // pnlEditorIndividual
-            // 
-            this.pnlEditorIndividual.BackColor = System.Drawing.Color.White;
-            this.pnlEditorIndividual.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlEditorIndividual.Controls.Add(this.picDedoAmpliado);
-            this.pnlEditorIndividual.Controls.Add(this.pnlEditorFerramentas);
-            this.pnlEditorIndividual.Controls.Add(this.pnlEditorTop);
-            this.pnlEditorIndividual.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlEditorIndividual.Location = new System.Drawing.Point(6, 6);
-            this.pnlEditorIndividual.Name = "pnlEditorIndividual";
-            this.pnlEditorIndividual.Size = new System.Drawing.Size(1346, 634);
-            this.pnlEditorIndividual.TabIndex = 0;
-            this.pnlEditorIndividual.Visible = false;
-            // 
-            // picDedoAmpliado
-            // 
-            this.picDedoAmpliado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
-            this.picDedoAmpliado.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.picDedoAmpliado.Location = new System.Drawing.Point(0, 36);
-            this.picDedoAmpliado.Name = "picDedoAmpliado";
-            this.picDedoAmpliado.Size = new System.Drawing.Size(964, 596);
-            this.picDedoAmpliado.TabIndex = 0;
-            this.picDedoAmpliado.TabStop = false;
-            this.picDedoAmpliado.Paint += new System.Windows.Forms.PaintEventHandler(this.picDedoAmpliado_Paint);
-            this.picDedoAmpliado.MouseClick += new System.Windows.Forms.MouseEventHandler(this.picDedoAmpliado_MouseClick);
-            // 
-            // pnlEditorFerramentas
-            // 
-            this.pnlEditorFerramentas.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
-            this.pnlEditorFerramentas.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlEditorFerramentas.Controls.Add(this.btnSalvarDedo);
-            this.pnlEditorFerramentas.Controls.Add(this.btnExportarImagem);
-            this.pnlEditorFerramentas.Controls.Add(this.btnProcessarImpressao);
-            this.pnlEditorFerramentas.Controls.Add(this.numLimiteMinucia);
-            this.pnlEditorFerramentas.Controls.Add(this.lblLimiteMinucia);
-            this.pnlEditorFerramentas.Controls.Add(this.cmbPrefComposta);
-            this.pnlEditorFerramentas.Controls.Add(this.lblPrefComposta);
-            this.pnlEditorFerramentas.Controls.Add(this.cmbInversao);
-            this.pnlEditorFerramentas.Controls.Add(this.lblInversao);
-            this.pnlEditorFerramentas.Controls.Add(this.chkSalvarAutoProxima);
-            this.pnlEditorFerramentas.Controls.Add(this.grpMaoVisual);
-            this.pnlEditorFerramentas.Dock = System.Windows.Forms.DockStyle.Right;
-            this.pnlEditorFerramentas.Location = new System.Drawing.Point(964, 36);
-            this.pnlEditorFerramentas.Name = "pnlEditorFerramentas";
-            this.pnlEditorFerramentas.Size = new System.Drawing.Size(380, 596);
-            this.pnlEditorFerramentas.TabIndex = 1;
-            // 
-            // btnSalvarDedo
-            // 
-            this.btnSalvarDedo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(163)))), ((int)(((byte)(74)))));
-            this.btnSalvarDedo.FlatAppearance.BorderSize = 0;
-            this.btnSalvarDedo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSalvarDedo.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnSalvarDedo.ForeColor = System.Drawing.Color.White;
-            this.btnSalvarDedo.Location = new System.Drawing.Point(16, 535);
-            this.btnSalvarDedo.Name = "btnSalvarDedo";
-            this.btnSalvarDedo.Size = new System.Drawing.Size(346, 36);
-            this.btnSalvarDedo.TabIndex = 0;
-            this.btnSalvarDedo.Text = "Salvar Alterações do Dedo";
-            this.btnSalvarDedo.UseVisualStyleBackColor = false;
-            this.btnSalvarDedo.Click += new System.EventHandler(this.btnFecharEditorDedo_Click);
-            // 
-            // btnExportarImagem
-            // 
-            this.btnExportarImagem.BackColor = System.Drawing.Color.White;
-            this.btnExportarImagem.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(148)))), ((int)(((byte)(163)))), ((int)(((byte)(184)))));
-            this.btnExportarImagem.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExportarImagem.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.btnExportarImagem.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.btnExportarImagem.Location = new System.Drawing.Point(16, 384);
-            this.btnExportarImagem.Name = "btnExportarImagem";
-            this.btnExportarImagem.Size = new System.Drawing.Size(346, 30);
-            this.btnExportarImagem.TabIndex = 1;
-            this.btnExportarImagem.Text = "Exportar Imagem WSQ / PNG";
-            this.btnExportarImagem.UseVisualStyleBackColor = false;
-            this.btnExportarImagem.Click += new System.EventHandler(this.btnExportarImagem_Click);
-            // 
-            // btnProcessarImpressao
-            // 
-            this.btnProcessarImpressao.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(64)))), ((int)(((byte)(175)))));
-            this.btnProcessarImpressao.FlatAppearance.BorderSize = 0;
-            this.btnProcessarImpressao.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnProcessarImpressao.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnProcessarImpressao.ForeColor = System.Drawing.Color.White;
-            this.btnProcessarImpressao.Location = new System.Drawing.Point(16, 344);
-            this.btnProcessarImpressao.Name = "btnProcessarImpressao";
-            this.btnProcessarImpressao.Size = new System.Drawing.Size(346, 32);
-            this.btnProcessarImpressao.TabIndex = 2;
-            this.btnProcessarImpressao.Text = "Reprocessar Extração de Minúcias";
-            this.btnProcessarImpressao.UseVisualStyleBackColor = false;
-            this.btnProcessarImpressao.Click += new System.EventHandler(this.btnProcessarImpressao_Click);
-            // 
-            // numLimiteMinucia
-            // 
-            this.numLimiteMinucia.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.numLimiteMinucia.Location = new System.Drawing.Point(16, 304);
-            this.numLimiteMinucia.Name = "numLimiteMinucia";
-            this.numLimiteMinucia.Size = new System.Drawing.Size(346, 23);
-            this.numLimiteMinucia.TabIndex = 3;
-            this.numLimiteMinucia.Value = new decimal(new int[] {
-            35,
-            0,
-            0,
-            0});
-            // 
-            // lblLimiteMinucia
-            // 
-            this.lblLimiteMinucia.AutoSize = true;
-            this.lblLimiteMinucia.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lblLimiteMinucia.Location = new System.Drawing.Point(16, 284);
-            this.lblLimiteMinucia.Name = "lblLimiteMinucia";
-            this.lblLimiteMinucia.Size = new System.Drawing.Size(214, 15);
-            this.lblLimiteMinucia.TabIndex = 4;
-            this.lblLimiteMinucia.Text = "Limite de Minúcia (Qualidade Mínima):";
-            // 
-            // cmbPrefComposta
-            // 
-            this.cmbPrefComposta.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbPrefComposta.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.cmbPrefComposta.Items.AddRange(new object[] {
-            "Automático",
-            "Alta Definição Cristas",
-            "Suavização Ruído"});
-            this.cmbPrefComposta.Location = new System.Drawing.Point(16, 250);
-            this.cmbPrefComposta.Name = "cmbPrefComposta";
-            this.cmbPrefComposta.Size = new System.Drawing.Size(346, 23);
-            this.cmbPrefComposta.TabIndex = 5;
-            // 
-            // lblPrefComposta
-            // 
-            this.lblPrefComposta.AutoSize = true;
-            this.lblPrefComposta.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lblPrefComposta.Location = new System.Drawing.Point(16, 230);
-            this.lblPrefComposta.Name = "lblPrefComposta";
-            this.lblPrefComposta.Size = new System.Drawing.Size(127, 15);
-            this.lblPrefComposta.TabIndex = 6;
-            this.lblPrefComposta.Text = "Preferência Composta:";
-            // 
-            // cmbInversao
-            // 
-            this.cmbInversao.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbInversao.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.cmbInversao.Items.AddRange(new object[] {
-            "Nenhum",
-            "Horizontal",
-            "Vertical",
-            "Tons de Cinza"});
-            this.cmbInversao.Location = new System.Drawing.Point(16, 196);
-            this.cmbInversao.Name = "cmbInversao";
-            this.cmbInversao.Size = new System.Drawing.Size(346, 23);
-            this.cmbInversao.TabIndex = 7;
-            // 
-            // lblInversao
-            // 
-            this.lblInversao.AutoSize = true;
-            this.lblInversao.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lblInversao.Location = new System.Drawing.Point(16, 176);
-            this.lblInversao.Name = "lblInversao";
-            this.lblInversao.Size = new System.Drawing.Size(54, 15);
-            this.lblInversao.TabIndex = 8;
-            this.lblInversao.Text = "Inversão:";
-            // 
-            // chkSalvarAutoProxima
-            // 
-            this.chkSalvarAutoProxima.AutoSize = true;
-            this.chkSalvarAutoProxima.Checked = true;
-            this.chkSalvarAutoProxima.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.chkSalvarAutoProxima.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.chkSalvarAutoProxima.Location = new System.Drawing.Point(16, 144);
-            this.chkSalvarAutoProxima.Name = "chkSalvarAutoProxima";
-            this.chkSalvarAutoProxima.Size = new System.Drawing.Size(216, 19);
-            this.chkSalvarAutoProxima.TabIndex = 9;
-            this.chkSalvarAutoProxima.Text = "Salvar automaticamente na próxima";
-            // 
-            // grpMaoVisual
-            // 
-            this.grpMaoVisual.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.grpMaoVisual.Location = new System.Drawing.Point(14, 12);
-            this.grpMaoVisual.Name = "grpMaoVisual";
-            this.grpMaoVisual.Size = new System.Drawing.Size(350, 120);
-            this.grpMaoVisual.TabIndex = 10;
-            this.grpMaoVisual.TabStop = false;
-            this.grpMaoVisual.Text = "Seleção Anatómica (Rolados / Planos)";
-            this.grpMaoVisual.Paint += new System.Windows.Forms.PaintEventHandler(this.grpMaoVisual_Paint);
-            // 
-            // pnlEditorTop
-            // 
-            this.pnlEditorTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
-            this.pnlEditorTop.Controls.Add(this.btnFecharEditorDedo);
-            this.pnlEditorTop.Controls.Add(this.lblEditorDedoTitulo);
-            this.pnlEditorTop.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlEditorTop.Location = new System.Drawing.Point(0, 0);
-            this.pnlEditorTop.Name = "pnlEditorTop";
-            this.pnlEditorTop.Size = new System.Drawing.Size(1344, 36);
-            this.pnlEditorTop.TabIndex = 2;
-            // 
-            // btnFecharEditorDedo
-            // 
-            this.btnFecharEditorDedo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnFecharEditorDedo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.btnFecharEditorDedo.FlatAppearance.BorderSize = 0;
-            this.btnFecharEditorDedo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnFecharEditorDedo.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            this.btnFecharEditorDedo.ForeColor = System.Drawing.Color.White;
-            this.btnFecharEditorDedo.Location = new System.Drawing.Point(1165, 4);
-            this.btnFecharEditorDedo.Name = "btnFecharEditorDedo";
-            this.btnFecharEditorDedo.Size = new System.Drawing.Size(168, 28);
-            this.btnFecharEditorDedo.TabIndex = 0;
-            this.btnFecharEditorDedo.Text = "Voltar ao Boletim Completo";
-            this.btnFecharEditorDedo.UseVisualStyleBackColor = false;
-            this.btnFecharEditorDedo.Click += new System.EventHandler(this.btnFecharEditorDedo_Click);
-            // 
-            // lblEditorDedoTitulo
-            // 
-            this.lblEditorDedoTitulo.AutoSize = true;
-            this.lblEditorDedoTitulo.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.lblEditorDedoTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.lblEditorDedoTitulo.Location = new System.Drawing.Point(12, 8);
-            this.lblEditorDedoTitulo.Name = "lblEditorDedoTitulo";
-            this.lblEditorDedoTitulo.Size = new System.Drawing.Size(278, 19);
-            this.lblEditorDedoTitulo.TabIndex = 1;
-            this.lblEditorDedoTitulo.Text = "Edição Biométrica Individual — Dedo #1";
-            // 
+            this.tabImpressoes.Text = "Impressões Digitais";
+
+            // pnlFerramentasLateral
+            this.pnlFerramentasLateral.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.pnlFerramentasLateral.Controls.Add(this.btnToolGrade);
+            this.pnlFerramentasLateral.Controls.Add(this.btnToolInfo);
+            this.pnlFerramentasLateral.Controls.Add(this.btnToolZoomMais);
+            this.pnlFerramentasLateral.Controls.Add(this.btnToolZoomMenos);
+            this.pnlFerramentasLateral.Controls.Add(this.btnToolEditar);
+            this.pnlFerramentasLateral.Controls.Add(this.btnToolRodar);
+            this.pnlFerramentasLateral.Controls.Add(this.btnToolDelimitadores);
+            this.pnlFerramentasLateral.Controls.Add(this.btnToolAjustar);
+            this.pnlFerramentasLateral.Dock = System.Windows.Forms.DockStyle.Left;
+            this.pnlFerramentasLateral.Location = new System.Drawing.Point(0, 0);
+            this.pnlFerramentasLateral.Name = "pnlFerramentasLateral";
+            this.pnlFerramentasLateral.Size = new System.Drawing.Size(38, 540);
+
+            // btnToolGrade
+            this.btnToolGrade.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnToolGrade.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnToolGrade.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.btnToolGrade.FlatAppearance.BorderSize = 1;
+            this.btnToolGrade.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnToolGrade.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnToolGrade.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
+            this.btnToolGrade.Location = new System.Drawing.Point(4, 8);
+            this.btnToolGrade.Name = "btnToolGrade";
+            this.btnToolGrade.Size = new System.Drawing.Size(30, 30);
+            this.btnToolGrade.Text = "⊞";
+            this.btnToolGrade.Click += new System.EventHandler(this.btnToolGrade_Click);
+
+            // btnToolInfo
+            this.btnToolInfo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnToolInfo.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnToolInfo.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.btnToolInfo.FlatAppearance.BorderSize = 1;
+            this.btnToolInfo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnToolInfo.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnToolInfo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
+            this.btnToolInfo.Location = new System.Drawing.Point(4, 42);
+            this.btnToolInfo.Name = "btnToolInfo";
+            this.btnToolInfo.Size = new System.Drawing.Size(30, 30);
+            this.btnToolInfo.Text = "ⓘ";
+            this.btnToolInfo.Click += new System.EventHandler(this.btnDetalhesTransacao_Click);
+
+            // btnToolZoomMais
+            this.btnToolZoomMais.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnToolZoomMais.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnToolZoomMais.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.btnToolZoomMais.FlatAppearance.BorderSize = 1;
+            this.btnToolZoomMais.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnToolZoomMais.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnToolZoomMais.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
+            this.btnToolZoomMais.Location = new System.Drawing.Point(4, 76);
+            this.btnToolZoomMais.Name = "btnToolZoomMais";
+            this.btnToolZoomMais.Size = new System.Drawing.Size(30, 30);
+            this.btnToolZoomMais.Text = "＋";
+            this.btnToolZoomMais.Click += new System.EventHandler(this.btnToolZoomMais_Click);
+
+            // btnToolZoomMenos
+            this.btnToolZoomMenos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnToolZoomMenos.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnToolZoomMenos.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.btnToolZoomMenos.FlatAppearance.BorderSize = 1;
+            this.btnToolZoomMenos.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnToolZoomMenos.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnToolZoomMenos.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
+            this.btnToolZoomMenos.Location = new System.Drawing.Point(4, 110);
+            this.btnToolZoomMenos.Name = "btnToolZoomMenos";
+            this.btnToolZoomMenos.Size = new System.Drawing.Size(30, 30);
+            this.btnToolZoomMenos.Text = "－";
+            this.btnToolZoomMenos.Click += new System.EventHandler(this.btnToolZoomMenos_Click);
+
+            // btnToolEditar
+            this.btnToolEditar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnToolEditar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnToolEditar.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.btnToolEditar.FlatAppearance.BorderSize = 1;
+            this.btnToolEditar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnToolEditar.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnToolEditar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
+            this.btnToolEditar.Location = new System.Drawing.Point(4, 144);
+            this.btnToolEditar.Name = "btnToolEditar";
+            this.btnToolEditar.Size = new System.Drawing.Size(30, 30);
+            this.btnToolEditar.Text = "✎";
+            this.btnToolEditar.Click += new System.EventHandler(this.btnToolEditar_Click);
+
+            // btnToolRodar
+            this.btnToolRodar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnToolRodar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnToolRodar.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.btnToolRodar.FlatAppearance.BorderSize = 1;
+            this.btnToolRodar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnToolRodar.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnToolRodar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
+            this.btnToolRodar.Location = new System.Drawing.Point(4, 178);
+            this.btnToolRodar.Name = "btnToolRodar";
+            this.btnToolRodar.Size = new System.Drawing.Size(30, 30);
+            this.btnToolRodar.Text = "↻";
+            this.btnToolRodar.Click += new System.EventHandler(this.btnToolRodar_Click);
+
+            // btnToolDelimitadores
+            this.btnToolDelimitadores.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnToolDelimitadores.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnToolDelimitadores.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.btnToolDelimitadores.FlatAppearance.BorderSize = 1;
+            this.btnToolDelimitadores.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnToolDelimitadores.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnToolDelimitadores.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
+            this.btnToolDelimitadores.Location = new System.Drawing.Point(4, 212);
+            this.btnToolDelimitadores.Name = "btnToolDelimitadores";
+            this.btnToolDelimitadores.Size = new System.Drawing.Size(30, 30);
+            this.btnToolDelimitadores.Text = "▭";
+            this.btnToolDelimitadores.Click += new System.EventHandler(this.btnToolDelimitadores_Click);
+
+            // btnToolAjustar
+            this.btnToolAjustar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(42)))), ((int)(((byte)(32)))));
+            this.btnToolAjustar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnToolAjustar.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.btnToolAjustar.FlatAppearance.BorderSize = 1;
+            this.btnToolAjustar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnToolAjustar.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnToolAjustar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
+            this.btnToolAjustar.Location = new System.Drawing.Point(4, 246);
+            this.btnToolAjustar.Name = "btnToolAjustar";
+            this.btnToolAjustar.Size = new System.Drawing.Size(30, 30);
+            this.btnToolAjustar.Text = "Γ";
+            this.btnToolAjustar.Click += new System.EventHandler(this.btnToolAjustar_Click);
+
+            // pnlImpressoesTopo
+            this.pnlImpressoesTopo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(236)))), ((int)(((byte)(218)))));
+            this.pnlImpressoesTopo.Controls.Add(this.lblImpressoesResumo);
+            this.pnlImpressoesTopo.Controls.Add(this.btnModoCartao);
+            this.pnlImpressoesTopo.Controls.Add(this.btnModoPilha);
+            this.pnlImpressoesTopo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlImpressoesTopo.Location = new System.Drawing.Point(38, 0);
+            this.pnlImpressoesTopo.Name = "pnlImpressoesTopo";
+            this.pnlImpressoesTopo.Size = new System.Drawing.Size(1094, 26);
+
+            // lblImpressoesResumo
+            this.lblImpressoesResumo.AutoSize = true;
+            this.lblImpressoesResumo.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
+            this.lblImpressoesResumo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblImpressoesResumo.Location = new System.Drawing.Point(8, 6);
+            this.lblImpressoesResumo.Name = "lblImpressoesResumo";
+            this.lblImpressoesResumo.Text = "20 impressões (10 roladas f1–f10 + 10 planas s1–s10) — clique duplo para editar";
+
+            // btnModoCartao
+            this.btnModoCartao.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnModoCartao.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(61)))), ((int)(((byte)(13)))));
+            this.btnModoCartao.FlatAppearance.BorderSize = 0;
+            this.btnModoCartao.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnModoCartao.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold);
+            this.btnModoCartao.ForeColor = System.Drawing.Color.White;
+            this.btnModoCartao.Location = new System.Drawing.Point(960, 2);
+            this.btnModoCartao.Name = "btnModoCartao";
+            this.btnModoCartao.Size = new System.Drawing.Size(62, 22);
+            this.btnModoCartao.Text = "Cartão";
+            this.btnModoCartao.Click += new System.EventHandler(this.btnModoCartao_Click);
+
+            // btnModoPilha
+            this.btnModoPilha.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnModoPilha.BackColor = System.Drawing.Color.White;
+            this.btnModoPilha.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(152)))), ((int)(((byte)(126)))), ((int)(((byte)(106)))));
+            this.btnModoPilha.FlatAppearance.BorderSize = 1;
+            this.btnModoPilha.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnModoPilha.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold);
+            this.btnModoPilha.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.btnModoPilha.Location = new System.Drawing.Point(1026, 2);
+            this.btnModoPilha.Name = "btnModoPilha";
+            this.btnModoPilha.Size = new System.Drawing.Size(60, 22);
+            this.btnModoPilha.Text = "Pilha";
+            this.btnModoPilha.Click += new System.EventHandler(this.btnModoPilha_Click);
+
+            // pnlModoPilha
+            this.pnlModoPilha.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
+            this.pnlModoPilha.Controls.Add(this.picPilhaPreview);
+            this.pnlModoPilha.Controls.Add(this.pnlPilhaControles);
+            this.pnlModoPilha.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlModoPilha.Location = new System.Drawing.Point(38, 26);
+            this.pnlModoPilha.Name = "pnlModoPilha";
+            this.pnlModoPilha.Size = new System.Drawing.Size(1094, 514);
+            this.pnlModoPilha.Visible = false;
+
+            // pnlPilhaControles
+            this.pnlPilhaControles.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(236)))), ((int)(((byte)(218)))));
+            this.pnlPilhaControles.Controls.Add(this.lblPilhaInfo);
+            this.pnlPilhaControles.Controls.Add(this.btnPilhaAnterior);
+            this.pnlPilhaControles.Controls.Add(this.btnPilhaSeguinte);
+            this.pnlPilhaControles.Controls.Add(this.btnPilhaEditar);
+            this.pnlPilhaControles.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlPilhaControles.Location = new System.Drawing.Point(0, 472);
+            this.pnlPilhaControles.Name = "pnlPilhaControles";
+            this.pnlPilhaControles.Size = new System.Drawing.Size(1094, 42);
+
+            // lblPilhaInfo
+            this.lblPilhaInfo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblPilhaInfo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblPilhaInfo.Location = new System.Drawing.Point(12, 11);
+            this.lblPilhaInfo.Name = "lblPilhaInfo";
+            this.lblPilhaInfo.Size = new System.Drawing.Size(640, 20);
+            this.lblPilhaInfo.Text = "Impressão f1 — W | Q: 216 | M: 200 | OK";
+
+            // btnPilhaAnterior
+            this.btnPilhaAnterior.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnPilhaAnterior.Location = new System.Drawing.Point(790, 7);
+            this.btnPilhaAnterior.Name = "btnPilhaAnterior";
+            this.btnPilhaAnterior.Size = new System.Drawing.Size(92, 28);
+            this.btnPilhaAnterior.Text = "◀ Anterior";
+            this.btnPilhaAnterior.Click += new System.EventHandler(this.btnNavAnterior_Click);
+
+            // btnPilhaSeguinte
+            this.btnPilhaSeguinte.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnPilhaSeguinte.Location = new System.Drawing.Point(888, 7);
+            this.btnPilhaSeguinte.Name = "btnPilhaSeguinte";
+            this.btnPilhaSeguinte.Size = new System.Drawing.Size(92, 28);
+            this.btnPilhaSeguinte.Text = "Seguinte ▶";
+            this.btnPilhaSeguinte.Click += new System.EventHandler(this.btnNavProximo_Click);
+
+            // btnPilhaEditar
+            this.btnPilhaEditar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnPilhaEditar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(61)))), ((int)(((byte)(13)))));
+            this.btnPilhaEditar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnPilhaEditar.ForeColor = System.Drawing.Color.White;
+            this.btnPilhaEditar.Location = new System.Drawing.Point(986, 7);
+            this.btnPilhaEditar.Name = "btnPilhaEditar";
+            this.btnPilhaEditar.Size = new System.Drawing.Size(96, 28);
+            this.btnPilhaEditar.Text = "Editar";
+            this.btnPilhaEditar.Click += new System.EventHandler(this.btnToolEditar_Click);
+
+            // picPilhaPreview
+            this.picPilhaPreview.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(245)))), ((int)(((byte)(247)))));
+            this.picPilhaPreview.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.picPilhaPreview.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picPilhaPreview.Location = new System.Drawing.Point(0, 0);
+            this.picPilhaPreview.Name = "picPilhaPreview";
+            this.picPilhaPreview.Size = new System.Drawing.Size(1094, 472);
+            this.picPilhaPreview.Paint += new System.Windows.Forms.PaintEventHandler(this.picPilhaPreview_Paint);
+            this.picPilhaPreview.DoubleClick += new System.EventHandler(this.btnToolEditar_Click);
+
             // tblGridDedos
-            // 
+            this.tblGridDedos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
             this.tblGridDedos.ColumnCount = 5;
             this.tblGridDedos.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
             this.tblGridDedos.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
             this.tblGridDedos.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
             this.tblGridDedos.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
             this.tblGridDedos.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            this.tblGridDedos.Controls.Add(this.pnlImp_f1, 0, 0);
+            this.tblGridDedos.Controls.Add(this.pnlImp_f2, 1, 0);
+            this.tblGridDedos.Controls.Add(this.pnlImp_f3, 2, 0);
+            this.tblGridDedos.Controls.Add(this.pnlImp_f4, 3, 0);
+            this.tblGridDedos.Controls.Add(this.pnlImp_f5, 4, 0);
+            this.tblGridDedos.Controls.Add(this.pnlImp_f6, 0, 1);
+            this.tblGridDedos.Controls.Add(this.pnlImp_f7, 1, 1);
+            this.tblGridDedos.Controls.Add(this.pnlImp_f8, 2, 1);
+            this.tblGridDedos.Controls.Add(this.pnlImp_f9, 3, 1);
+            this.tblGridDedos.Controls.Add(this.pnlImp_f10, 4, 1);
+            this.tblGridDedos.Controls.Add(this.pnlBlocoSlapEsq, 0, 2);
+            this.tblGridDedos.Controls.Add(this.pnlBlocoSlapCentro, 2, 2);
+            this.tblGridDedos.Controls.Add(this.pnlBlocoSlapDir, 3, 2);
             this.tblGridDedos.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tblGridDedos.Location = new System.Drawing.Point(6, 6);
+            this.tblGridDedos.Location = new System.Drawing.Point(38, 26);
             this.tblGridDedos.Name = "tblGridDedos";
             this.tblGridDedos.RowCount = 3;
-            this.tblGridDedos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 33.33F));
-            this.tblGridDedos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 33.33F));
-            this.tblGridDedos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 33.34F));
-            this.tblGridDedos.Size = new System.Drawing.Size(1346, 634);
-            this.tblGridDedos.TabIndex = 1;
-            // 
-            // tabDemograficos
-            // 
-            this.tabDemograficos.BackColor = System.Drawing.Color.White;
-            this.tabDemograficos.Controls.Add(this.pnlDemograficosContainer);
-            this.tabDemograficos.Location = new System.Drawing.Point(4, 26);
-            this.tabDemograficos.Name = "tabDemograficos";
-            this.tabDemograficos.Size = new System.Drawing.Size(1358, 646);
-            this.tabDemograficos.TabIndex = 1;
-            this.tabDemograficos.Text = "Demográficos";
-            // 
-            // pnlDemograficosContainer
-            // 
+            this.tblGridDedos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 32F));
+            this.tblGridDedos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 32F));
+            this.tblGridDedos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 36F));
+            this.tblGridDedos.SetColumnSpan(this.pnlBlocoSlapEsq, 2);
+            this.tblGridDedos.SetColumnSpan(this.pnlBlocoSlapDir, 2);
+            this.tblGridDedos.Size = new System.Drawing.Size(1094, 514);
+
+            // pnlImp_f1
+            this.pnlImp_f1.BackColor = System.Drawing.Color.White;
+            this.pnlImp_f1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlImp_f1.Controls.Add(this.picImp_f1);
+            this.pnlImp_f1.Controls.Add(this.pnlBar_f1);
+            this.pnlImp_f1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlImp_f1.Margin = new System.Windows.Forms.Padding(1);
+            this.pnlImp_f1.Name = "pnlImp_f1";
+            this.pnlImp_f1.Tag = "f1";
+            this.picImp_f1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picImp_f1.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.picImp_f1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picImp_f1.Name = "picImp_f1";
+            this.picImp_f1.Tag = "f1";
+            this.picImp_f1.Paint += new System.Windows.Forms.PaintEventHandler(this.picImpRolada_Paint);
+            this.picImp_f1.MouseClick += new System.Windows.Forms.MouseEventHandler(this.picImpRolada_MouseClick);
+            this.picImp_f1.DoubleClick += new System.EventHandler(this.picImpRolada_DoubleClick);
+            this.pnlBar_f1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_f1.Controls.Add(this.chkImp_f1);
+            this.pnlBar_f1.Controls.Add(this.cmbPadrao_f1);
+            this.pnlBar_f1.Controls.Add(this.lblQ_f1);
+            this.pnlBar_f1.Controls.Add(this.lblM_f1);
+            this.pnlBar_f1.Controls.Add(this.lblStatus_f1);
+            this.pnlBar_f1.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlBar_f1.Name = "pnlBar_f1";
+            this.pnlBar_f1.Size = new System.Drawing.Size(214, 21);
+            this.pnlBar_f1.Tag = "f1";
+            this.chkImp_f1.AutoSize = true;
+            this.chkImp_f1.Checked = true;
+            this.chkImp_f1.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_f1.Font = new System.Drawing.Font("Segoe UI", 6.8F, System.Drawing.FontStyle.Bold);
+            this.chkImp_f1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_f1.Location = new System.Drawing.Point(2, 3);
+            this.chkImp_f1.Name = "chkImp_f1";
+            this.chkImp_f1.Tag = "f1";
+            this.chkImp_f1.Text = "f1";
+            this.chkImp_f1.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_f1.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_f1.Font = new System.Drawing.Font("Segoe UI", 6.5F);
+            this.cmbPadrao_f1.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_f1.Location = new System.Drawing.Point(38, 1);
+            this.cmbPadrao_f1.Name = "cmbPadrao_f1";
+            this.cmbPadrao_f1.SelectedIndex = 0;
+            this.cmbPadrao_f1.Size = new System.Drawing.Size(34, 18);
+            this.cmbPadrao_f1.Tag = "f1";
+            this.cmbPadrao_f1.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_f1.AutoSize = true;
+            this.lblQ_f1.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblQ_f1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_f1.Location = new System.Drawing.Point(75, 4);
+            this.lblQ_f1.Name = "lblQ_f1";
+            this.lblQ_f1.Text = "Q: 216";
+            this.lblM_f1.AutoSize = true;
+            this.lblM_f1.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblM_f1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_f1.Location = new System.Drawing.Point(116, 4);
+            this.lblM_f1.Name = "lblM_f1";
+            this.lblM_f1.Text = "M: 200";
+            this.lblStatus_f1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_f1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_f1.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_f1.Font = new System.Drawing.Font("Segoe UI", 6.5F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_f1.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_f1.Location = new System.Drawing.Point(184, 2);
+            this.lblStatus_f1.Name = "lblStatus_f1";
+            this.lblStatus_f1.Size = new System.Drawing.Size(28, 16);
+            this.lblStatus_f1.Tag = "f1";
+            this.lblStatus_f1.Text = "OK";
+            this.lblStatus_f1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_f1.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlImp_f2
+            this.pnlImp_f2.BackColor = System.Drawing.Color.White;
+            this.pnlImp_f2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlImp_f2.Controls.Add(this.picImp_f2);
+            this.pnlImp_f2.Controls.Add(this.pnlBar_f2);
+            this.pnlImp_f2.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlImp_f2.Margin = new System.Windows.Forms.Padding(1);
+            this.pnlImp_f2.Name = "pnlImp_f2";
+            this.pnlImp_f2.Tag = "f2";
+            this.picImp_f2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picImp_f2.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.picImp_f2.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picImp_f2.Name = "picImp_f2";
+            this.picImp_f2.Tag = "f2";
+            this.picImp_f2.Paint += new System.Windows.Forms.PaintEventHandler(this.picImpRolada_Paint);
+            this.picImp_f2.MouseClick += new System.Windows.Forms.MouseEventHandler(this.picImpRolada_MouseClick);
+            this.picImp_f2.DoubleClick += new System.EventHandler(this.picImpRolada_DoubleClick);
+            this.pnlBar_f2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_f2.Controls.Add(this.chkImp_f2);
+            this.pnlBar_f2.Controls.Add(this.cmbPadrao_f2);
+            this.pnlBar_f2.Controls.Add(this.lblQ_f2);
+            this.pnlBar_f2.Controls.Add(this.lblM_f2);
+            this.pnlBar_f2.Controls.Add(this.lblStatus_f2);
+            this.pnlBar_f2.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlBar_f2.Name = "pnlBar_f2";
+            this.pnlBar_f2.Size = new System.Drawing.Size(214, 21);
+            this.pnlBar_f2.Tag = "f2";
+            this.chkImp_f2.AutoSize = true;
+            this.chkImp_f2.Checked = true;
+            this.chkImp_f2.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_f2.Font = new System.Drawing.Font("Segoe UI", 6.8F, System.Drawing.FontStyle.Bold);
+            this.chkImp_f2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_f2.Location = new System.Drawing.Point(2, 3);
+            this.chkImp_f2.Name = "chkImp_f2";
+            this.chkImp_f2.Tag = "f2";
+            this.chkImp_f2.Text = "f2";
+            this.chkImp_f2.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_f2.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_f2.Font = new System.Drawing.Font("Segoe UI", 6.5F);
+            this.cmbPadrao_f2.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_f2.Location = new System.Drawing.Point(38, 1);
+            this.cmbPadrao_f2.Name = "cmbPadrao_f2";
+            this.cmbPadrao_f2.SelectedIndex = 0;
+            this.cmbPadrao_f2.Size = new System.Drawing.Size(34, 18);
+            this.cmbPadrao_f2.Tag = "f2";
+            this.cmbPadrao_f2.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_f2.AutoSize = true;
+            this.lblQ_f2.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblQ_f2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_f2.Location = new System.Drawing.Point(75, 4);
+            this.lblQ_f2.Name = "lblQ_f2";
+            this.lblQ_f2.Text = "Q: 198";
+            this.lblM_f2.AutoSize = true;
+            this.lblM_f2.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblM_f2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_f2.Location = new System.Drawing.Point(116, 4);
+            this.lblM_f2.Name = "lblM_f2";
+            this.lblM_f2.Text = "M: 123";
+            this.lblStatus_f2.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_f2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_f2.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_f2.Font = new System.Drawing.Font("Segoe UI", 6.5F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_f2.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_f2.Location = new System.Drawing.Point(184, 2);
+            this.lblStatus_f2.Name = "lblStatus_f2";
+            this.lblStatus_f2.Size = new System.Drawing.Size(28, 16);
+            this.lblStatus_f2.Tag = "f2";
+            this.lblStatus_f2.Text = "OK";
+            this.lblStatus_f2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_f2.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlImp_f3
+            this.pnlImp_f3.BackColor = System.Drawing.Color.White;
+            this.pnlImp_f3.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlImp_f3.Controls.Add(this.picImp_f3);
+            this.pnlImp_f3.Controls.Add(this.pnlBar_f3);
+            this.pnlImp_f3.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlImp_f3.Margin = new System.Windows.Forms.Padding(1);
+            this.pnlImp_f3.Name = "pnlImp_f3";
+            this.pnlImp_f3.Tag = "f3";
+            this.picImp_f3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picImp_f3.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.picImp_f3.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picImp_f3.Name = "picImp_f3";
+            this.picImp_f3.Tag = "f3";
+            this.picImp_f3.Paint += new System.Windows.Forms.PaintEventHandler(this.picImpRolada_Paint);
+            this.picImp_f3.MouseClick += new System.Windows.Forms.MouseEventHandler(this.picImpRolada_MouseClick);
+            this.picImp_f3.DoubleClick += new System.EventHandler(this.picImpRolada_DoubleClick);
+            this.pnlBar_f3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_f3.Controls.Add(this.chkImp_f3);
+            this.pnlBar_f3.Controls.Add(this.cmbPadrao_f3);
+            this.pnlBar_f3.Controls.Add(this.lblQ_f3);
+            this.pnlBar_f3.Controls.Add(this.lblM_f3);
+            this.pnlBar_f3.Controls.Add(this.lblStatus_f3);
+            this.pnlBar_f3.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlBar_f3.Name = "pnlBar_f3";
+            this.pnlBar_f3.Size = new System.Drawing.Size(214, 21);
+            this.pnlBar_f3.Tag = "f3";
+            this.chkImp_f3.AutoSize = true;
+            this.chkImp_f3.Checked = true;
+            this.chkImp_f3.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_f3.Font = new System.Drawing.Font("Segoe UI", 6.8F, System.Drawing.FontStyle.Bold);
+            this.chkImp_f3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_f3.Location = new System.Drawing.Point(2, 3);
+            this.chkImp_f3.Name = "chkImp_f3";
+            this.chkImp_f3.Tag = "f3";
+            this.chkImp_f3.Text = "f3";
+            this.chkImp_f3.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_f3.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_f3.Font = new System.Drawing.Font("Segoe UI", 6.5F);
+            this.cmbPadrao_f3.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_f3.Location = new System.Drawing.Point(38, 1);
+            this.cmbPadrao_f3.Name = "cmbPadrao_f3";
+            this.cmbPadrao_f3.SelectedIndex = 1;
+            this.cmbPadrao_f3.Size = new System.Drawing.Size(34, 18);
+            this.cmbPadrao_f3.Tag = "f3";
+            this.cmbPadrao_f3.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_f3.AutoSize = true;
+            this.lblQ_f3.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblQ_f3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_f3.Location = new System.Drawing.Point(75, 4);
+            this.lblQ_f3.Name = "lblQ_f3";
+            this.lblQ_f3.Text = "Q: 200";
+            this.lblM_f3.AutoSize = true;
+            this.lblM_f3.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblM_f3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_f3.Location = new System.Drawing.Point(116, 4);
+            this.lblM_f3.Name = "lblM_f3";
+            this.lblM_f3.Text = "M: 145";
+            this.lblStatus_f3.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_f3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_f3.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_f3.Font = new System.Drawing.Font("Segoe UI", 6.5F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_f3.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_f3.Location = new System.Drawing.Point(184, 2);
+            this.lblStatus_f3.Name = "lblStatus_f3";
+            this.lblStatus_f3.Size = new System.Drawing.Size(28, 16);
+            this.lblStatus_f3.Tag = "f3";
+            this.lblStatus_f3.Text = "OK";
+            this.lblStatus_f3.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_f3.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlImp_f4
+            this.pnlImp_f4.BackColor = System.Drawing.Color.White;
+            this.pnlImp_f4.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlImp_f4.Controls.Add(this.picImp_f4);
+            this.pnlImp_f4.Controls.Add(this.pnlBar_f4);
+            this.pnlImp_f4.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlImp_f4.Margin = new System.Windows.Forms.Padding(1);
+            this.pnlImp_f4.Name = "pnlImp_f4";
+            this.pnlImp_f4.Tag = "f4";
+            this.picImp_f4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picImp_f4.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.picImp_f4.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picImp_f4.Name = "picImp_f4";
+            this.picImp_f4.Tag = "f4";
+            this.picImp_f4.Paint += new System.Windows.Forms.PaintEventHandler(this.picImpRolada_Paint);
+            this.picImp_f4.MouseClick += new System.Windows.Forms.MouseEventHandler(this.picImpRolada_MouseClick);
+            this.picImp_f4.DoubleClick += new System.EventHandler(this.picImpRolada_DoubleClick);
+            this.pnlBar_f4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_f4.Controls.Add(this.chkImp_f4);
+            this.pnlBar_f4.Controls.Add(this.cmbPadrao_f4);
+            this.pnlBar_f4.Controls.Add(this.lblQ_f4);
+            this.pnlBar_f4.Controls.Add(this.lblM_f4);
+            this.pnlBar_f4.Controls.Add(this.lblStatus_f4);
+            this.pnlBar_f4.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlBar_f4.Name = "pnlBar_f4";
+            this.pnlBar_f4.Size = new System.Drawing.Size(214, 21);
+            this.pnlBar_f4.Tag = "f4";
+            this.chkImp_f4.AutoSize = true;
+            this.chkImp_f4.Checked = true;
+            this.chkImp_f4.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_f4.Font = new System.Drawing.Font("Segoe UI", 6.8F, System.Drawing.FontStyle.Bold);
+            this.chkImp_f4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_f4.Location = new System.Drawing.Point(2, 3);
+            this.chkImp_f4.Name = "chkImp_f4";
+            this.chkImp_f4.Tag = "f4";
+            this.chkImp_f4.Text = "f4";
+            this.chkImp_f4.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_f4.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_f4.Font = new System.Drawing.Font("Segoe UI", 6.5F);
+            this.cmbPadrao_f4.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_f4.Location = new System.Drawing.Point(38, 1);
+            this.cmbPadrao_f4.Name = "cmbPadrao_f4";
+            this.cmbPadrao_f4.SelectedIndex = 0;
+            this.cmbPadrao_f4.Size = new System.Drawing.Size(34, 18);
+            this.cmbPadrao_f4.Tag = "f4";
+            this.cmbPadrao_f4.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_f4.AutoSize = true;
+            this.lblQ_f4.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblQ_f4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_f4.Location = new System.Drawing.Point(75, 4);
+            this.lblQ_f4.Name = "lblQ_f4";
+            this.lblQ_f4.Text = "Q: 193";
+            this.lblM_f4.AutoSize = true;
+            this.lblM_f4.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblM_f4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_f4.Location = new System.Drawing.Point(116, 4);
+            this.lblM_f4.Name = "lblM_f4";
+            this.lblM_f4.Text = "M: 153";
+            this.lblStatus_f4.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_f4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_f4.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_f4.Font = new System.Drawing.Font("Segoe UI", 6.5F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_f4.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_f4.Location = new System.Drawing.Point(184, 2);
+            this.lblStatus_f4.Name = "lblStatus_f4";
+            this.lblStatus_f4.Size = new System.Drawing.Size(28, 16);
+            this.lblStatus_f4.Tag = "f4";
+            this.lblStatus_f4.Text = "OK";
+            this.lblStatus_f4.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_f4.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlImp_f5
+            this.pnlImp_f5.BackColor = System.Drawing.Color.White;
+            this.pnlImp_f5.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlImp_f5.Controls.Add(this.picImp_f5);
+            this.pnlImp_f5.Controls.Add(this.pnlBar_f5);
+            this.pnlImp_f5.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlImp_f5.Margin = new System.Windows.Forms.Padding(1);
+            this.pnlImp_f5.Name = "pnlImp_f5";
+            this.pnlImp_f5.Tag = "f5";
+            this.picImp_f5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picImp_f5.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.picImp_f5.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picImp_f5.Name = "picImp_f5";
+            this.picImp_f5.Tag = "f5";
+            this.picImp_f5.Paint += new System.Windows.Forms.PaintEventHandler(this.picImpRolada_Paint);
+            this.picImp_f5.MouseClick += new System.Windows.Forms.MouseEventHandler(this.picImpRolada_MouseClick);
+            this.picImp_f5.DoubleClick += new System.EventHandler(this.picImpRolada_DoubleClick);
+            this.pnlBar_f5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_f5.Controls.Add(this.chkImp_f5);
+            this.pnlBar_f5.Controls.Add(this.cmbPadrao_f5);
+            this.pnlBar_f5.Controls.Add(this.lblQ_f5);
+            this.pnlBar_f5.Controls.Add(this.lblM_f5);
+            this.pnlBar_f5.Controls.Add(this.lblStatus_f5);
+            this.pnlBar_f5.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlBar_f5.Name = "pnlBar_f5";
+            this.pnlBar_f5.Size = new System.Drawing.Size(214, 21);
+            this.pnlBar_f5.Tag = "f5";
+            this.chkImp_f5.AutoSize = true;
+            this.chkImp_f5.Checked = true;
+            this.chkImp_f5.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_f5.Font = new System.Drawing.Font("Segoe UI", 6.8F, System.Drawing.FontStyle.Bold);
+            this.chkImp_f5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_f5.Location = new System.Drawing.Point(2, 3);
+            this.chkImp_f5.Name = "chkImp_f5";
+            this.chkImp_f5.Tag = "f5";
+            this.chkImp_f5.Text = "f5";
+            this.chkImp_f5.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_f5.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_f5.Font = new System.Drawing.Font("Segoe UI", 6.5F);
+            this.cmbPadrao_f5.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_f5.Location = new System.Drawing.Point(38, 1);
+            this.cmbPadrao_f5.Name = "cmbPadrao_f5";
+            this.cmbPadrao_f5.SelectedIndex = 0;
+            this.cmbPadrao_f5.Size = new System.Drawing.Size(34, 18);
+            this.cmbPadrao_f5.Tag = "f5";
+            this.cmbPadrao_f5.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_f5.AutoSize = true;
+            this.lblQ_f5.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblQ_f5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_f5.Location = new System.Drawing.Point(75, 4);
+            this.lblQ_f5.Name = "lblQ_f5";
+            this.lblQ_f5.Text = "Q: 104";
+            this.lblM_f5.AutoSize = true;
+            this.lblM_f5.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblM_f5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_f5.Location = new System.Drawing.Point(116, 4);
+            this.lblM_f5.Name = "lblM_f5";
+            this.lblM_f5.Text = "M: 96";
+            this.lblStatus_f5.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_f5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_f5.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_f5.Font = new System.Drawing.Font("Segoe UI", 6.5F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_f5.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_f5.Location = new System.Drawing.Point(184, 2);
+            this.lblStatus_f5.Name = "lblStatus_f5";
+            this.lblStatus_f5.Size = new System.Drawing.Size(28, 16);
+            this.lblStatus_f5.Tag = "f5";
+            this.lblStatus_f5.Text = "OK";
+            this.lblStatus_f5.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_f5.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlImp_f6
+            this.pnlImp_f6.BackColor = System.Drawing.Color.White;
+            this.pnlImp_f6.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlImp_f6.Controls.Add(this.picImp_f6);
+            this.pnlImp_f6.Controls.Add(this.pnlBar_f6);
+            this.pnlImp_f6.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlImp_f6.Margin = new System.Windows.Forms.Padding(1);
+            this.pnlImp_f6.Name = "pnlImp_f6";
+            this.pnlImp_f6.Tag = "f6";
+            this.picImp_f6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picImp_f6.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.picImp_f6.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picImp_f6.Name = "picImp_f6";
+            this.picImp_f6.Tag = "f6";
+            this.picImp_f6.Paint += new System.Windows.Forms.PaintEventHandler(this.picImpRolada_Paint);
+            this.picImp_f6.MouseClick += new System.Windows.Forms.MouseEventHandler(this.picImpRolada_MouseClick);
+            this.picImp_f6.DoubleClick += new System.EventHandler(this.picImpRolada_DoubleClick);
+            this.pnlBar_f6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_f6.Controls.Add(this.chkImp_f6);
+            this.pnlBar_f6.Controls.Add(this.cmbPadrao_f6);
+            this.pnlBar_f6.Controls.Add(this.lblQ_f6);
+            this.pnlBar_f6.Controls.Add(this.lblM_f6);
+            this.pnlBar_f6.Controls.Add(this.lblStatus_f6);
+            this.pnlBar_f6.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlBar_f6.Name = "pnlBar_f6";
+            this.pnlBar_f6.Size = new System.Drawing.Size(214, 21);
+            this.pnlBar_f6.Tag = "f6";
+            this.chkImp_f6.AutoSize = true;
+            this.chkImp_f6.Checked = true;
+            this.chkImp_f6.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_f6.Font = new System.Drawing.Font("Segoe UI", 6.8F, System.Drawing.FontStyle.Bold);
+            this.chkImp_f6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_f6.Location = new System.Drawing.Point(2, 3);
+            this.chkImp_f6.Name = "chkImp_f6";
+            this.chkImp_f6.Tag = "f6";
+            this.chkImp_f6.Text = "f6";
+            this.chkImp_f6.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_f6.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_f6.Font = new System.Drawing.Font("Segoe UI", 6.5F);
+            this.cmbPadrao_f6.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_f6.Location = new System.Drawing.Point(38, 1);
+            this.cmbPadrao_f6.Name = "cmbPadrao_f6";
+            this.cmbPadrao_f6.SelectedIndex = 0;
+            this.cmbPadrao_f6.Size = new System.Drawing.Size(34, 18);
+            this.cmbPadrao_f6.Tag = "f6";
+            this.cmbPadrao_f6.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_f6.AutoSize = true;
+            this.lblQ_f6.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblQ_f6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_f6.Location = new System.Drawing.Point(75, 4);
+            this.lblQ_f6.Name = "lblQ_f6";
+            this.lblQ_f6.Text = "Q: 203";
+            this.lblM_f6.AutoSize = true;
+            this.lblM_f6.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblM_f6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_f6.Location = new System.Drawing.Point(116, 4);
+            this.lblM_f6.Name = "lblM_f6";
+            this.lblM_f6.Text = "M: 214";
+            this.lblStatus_f6.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_f6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_f6.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_f6.Font = new System.Drawing.Font("Segoe UI", 6.5F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_f6.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_f6.Location = new System.Drawing.Point(184, 2);
+            this.lblStatus_f6.Name = "lblStatus_f6";
+            this.lblStatus_f6.Size = new System.Drawing.Size(28, 16);
+            this.lblStatus_f6.Tag = "f6";
+            this.lblStatus_f6.Text = "OK";
+            this.lblStatus_f6.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_f6.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlImp_f7
+            this.pnlImp_f7.BackColor = System.Drawing.Color.White;
+            this.pnlImp_f7.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlImp_f7.Controls.Add(this.picImp_f7);
+            this.pnlImp_f7.Controls.Add(this.pnlBar_f7);
+            this.pnlImp_f7.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlImp_f7.Margin = new System.Windows.Forms.Padding(1);
+            this.pnlImp_f7.Name = "pnlImp_f7";
+            this.pnlImp_f7.Tag = "f7";
+            this.picImp_f7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picImp_f7.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.picImp_f7.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picImp_f7.Name = "picImp_f7";
+            this.picImp_f7.Tag = "f7";
+            this.picImp_f7.Paint += new System.Windows.Forms.PaintEventHandler(this.picImpRolada_Paint);
+            this.picImp_f7.MouseClick += new System.Windows.Forms.MouseEventHandler(this.picImpRolada_MouseClick);
+            this.picImp_f7.DoubleClick += new System.EventHandler(this.picImpRolada_DoubleClick);
+            this.pnlBar_f7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_f7.Controls.Add(this.chkImp_f7);
+            this.pnlBar_f7.Controls.Add(this.cmbPadrao_f7);
+            this.pnlBar_f7.Controls.Add(this.lblQ_f7);
+            this.pnlBar_f7.Controls.Add(this.lblM_f7);
+            this.pnlBar_f7.Controls.Add(this.lblStatus_f7);
+            this.pnlBar_f7.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlBar_f7.Name = "pnlBar_f7";
+            this.pnlBar_f7.Size = new System.Drawing.Size(214, 21);
+            this.pnlBar_f7.Tag = "f7";
+            this.chkImp_f7.AutoSize = true;
+            this.chkImp_f7.Checked = true;
+            this.chkImp_f7.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_f7.Font = new System.Drawing.Font("Segoe UI", 6.8F, System.Drawing.FontStyle.Bold);
+            this.chkImp_f7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_f7.Location = new System.Drawing.Point(2, 3);
+            this.chkImp_f7.Name = "chkImp_f7";
+            this.chkImp_f7.Tag = "f7";
+            this.chkImp_f7.Text = "f7";
+            this.chkImp_f7.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_f7.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_f7.Font = new System.Drawing.Font("Segoe UI", 6.5F);
+            this.cmbPadrao_f7.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_f7.Location = new System.Drawing.Point(38, 1);
+            this.cmbPadrao_f7.Name = "cmbPadrao_f7";
+            this.cmbPadrao_f7.SelectedIndex = 1;
+            this.cmbPadrao_f7.Size = new System.Drawing.Size(34, 18);
+            this.cmbPadrao_f7.Tag = "f7";
+            this.cmbPadrao_f7.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_f7.AutoSize = true;
+            this.lblQ_f7.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblQ_f7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_f7.Location = new System.Drawing.Point(75, 4);
+            this.lblQ_f7.Name = "lblQ_f7";
+            this.lblQ_f7.Text = "Q: 177";
+            this.lblM_f7.AutoSize = true;
+            this.lblM_f7.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblM_f7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_f7.Location = new System.Drawing.Point(116, 4);
+            this.lblM_f7.Name = "lblM_f7";
+            this.lblM_f7.Text = "M: 126";
+            this.lblStatus_f7.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_f7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_f7.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_f7.Font = new System.Drawing.Font("Segoe UI", 6.5F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_f7.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_f7.Location = new System.Drawing.Point(184, 2);
+            this.lblStatus_f7.Name = "lblStatus_f7";
+            this.lblStatus_f7.Size = new System.Drawing.Size(28, 16);
+            this.lblStatus_f7.Tag = "f7";
+            this.lblStatus_f7.Text = "OK";
+            this.lblStatus_f7.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_f7.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlImp_f8
+            this.pnlImp_f8.BackColor = System.Drawing.Color.White;
+            this.pnlImp_f8.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlImp_f8.Controls.Add(this.picImp_f8);
+            this.pnlImp_f8.Controls.Add(this.pnlBar_f8);
+            this.pnlImp_f8.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlImp_f8.Margin = new System.Windows.Forms.Padding(1);
+            this.pnlImp_f8.Name = "pnlImp_f8";
+            this.pnlImp_f8.Tag = "f8";
+            this.picImp_f8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picImp_f8.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.picImp_f8.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picImp_f8.Name = "picImp_f8";
+            this.picImp_f8.Tag = "f8";
+            this.picImp_f8.Paint += new System.Windows.Forms.PaintEventHandler(this.picImpRolada_Paint);
+            this.picImp_f8.MouseClick += new System.Windows.Forms.MouseEventHandler(this.picImpRolada_MouseClick);
+            this.picImp_f8.DoubleClick += new System.EventHandler(this.picImpRolada_DoubleClick);
+            this.pnlBar_f8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_f8.Controls.Add(this.chkImp_f8);
+            this.pnlBar_f8.Controls.Add(this.cmbPadrao_f8);
+            this.pnlBar_f8.Controls.Add(this.lblQ_f8);
+            this.pnlBar_f8.Controls.Add(this.lblM_f8);
+            this.pnlBar_f8.Controls.Add(this.lblStatus_f8);
+            this.pnlBar_f8.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlBar_f8.Name = "pnlBar_f8";
+            this.pnlBar_f8.Size = new System.Drawing.Size(214, 21);
+            this.pnlBar_f8.Tag = "f8";
+            this.chkImp_f8.AutoSize = true;
+            this.chkImp_f8.Checked = true;
+            this.chkImp_f8.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_f8.Font = new System.Drawing.Font("Segoe UI", 6.8F, System.Drawing.FontStyle.Bold);
+            this.chkImp_f8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_f8.Location = new System.Drawing.Point(2, 3);
+            this.chkImp_f8.Name = "chkImp_f8";
+            this.chkImp_f8.Tag = "f8";
+            this.chkImp_f8.Text = "f8";
+            this.chkImp_f8.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_f8.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_f8.Font = new System.Drawing.Font("Segoe UI", 6.5F);
+            this.cmbPadrao_f8.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_f8.Location = new System.Drawing.Point(38, 1);
+            this.cmbPadrao_f8.Name = "cmbPadrao_f8";
+            this.cmbPadrao_f8.SelectedIndex = 2;
+            this.cmbPadrao_f8.Size = new System.Drawing.Size(34, 18);
+            this.cmbPadrao_f8.Tag = "f8";
+            this.cmbPadrao_f8.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_f8.AutoSize = true;
+            this.lblQ_f8.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblQ_f8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_f8.Location = new System.Drawing.Point(75, 4);
+            this.lblQ_f8.Name = "lblQ_f8";
+            this.lblQ_f8.Text = "Q: 186";
+            this.lblM_f8.AutoSize = true;
+            this.lblM_f8.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblM_f8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_f8.Location = new System.Drawing.Point(116, 4);
+            this.lblM_f8.Name = "lblM_f8";
+            this.lblM_f8.Text = "M: 156";
+            this.lblStatus_f8.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_f8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_f8.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_f8.Font = new System.Drawing.Font("Segoe UI", 6.5F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_f8.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_f8.Location = new System.Drawing.Point(184, 2);
+            this.lblStatus_f8.Name = "lblStatus_f8";
+            this.lblStatus_f8.Size = new System.Drawing.Size(28, 16);
+            this.lblStatus_f8.Tag = "f8";
+            this.lblStatus_f8.Text = "OK";
+            this.lblStatus_f8.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_f8.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlImp_f9
+            this.pnlImp_f9.BackColor = System.Drawing.Color.White;
+            this.pnlImp_f9.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlImp_f9.Controls.Add(this.picImp_f9);
+            this.pnlImp_f9.Controls.Add(this.pnlBar_f9);
+            this.pnlImp_f9.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlImp_f9.Margin = new System.Windows.Forms.Padding(1);
+            this.pnlImp_f9.Name = "pnlImp_f9";
+            this.pnlImp_f9.Tag = "f9";
+            this.picImp_f9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picImp_f9.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.picImp_f9.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picImp_f9.Name = "picImp_f9";
+            this.picImp_f9.Tag = "f9";
+            this.picImp_f9.Paint += new System.Windows.Forms.PaintEventHandler(this.picImpRolada_Paint);
+            this.picImp_f9.MouseClick += new System.Windows.Forms.MouseEventHandler(this.picImpRolada_MouseClick);
+            this.picImp_f9.DoubleClick += new System.EventHandler(this.picImpRolada_DoubleClick);
+            this.pnlBar_f9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_f9.Controls.Add(this.chkImp_f9);
+            this.pnlBar_f9.Controls.Add(this.cmbPadrao_f9);
+            this.pnlBar_f9.Controls.Add(this.lblQ_f9);
+            this.pnlBar_f9.Controls.Add(this.lblM_f9);
+            this.pnlBar_f9.Controls.Add(this.lblStatus_f9);
+            this.pnlBar_f9.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlBar_f9.Name = "pnlBar_f9";
+            this.pnlBar_f9.Size = new System.Drawing.Size(214, 21);
+            this.pnlBar_f9.Tag = "f9";
+            this.chkImp_f9.AutoSize = true;
+            this.chkImp_f9.Checked = true;
+            this.chkImp_f9.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_f9.Font = new System.Drawing.Font("Segoe UI", 6.8F, System.Drawing.FontStyle.Bold);
+            this.chkImp_f9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_f9.Location = new System.Drawing.Point(2, 3);
+            this.chkImp_f9.Name = "chkImp_f9";
+            this.chkImp_f9.Tag = "f9";
+            this.chkImp_f9.Text = "f9";
+            this.chkImp_f9.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_f9.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_f9.Font = new System.Drawing.Font("Segoe UI", 6.5F);
+            this.cmbPadrao_f9.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_f9.Location = new System.Drawing.Point(38, 1);
+            this.cmbPadrao_f9.Name = "cmbPadrao_f9";
+            this.cmbPadrao_f9.SelectedIndex = 3;
+            this.cmbPadrao_f9.Size = new System.Drawing.Size(34, 18);
+            this.cmbPadrao_f9.Tag = "f9";
+            this.cmbPadrao_f9.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_f9.AutoSize = true;
+            this.lblQ_f9.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblQ_f9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_f9.Location = new System.Drawing.Point(75, 4);
+            this.lblQ_f9.Name = "lblQ_f9";
+            this.lblQ_f9.Text = "Q: 156";
+            this.lblM_f9.AutoSize = true;
+            this.lblM_f9.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblM_f9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_f9.Location = new System.Drawing.Point(116, 4);
+            this.lblM_f9.Name = "lblM_f9";
+            this.lblM_f9.Text = "M: 151";
+            this.lblStatus_f9.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_f9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_f9.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_f9.Font = new System.Drawing.Font("Segoe UI", 6.5F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_f9.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_f9.Location = new System.Drawing.Point(184, 2);
+            this.lblStatus_f9.Name = "lblStatus_f9";
+            this.lblStatus_f9.Size = new System.Drawing.Size(28, 16);
+            this.lblStatus_f9.Tag = "f9";
+            this.lblStatus_f9.Text = "OK";
+            this.lblStatus_f9.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_f9.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlImp_f10
+            this.pnlImp_f10.BackColor = System.Drawing.Color.White;
+            this.pnlImp_f10.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlImp_f10.Controls.Add(this.picImp_f10);
+            this.pnlImp_f10.Controls.Add(this.pnlBar_f10);
+            this.pnlImp_f10.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlImp_f10.Margin = new System.Windows.Forms.Padding(1);
+            this.pnlImp_f10.Name = "pnlImp_f10";
+            this.pnlImp_f10.Tag = "f10";
+            this.picImp_f10.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picImp_f10.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.picImp_f10.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picImp_f10.Name = "picImp_f10";
+            this.picImp_f10.Tag = "f10";
+            this.picImp_f10.Paint += new System.Windows.Forms.PaintEventHandler(this.picImpRolada_Paint);
+            this.picImp_f10.MouseClick += new System.Windows.Forms.MouseEventHandler(this.picImpRolada_MouseClick);
+            this.picImp_f10.DoubleClick += new System.EventHandler(this.picImpRolada_DoubleClick);
+            this.pnlBar_f10.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_f10.Controls.Add(this.chkImp_f10);
+            this.pnlBar_f10.Controls.Add(this.cmbPadrao_f10);
+            this.pnlBar_f10.Controls.Add(this.lblQ_f10);
+            this.pnlBar_f10.Controls.Add(this.lblM_f10);
+            this.pnlBar_f10.Controls.Add(this.lblStatus_f10);
+            this.pnlBar_f10.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlBar_f10.Name = "pnlBar_f10";
+            this.pnlBar_f10.Size = new System.Drawing.Size(214, 21);
+            this.pnlBar_f10.Tag = "f10";
+            this.chkImp_f10.AutoSize = true;
+            this.chkImp_f10.Checked = true;
+            this.chkImp_f10.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_f10.Font = new System.Drawing.Font("Segoe UI", 6.8F, System.Drawing.FontStyle.Bold);
+            this.chkImp_f10.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_f10.Location = new System.Drawing.Point(2, 3);
+            this.chkImp_f10.Name = "chkImp_f10";
+            this.chkImp_f10.Tag = "f10";
+            this.chkImp_f10.Text = "f10";
+            this.chkImp_f10.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_f10.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_f10.Font = new System.Drawing.Font("Segoe UI", 6.5F);
+            this.cmbPadrao_f10.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_f10.Location = new System.Drawing.Point(38, 1);
+            this.cmbPadrao_f10.Name = "cmbPadrao_f10";
+            this.cmbPadrao_f10.SelectedIndex = 3;
+            this.cmbPadrao_f10.Size = new System.Drawing.Size(34, 18);
+            this.cmbPadrao_f10.Tag = "f10";
+            this.cmbPadrao_f10.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_f10.AutoSize = true;
+            this.lblQ_f10.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblQ_f10.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_f10.Location = new System.Drawing.Point(75, 4);
+            this.lblQ_f10.Name = "lblQ_f10";
+            this.lblQ_f10.Text = "Q: 125";
+            this.lblM_f10.AutoSize = true;
+            this.lblM_f10.Font = new System.Drawing.Font("Segoe UI", 6.6F, System.Drawing.FontStyle.Bold);
+            this.lblM_f10.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_f10.Location = new System.Drawing.Point(116, 4);
+            this.lblM_f10.Name = "lblM_f10";
+            this.lblM_f10.Text = "M: 94";
+            this.lblStatus_f10.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_f10.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_f10.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_f10.Font = new System.Drawing.Font("Segoe UI", 6.5F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_f10.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_f10.Location = new System.Drawing.Point(184, 2);
+            this.lblStatus_f10.Name = "lblStatus_f10";
+            this.lblStatus_f10.Size = new System.Drawing.Size(28, 16);
+            this.lblStatus_f10.Tag = "f10";
+            this.lblStatus_f10.Text = "OK";
+            this.lblStatus_f10.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_f10.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlBlocoSlapEsq
+            this.pnlBlocoSlapEsq.BackColor = System.Drawing.Color.White;
+            this.pnlBlocoSlapEsq.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBlocoSlapEsq.Controls.Add(this.picSlapEsq);
+            this.pnlBlocoSlapEsq.Controls.Add(this.tblSlapEsqBar);
+            this.pnlBlocoSlapEsq.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBlocoSlapEsq.Margin = new System.Windows.Forms.Padding(1);
+            this.pnlBlocoSlapEsq.Name = "pnlBlocoSlapEsq";
+            this.picSlapEsq.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picSlapEsq.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picSlapEsq.Name = "picSlapEsq";
+            this.picSlapEsq.Tag = "SLAP_ESQ";
+            this.picSlapEsq.Paint += new System.Windows.Forms.PaintEventHandler(this.picSlap_Paint);
+            this.picSlapEsq.MouseClick += new System.Windows.Forms.MouseEventHandler(this.picSlap_MouseClick);
+            this.picSlapEsq.DoubleClick += new System.EventHandler(this.picSlap_DoubleClick);
+            this.tblSlapEsqBar.ColumnCount = 4;
+            this.tblSlapEsqBar.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tblSlapEsqBar.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tblSlapEsqBar.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tblSlapEsqBar.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tblSlapEsqBar.Controls.Add(this.pnlBar_s10, 0, 0);
+            this.tblSlapEsqBar.Controls.Add(this.pnlBar_s9, 1, 0);
+            this.tblSlapEsqBar.Controls.Add(this.pnlBar_s8, 2, 0);
+            this.tblSlapEsqBar.Controls.Add(this.pnlBar_s7, 3, 0);
+            this.tblSlapEsqBar.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.tblSlapEsqBar.Name = "tblSlapEsqBar";
+            this.tblSlapEsqBar.RowCount = 1;
+            this.tblSlapEsqBar.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tblSlapEsqBar.Size = new System.Drawing.Size(430, 34);
+
+            // pnlBar_s10
+            this.pnlBar_s10.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(254)))), ((int)(((byte)(243)))), ((int)(((byte)(199)))));
+            this.pnlBar_s10.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBar_s10.Controls.Add(this.chkImp_s10);
+            this.pnlBar_s10.Controls.Add(this.cmbPadrao_s10);
+            this.pnlBar_s10.Controls.Add(this.lblQ_s10);
+            this.pnlBar_s10.Controls.Add(this.lblM_s10);
+            this.pnlBar_s10.Controls.Add(this.lblStatus_s10);
+            this.pnlBar_s10.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBar_s10.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlBar_s10.Name = "pnlBar_s10";
+            this.pnlBar_s10.Size = new System.Drawing.Size(107, 34);
+            this.pnlBar_s10.Tag = "s10";
+            this.chkImp_s10.AutoSize = true;
+            this.chkImp_s10.Checked = true;
+            this.chkImp_s10.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_s10.Font = new System.Drawing.Font("Segoe UI", 6.2F, System.Drawing.FontStyle.Bold);
+            this.chkImp_s10.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_s10.Location = new System.Drawing.Point(2, 1);
+            this.chkImp_s10.Name = "chkImp_s10";
+            this.chkImp_s10.Tag = "s10";
+            this.chkImp_s10.Text = "s10";
+            this.chkImp_s10.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_s10.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_s10.Font = new System.Drawing.Font("Segoe UI", 6F);
+            this.cmbPadrao_s10.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_s10.Location = new System.Drawing.Point(40, 0);
+            this.cmbPadrao_s10.Name = "cmbPadrao_s10";
+            this.cmbPadrao_s10.SelectedIndex = 2;
+            this.cmbPadrao_s10.Size = new System.Drawing.Size(32, 17);
+            this.cmbPadrao_s10.Tag = "s10";
+            this.cmbPadrao_s10.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_s10.AutoSize = true;
+            this.lblQ_s10.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblQ_s10.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(83)))), ((int)(((byte)(9)))));
+            this.lblQ_s10.Location = new System.Drawing.Point(2, 18);
+            this.lblQ_s10.Name = "lblQ_s10";
+            this.lblQ_s10.Text = "Q:62";
+            this.lblM_s10.AutoSize = true;
+            this.lblM_s10.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblM_s10.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_s10.Location = new System.Drawing.Point(38, 18);
+            this.lblM_s10.Name = "lblM_s10";
+            this.lblM_s10.Text = "M:48";
+            this.lblStatus_s10.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_s10.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(217)))), ((int)(((byte)(119)))), ((int)(((byte)(6)))));
+            this.lblStatus_s10.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_s10.Font = new System.Drawing.Font("Segoe UI", 5.8F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_s10.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_s10.Location = new System.Drawing.Point(79, 17);
+            this.lblStatus_s10.Name = "lblStatus_s10";
+            this.lblStatus_s10.Size = new System.Drawing.Size(26, 14);
+            this.lblStatus_s10.Tag = "s10";
+            this.lblStatus_s10.Text = "!";
+            this.lblStatus_s10.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_s10.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlBar_s9
+            this.pnlBar_s9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_s9.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBar_s9.Controls.Add(this.chkImp_s9);
+            this.pnlBar_s9.Controls.Add(this.cmbPadrao_s9);
+            this.pnlBar_s9.Controls.Add(this.lblQ_s9);
+            this.pnlBar_s9.Controls.Add(this.lblM_s9);
+            this.pnlBar_s9.Controls.Add(this.lblStatus_s9);
+            this.pnlBar_s9.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBar_s9.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlBar_s9.Name = "pnlBar_s9";
+            this.pnlBar_s9.Size = new System.Drawing.Size(107, 34);
+            this.pnlBar_s9.Tag = "s9";
+            this.chkImp_s9.AutoSize = true;
+            this.chkImp_s9.Checked = true;
+            this.chkImp_s9.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_s9.Font = new System.Drawing.Font("Segoe UI", 6.2F, System.Drawing.FontStyle.Bold);
+            this.chkImp_s9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_s9.Location = new System.Drawing.Point(2, 1);
+            this.chkImp_s9.Name = "chkImp_s9";
+            this.chkImp_s9.Tag = "s9";
+            this.chkImp_s9.Text = "s9";
+            this.chkImp_s9.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_s9.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_s9.Font = new System.Drawing.Font("Segoe UI", 6F);
+            this.cmbPadrao_s9.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_s9.Location = new System.Drawing.Point(40, 0);
+            this.cmbPadrao_s9.Name = "cmbPadrao_s9";
+            this.cmbPadrao_s9.SelectedIndex = 3;
+            this.cmbPadrao_s9.Size = new System.Drawing.Size(32, 17);
+            this.cmbPadrao_s9.Tag = "s9";
+            this.cmbPadrao_s9.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_s9.AutoSize = true;
+            this.lblQ_s9.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblQ_s9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_s9.Location = new System.Drawing.Point(2, 18);
+            this.lblQ_s9.Name = "lblQ_s9";
+            this.lblQ_s9.Text = "Q:100";
+            this.lblM_s9.AutoSize = true;
+            this.lblM_s9.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblM_s9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_s9.Location = new System.Drawing.Point(38, 18);
+            this.lblM_s9.Name = "lblM_s9";
+            this.lblM_s9.Text = "M:82";
+            this.lblStatus_s9.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_s9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_s9.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_s9.Font = new System.Drawing.Font("Segoe UI", 5.8F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_s9.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_s9.Location = new System.Drawing.Point(79, 17);
+            this.lblStatus_s9.Name = "lblStatus_s9";
+            this.lblStatus_s9.Size = new System.Drawing.Size(26, 14);
+            this.lblStatus_s9.Tag = "s9";
+            this.lblStatus_s9.Text = "OK";
+            this.lblStatus_s9.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_s9.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlBar_s8
+            this.pnlBar_s8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_s8.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBar_s8.Controls.Add(this.chkImp_s8);
+            this.pnlBar_s8.Controls.Add(this.cmbPadrao_s8);
+            this.pnlBar_s8.Controls.Add(this.lblQ_s8);
+            this.pnlBar_s8.Controls.Add(this.lblM_s8);
+            this.pnlBar_s8.Controls.Add(this.lblStatus_s8);
+            this.pnlBar_s8.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBar_s8.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlBar_s8.Name = "pnlBar_s8";
+            this.pnlBar_s8.Size = new System.Drawing.Size(107, 34);
+            this.pnlBar_s8.Tag = "s8";
+            this.chkImp_s8.AutoSize = true;
+            this.chkImp_s8.Checked = true;
+            this.chkImp_s8.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_s8.Font = new System.Drawing.Font("Segoe UI", 6.2F, System.Drawing.FontStyle.Bold);
+            this.chkImp_s8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_s8.Location = new System.Drawing.Point(2, 1);
+            this.chkImp_s8.Name = "chkImp_s8";
+            this.chkImp_s8.Tag = "s8";
+            this.chkImp_s8.Text = "s8";
+            this.chkImp_s8.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_s8.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_s8.Font = new System.Drawing.Font("Segoe UI", 6F);
+            this.cmbPadrao_s8.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_s8.Location = new System.Drawing.Point(40, 0);
+            this.cmbPadrao_s8.Name = "cmbPadrao_s8";
+            this.cmbPadrao_s8.SelectedIndex = 3;
+            this.cmbPadrao_s8.Size = new System.Drawing.Size(32, 17);
+            this.cmbPadrao_s8.Tag = "s8";
+            this.cmbPadrao_s8.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_s8.AutoSize = true;
+            this.lblQ_s8.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblQ_s8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_s8.Location = new System.Drawing.Point(2, 18);
+            this.lblQ_s8.Name = "lblQ_s8";
+            this.lblQ_s8.Text = "Q:118";
+            this.lblM_s8.AutoSize = true;
+            this.lblM_s8.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblM_s8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_s8.Location = new System.Drawing.Point(38, 18);
+            this.lblM_s8.Name = "lblM_s8";
+            this.lblM_s8.Text = "M:81";
+            this.lblStatus_s8.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_s8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_s8.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_s8.Font = new System.Drawing.Font("Segoe UI", 5.8F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_s8.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_s8.Location = new System.Drawing.Point(79, 17);
+            this.lblStatus_s8.Name = "lblStatus_s8";
+            this.lblStatus_s8.Size = new System.Drawing.Size(26, 14);
+            this.lblStatus_s8.Tag = "s8";
+            this.lblStatus_s8.Text = "OK";
+            this.lblStatus_s8.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_s8.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlBar_s7
+            this.pnlBar_s7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_s7.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBar_s7.Controls.Add(this.chkImp_s7);
+            this.pnlBar_s7.Controls.Add(this.cmbPadrao_s7);
+            this.pnlBar_s7.Controls.Add(this.lblQ_s7);
+            this.pnlBar_s7.Controls.Add(this.lblM_s7);
+            this.pnlBar_s7.Controls.Add(this.lblStatus_s7);
+            this.pnlBar_s7.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBar_s7.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlBar_s7.Name = "pnlBar_s7";
+            this.pnlBar_s7.Size = new System.Drawing.Size(107, 34);
+            this.pnlBar_s7.Tag = "s7";
+            this.chkImp_s7.AutoSize = true;
+            this.chkImp_s7.Checked = true;
+            this.chkImp_s7.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_s7.Font = new System.Drawing.Font("Segoe UI", 6.2F, System.Drawing.FontStyle.Bold);
+            this.chkImp_s7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_s7.Location = new System.Drawing.Point(2, 1);
+            this.chkImp_s7.Name = "chkImp_s7";
+            this.chkImp_s7.Tag = "s7";
+            this.chkImp_s7.Text = "s7";
+            this.chkImp_s7.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_s7.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_s7.Font = new System.Drawing.Font("Segoe UI", 6F);
+            this.cmbPadrao_s7.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_s7.Location = new System.Drawing.Point(40, 0);
+            this.cmbPadrao_s7.Name = "cmbPadrao_s7";
+            this.cmbPadrao_s7.SelectedIndex = 1;
+            this.cmbPadrao_s7.Size = new System.Drawing.Size(32, 17);
+            this.cmbPadrao_s7.Tag = "s7";
+            this.cmbPadrao_s7.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_s7.AutoSize = true;
+            this.lblQ_s7.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblQ_s7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_s7.Location = new System.Drawing.Point(2, 18);
+            this.lblQ_s7.Name = "lblQ_s7";
+            this.lblQ_s7.Text = "Q:122";
+            this.lblM_s7.AutoSize = true;
+            this.lblM_s7.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblM_s7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_s7.Location = new System.Drawing.Point(38, 18);
+            this.lblM_s7.Name = "lblM_s7";
+            this.lblM_s7.Text = "M:81";
+            this.lblStatus_s7.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_s7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_s7.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_s7.Font = new System.Drawing.Font("Segoe UI", 5.8F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_s7.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_s7.Location = new System.Drawing.Point(79, 17);
+            this.lblStatus_s7.Name = "lblStatus_s7";
+            this.lblStatus_s7.Size = new System.Drawing.Size(26, 14);
+            this.lblStatus_s7.Tag = "s7";
+            this.lblStatus_s7.Text = "OK";
+            this.lblStatus_s7.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_s7.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlBlocoSlapCentro
+            this.pnlBlocoSlapCentro.BackColor = System.Drawing.Color.White;
+            this.pnlBlocoSlapCentro.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBlocoSlapCentro.Controls.Add(this.picSlapCentro);
+            this.pnlBlocoSlapCentro.Controls.Add(this.tblSlapCentroBar);
+            this.pnlBlocoSlapCentro.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBlocoSlapCentro.Margin = new System.Windows.Forms.Padding(1);
+            this.pnlBlocoSlapCentro.Name = "pnlBlocoSlapCentro";
+            this.picSlapCentro.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picSlapCentro.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picSlapCentro.Name = "picSlapCentro";
+            this.picSlapCentro.Tag = "SLAP_CENTRO";
+            this.picSlapCentro.Paint += new System.Windows.Forms.PaintEventHandler(this.picSlap_Paint);
+            this.picSlapCentro.MouseClick += new System.Windows.Forms.MouseEventHandler(this.picSlap_MouseClick);
+            this.picSlapCentro.DoubleClick += new System.EventHandler(this.picSlap_DoubleClick);
+            this.tblSlapCentroBar.ColumnCount = 2;
+            this.tblSlapCentroBar.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tblSlapCentroBar.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tblSlapCentroBar.Controls.Add(this.pnlBar_s6, 0, 0);
+            this.tblSlapCentroBar.Controls.Add(this.pnlBar_s1, 1, 0);
+            this.tblSlapCentroBar.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.tblSlapCentroBar.Name = "tblSlapCentroBar";
+            this.tblSlapCentroBar.RowCount = 1;
+            this.tblSlapCentroBar.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tblSlapCentroBar.Size = new System.Drawing.Size(214, 34);
+
+            // pnlBar_s6
+            this.pnlBar_s6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_s6.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBar_s6.Controls.Add(this.chkImp_s6);
+            this.pnlBar_s6.Controls.Add(this.cmbPadrao_s6);
+            this.pnlBar_s6.Controls.Add(this.lblQ_s6);
+            this.pnlBar_s6.Controls.Add(this.lblM_s6);
+            this.pnlBar_s6.Controls.Add(this.lblStatus_s6);
+            this.pnlBar_s6.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBar_s6.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlBar_s6.Name = "pnlBar_s6";
+            this.pnlBar_s6.Size = new System.Drawing.Size(107, 34);
+            this.pnlBar_s6.Tag = "s6";
+            this.chkImp_s6.AutoSize = true;
+            this.chkImp_s6.Checked = true;
+            this.chkImp_s6.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_s6.Font = new System.Drawing.Font("Segoe UI", 6.2F, System.Drawing.FontStyle.Bold);
+            this.chkImp_s6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_s6.Location = new System.Drawing.Point(2, 1);
+            this.chkImp_s6.Name = "chkImp_s6";
+            this.chkImp_s6.Tag = "s6";
+            this.chkImp_s6.Text = "s6";
+            this.chkImp_s6.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_s6.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_s6.Font = new System.Drawing.Font("Segoe UI", 6F);
+            this.cmbPadrao_s6.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_s6.Location = new System.Drawing.Point(40, 0);
+            this.cmbPadrao_s6.Name = "cmbPadrao_s6";
+            this.cmbPadrao_s6.SelectedIndex = 0;
+            this.cmbPadrao_s6.Size = new System.Drawing.Size(32, 17);
+            this.cmbPadrao_s6.Tag = "s6";
+            this.cmbPadrao_s6.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_s6.AutoSize = true;
+            this.lblQ_s6.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblQ_s6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_s6.Location = new System.Drawing.Point(2, 18);
+            this.lblQ_s6.Name = "lblQ_s6";
+            this.lblQ_s6.Text = "Q:171";
+            this.lblM_s6.AutoSize = true;
+            this.lblM_s6.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblM_s6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_s6.Location = new System.Drawing.Point(38, 18);
+            this.lblM_s6.Name = "lblM_s6";
+            this.lblM_s6.Text = "M:109";
+            this.lblStatus_s6.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_s6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_s6.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_s6.Font = new System.Drawing.Font("Segoe UI", 5.8F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_s6.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_s6.Location = new System.Drawing.Point(79, 17);
+            this.lblStatus_s6.Name = "lblStatus_s6";
+            this.lblStatus_s6.Size = new System.Drawing.Size(26, 14);
+            this.lblStatus_s6.Tag = "s6";
+            this.lblStatus_s6.Text = "OK";
+            this.lblStatus_s6.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_s6.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlBar_s1
+            this.pnlBar_s1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_s1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBar_s1.Controls.Add(this.chkImp_s1);
+            this.pnlBar_s1.Controls.Add(this.cmbPadrao_s1);
+            this.pnlBar_s1.Controls.Add(this.lblQ_s1);
+            this.pnlBar_s1.Controls.Add(this.lblM_s1);
+            this.pnlBar_s1.Controls.Add(this.lblStatus_s1);
+            this.pnlBar_s1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBar_s1.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlBar_s1.Name = "pnlBar_s1";
+            this.pnlBar_s1.Size = new System.Drawing.Size(107, 34);
+            this.pnlBar_s1.Tag = "s1";
+            this.chkImp_s1.AutoSize = true;
+            this.chkImp_s1.Checked = true;
+            this.chkImp_s1.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_s1.Font = new System.Drawing.Font("Segoe UI", 6.2F, System.Drawing.FontStyle.Bold);
+            this.chkImp_s1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_s1.Location = new System.Drawing.Point(2, 1);
+            this.chkImp_s1.Name = "chkImp_s1";
+            this.chkImp_s1.Tag = "s1";
+            this.chkImp_s1.Text = "s1";
+            this.chkImp_s1.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_s1.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_s1.Font = new System.Drawing.Font("Segoe UI", 6F);
+            this.cmbPadrao_s1.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_s1.Location = new System.Drawing.Point(40, 0);
+            this.cmbPadrao_s1.Name = "cmbPadrao_s1";
+            this.cmbPadrao_s1.SelectedIndex = 4;
+            this.cmbPadrao_s1.Size = new System.Drawing.Size(32, 17);
+            this.cmbPadrao_s1.Tag = "s1";
+            this.cmbPadrao_s1.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_s1.AutoSize = true;
+            this.lblQ_s1.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblQ_s1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_s1.Location = new System.Drawing.Point(2, 18);
+            this.lblQ_s1.Name = "lblQ_s1";
+            this.lblQ_s1.Text = "Q:155";
+            this.lblM_s1.AutoSize = true;
+            this.lblM_s1.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblM_s1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_s1.Location = new System.Drawing.Point(38, 18);
+            this.lblM_s1.Name = "lblM_s1";
+            this.lblM_s1.Text = "M:106";
+            this.lblStatus_s1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_s1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_s1.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_s1.Font = new System.Drawing.Font("Segoe UI", 5.8F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_s1.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_s1.Location = new System.Drawing.Point(79, 17);
+            this.lblStatus_s1.Name = "lblStatus_s1";
+            this.lblStatus_s1.Size = new System.Drawing.Size(26, 14);
+            this.lblStatus_s1.Tag = "s1";
+            this.lblStatus_s1.Text = "OK";
+            this.lblStatus_s1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_s1.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlBlocoSlapDir
+            this.pnlBlocoSlapDir.BackColor = System.Drawing.Color.White;
+            this.pnlBlocoSlapDir.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBlocoSlapDir.Controls.Add(this.picSlapDir);
+            this.pnlBlocoSlapDir.Controls.Add(this.tblSlapDirBar);
+            this.pnlBlocoSlapDir.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBlocoSlapDir.Margin = new System.Windows.Forms.Padding(1);
+            this.pnlBlocoSlapDir.Name = "pnlBlocoSlapDir";
+            this.picSlapDir.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picSlapDir.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picSlapDir.Name = "picSlapDir";
+            this.picSlapDir.Tag = "SLAP_DIR";
+            this.picSlapDir.Paint += new System.Windows.Forms.PaintEventHandler(this.picSlap_Paint);
+            this.picSlapDir.MouseClick += new System.Windows.Forms.MouseEventHandler(this.picSlap_MouseClick);
+            this.picSlapDir.DoubleClick += new System.EventHandler(this.picSlap_DoubleClick);
+            this.tblSlapDirBar.ColumnCount = 4;
+            this.tblSlapDirBar.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tblSlapDirBar.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tblSlapDirBar.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tblSlapDirBar.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tblSlapDirBar.Controls.Add(this.pnlBar_s2, 0, 0);
+            this.tblSlapDirBar.Controls.Add(this.pnlBar_s3, 1, 0);
+            this.tblSlapDirBar.Controls.Add(this.pnlBar_s4, 2, 0);
+            this.tblSlapDirBar.Controls.Add(this.pnlBar_s5, 3, 0);
+            this.tblSlapDirBar.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.tblSlapDirBar.Name = "tblSlapDirBar";
+            this.tblSlapDirBar.RowCount = 1;
+            this.tblSlapDirBar.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tblSlapDirBar.Size = new System.Drawing.Size(430, 34);
+
+            // pnlBar_s2
+            this.pnlBar_s2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_s2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBar_s2.Controls.Add(this.chkImp_s2);
+            this.pnlBar_s2.Controls.Add(this.cmbPadrao_s2);
+            this.pnlBar_s2.Controls.Add(this.lblQ_s2);
+            this.pnlBar_s2.Controls.Add(this.lblM_s2);
+            this.pnlBar_s2.Controls.Add(this.lblStatus_s2);
+            this.pnlBar_s2.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBar_s2.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlBar_s2.Name = "pnlBar_s2";
+            this.pnlBar_s2.Size = new System.Drawing.Size(107, 34);
+            this.pnlBar_s2.Tag = "s2";
+            this.chkImp_s2.AutoSize = true;
+            this.chkImp_s2.Checked = true;
+            this.chkImp_s2.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_s2.Font = new System.Drawing.Font("Segoe UI", 6.2F, System.Drawing.FontStyle.Bold);
+            this.chkImp_s2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_s2.Location = new System.Drawing.Point(2, 1);
+            this.chkImp_s2.Name = "chkImp_s2";
+            this.chkImp_s2.Tag = "s2";
+            this.chkImp_s2.Text = "s2";
+            this.chkImp_s2.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_s2.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_s2.Font = new System.Drawing.Font("Segoe UI", 6F);
+            this.cmbPadrao_s2.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_s2.Location = new System.Drawing.Point(40, 0);
+            this.cmbPadrao_s2.Name = "cmbPadrao_s2";
+            this.cmbPadrao_s2.SelectedIndex = 0;
+            this.cmbPadrao_s2.Size = new System.Drawing.Size(32, 17);
+            this.cmbPadrao_s2.Tag = "s2";
+            this.cmbPadrao_s2.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_s2.AutoSize = true;
+            this.lblQ_s2.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblQ_s2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_s2.Location = new System.Drawing.Point(2, 18);
+            this.lblQ_s2.Name = "lblQ_s2";
+            this.lblQ_s2.Text = "Q:97";
+            this.lblM_s2.AutoSize = true;
+            this.lblM_s2.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblM_s2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_s2.Location = new System.Drawing.Point(38, 18);
+            this.lblM_s2.Name = "lblM_s2";
+            this.lblM_s2.Text = "M:49";
+            this.lblStatus_s2.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_s2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_s2.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_s2.Font = new System.Drawing.Font("Segoe UI", 5.8F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_s2.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_s2.Location = new System.Drawing.Point(79, 17);
+            this.lblStatus_s2.Name = "lblStatus_s2";
+            this.lblStatus_s2.Size = new System.Drawing.Size(26, 14);
+            this.lblStatus_s2.Tag = "s2";
+            this.lblStatus_s2.Text = "OK";
+            this.lblStatus_s2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_s2.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlBar_s3
+            this.pnlBar_s3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(241)))), ((int)(((byte)(247)))));
+            this.pnlBar_s3.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBar_s3.Controls.Add(this.chkImp_s3);
+            this.pnlBar_s3.Controls.Add(this.cmbPadrao_s3);
+            this.pnlBar_s3.Controls.Add(this.lblQ_s3);
+            this.pnlBar_s3.Controls.Add(this.lblM_s3);
+            this.pnlBar_s3.Controls.Add(this.lblStatus_s3);
+            this.pnlBar_s3.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBar_s3.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlBar_s3.Name = "pnlBar_s3";
+            this.pnlBar_s3.Size = new System.Drawing.Size(107, 34);
+            this.pnlBar_s3.Tag = "s3";
+            this.chkImp_s3.AutoSize = true;
+            this.chkImp_s3.Checked = true;
+            this.chkImp_s3.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_s3.Font = new System.Drawing.Font("Segoe UI", 6.2F, System.Drawing.FontStyle.Bold);
+            this.chkImp_s3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_s3.Location = new System.Drawing.Point(2, 1);
+            this.chkImp_s3.Name = "chkImp_s3";
+            this.chkImp_s3.Tag = "s3";
+            this.chkImp_s3.Text = "s3";
+            this.chkImp_s3.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_s3.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_s3.Font = new System.Drawing.Font("Segoe UI", 6F);
+            this.cmbPadrao_s3.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_s3.Location = new System.Drawing.Point(40, 0);
+            this.cmbPadrao_s3.Name = "cmbPadrao_s3";
+            this.cmbPadrao_s3.SelectedIndex = 4;
+            this.cmbPadrao_s3.Size = new System.Drawing.Size(32, 17);
+            this.cmbPadrao_s3.Tag = "s3";
+            this.cmbPadrao_s3.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_s3.AutoSize = true;
+            this.lblQ_s3.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblQ_s3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblQ_s3.Location = new System.Drawing.Point(2, 18);
+            this.lblQ_s3.Name = "lblQ_s3";
+            this.lblQ_s3.Text = "Q:101";
+            this.lblM_s3.AutoSize = true;
+            this.lblM_s3.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblM_s3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_s3.Location = new System.Drawing.Point(38, 18);
+            this.lblM_s3.Name = "lblM_s3";
+            this.lblM_s3.Text = "M:52";
+            this.lblStatus_s3.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_s3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblStatus_s3.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_s3.Font = new System.Drawing.Font("Segoe UI", 5.8F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_s3.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_s3.Location = new System.Drawing.Point(79, 17);
+            this.lblStatus_s3.Name = "lblStatus_s3";
+            this.lblStatus_s3.Size = new System.Drawing.Size(26, 14);
+            this.lblStatus_s3.Tag = "s3";
+            this.lblStatus_s3.Text = "OK";
+            this.lblStatus_s3.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_s3.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlBar_s4
+            this.pnlBar_s4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(254)))), ((int)(((byte)(243)))), ((int)(((byte)(199)))));
+            this.pnlBar_s4.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBar_s4.Controls.Add(this.chkImp_s4);
+            this.pnlBar_s4.Controls.Add(this.cmbPadrao_s4);
+            this.pnlBar_s4.Controls.Add(this.lblQ_s4);
+            this.pnlBar_s4.Controls.Add(this.lblM_s4);
+            this.pnlBar_s4.Controls.Add(this.lblStatus_s4);
+            this.pnlBar_s4.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBar_s4.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlBar_s4.Name = "pnlBar_s4";
+            this.pnlBar_s4.Size = new System.Drawing.Size(107, 34);
+            this.pnlBar_s4.Tag = "s4";
+            this.chkImp_s4.AutoSize = true;
+            this.chkImp_s4.Checked = true;
+            this.chkImp_s4.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_s4.Font = new System.Drawing.Font("Segoe UI", 6.2F, System.Drawing.FontStyle.Bold);
+            this.chkImp_s4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_s4.Location = new System.Drawing.Point(2, 1);
+            this.chkImp_s4.Name = "chkImp_s4";
+            this.chkImp_s4.Tag = "s4";
+            this.chkImp_s4.Text = "s4";
+            this.chkImp_s4.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_s4.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_s4.Font = new System.Drawing.Font("Segoe UI", 6F);
+            this.cmbPadrao_s4.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_s4.Location = new System.Drawing.Point(40, 0);
+            this.cmbPadrao_s4.Name = "cmbPadrao_s4";
+            this.cmbPadrao_s4.SelectedIndex = 0;
+            this.cmbPadrao_s4.Size = new System.Drawing.Size(32, 17);
+            this.cmbPadrao_s4.Tag = "s4";
+            this.cmbPadrao_s4.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_s4.AutoSize = true;
+            this.lblQ_s4.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblQ_s4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(83)))), ((int)(((byte)(9)))));
+            this.lblQ_s4.Location = new System.Drawing.Point(2, 18);
+            this.lblQ_s4.Name = "lblQ_s4";
+            this.lblQ_s4.Text = "Q:69";
+            this.lblM_s4.AutoSize = true;
+            this.lblM_s4.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblM_s4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_s4.Location = new System.Drawing.Point(38, 18);
+            this.lblM_s4.Name = "lblM_s4";
+            this.lblM_s4.Text = "M:53";
+            this.lblStatus_s4.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_s4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(217)))), ((int)(((byte)(119)))), ((int)(((byte)(6)))));
+            this.lblStatus_s4.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_s4.Font = new System.Drawing.Font("Segoe UI", 5.8F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_s4.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_s4.Location = new System.Drawing.Point(79, 17);
+            this.lblStatus_s4.Name = "lblStatus_s4";
+            this.lblStatus_s4.Size = new System.Drawing.Size(26, 14);
+            this.lblStatus_s4.Tag = "s4";
+            this.lblStatus_s4.Text = "!";
+            this.lblStatus_s4.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_s4.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // pnlBar_s5
+            this.pnlBar_s5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(254)))), ((int)(((byte)(243)))), ((int)(((byte)(199)))));
+            this.pnlBar_s5.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBar_s5.Controls.Add(this.chkImp_s5);
+            this.pnlBar_s5.Controls.Add(this.cmbPadrao_s5);
+            this.pnlBar_s5.Controls.Add(this.lblQ_s5);
+            this.pnlBar_s5.Controls.Add(this.lblM_s5);
+            this.pnlBar_s5.Controls.Add(this.lblStatus_s5);
+            this.pnlBar_s5.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBar_s5.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlBar_s5.Name = "pnlBar_s5";
+            this.pnlBar_s5.Size = new System.Drawing.Size(107, 34);
+            this.pnlBar_s5.Tag = "s5";
+            this.chkImp_s5.AutoSize = true;
+            this.chkImp_s5.Checked = true;
+            this.chkImp_s5.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkImp_s5.Font = new System.Drawing.Font("Segoe UI", 6.2F, System.Drawing.FontStyle.Bold);
+            this.chkImp_s5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.chkImp_s5.Location = new System.Drawing.Point(2, 1);
+            this.chkImp_s5.Name = "chkImp_s5";
+            this.chkImp_s5.Tag = "s5";
+            this.chkImp_s5.Text = "s5";
+            this.chkImp_s5.CheckedChanged += new System.EventHandler(this.chkImp_CheckedChanged);
+            this.cmbPadrao_s5.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPadrao_s5.Font = new System.Drawing.Font("Segoe UI", 6F);
+            this.cmbPadrao_s5.Items.AddRange(new object[] { "W", "\\", "/", "/W", "\\W", "A", "L", "R" });
+            this.cmbPadrao_s5.Location = new System.Drawing.Point(40, 0);
+            this.cmbPadrao_s5.Name = "cmbPadrao_s5";
+            this.cmbPadrao_s5.SelectedIndex = 2;
+            this.cmbPadrao_s5.Size = new System.Drawing.Size(32, 17);
+            this.cmbPadrao_s5.Tag = "s5";
+            this.cmbPadrao_s5.SelectedIndexChanged += new System.EventHandler(this.cmbPadrao_SelectedIndexChanged);
+            this.lblQ_s5.AutoSize = true;
+            this.lblQ_s5.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblQ_s5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(83)))), ((int)(((byte)(9)))));
+            this.lblQ_s5.Location = new System.Drawing.Point(2, 18);
+            this.lblQ_s5.Name = "lblQ_s5";
+            this.lblQ_s5.Text = "Q:38";
+            this.lblM_s5.AutoSize = true;
+            this.lblM_s5.Font = new System.Drawing.Font("Segoe UI", 6.1F, System.Drawing.FontStyle.Bold);
+            this.lblM_s5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblM_s5.Location = new System.Drawing.Point(38, 18);
+            this.lblM_s5.Name = "lblM_s5";
+            this.lblM_s5.Text = "M:24";
+            this.lblStatus_s5.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatus_s5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(217)))), ((int)(((byte)(119)))), ((int)(((byte)(6)))));
+            this.lblStatus_s5.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.lblStatus_s5.Font = new System.Drawing.Font("Segoe UI", 5.8F, System.Drawing.FontStyle.Bold);
+            this.lblStatus_s5.ForeColor = System.Drawing.Color.White;
+            this.lblStatus_s5.Location = new System.Drawing.Point(79, 17);
+            this.lblStatus_s5.Name = "lblStatus_s5";
+            this.lblStatus_s5.Size = new System.Drawing.Size(26, 14);
+            this.lblStatus_s5.Tag = "s5";
+            this.lblStatus_s5.Text = "!";
+            this.lblStatus_s5.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblStatus_s5.Click += new System.EventHandler(this.lblStatus_Click);
+
+            // tabPalmares
+            this.tabPalmares.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
+            this.tabPalmares.Controls.Add(this.tblPalmares);
+            this.tabPalmares.Controls.Add(this.lblPalmaresInfo);
+            this.tabPalmares.Name = "tabPalmares";
+            this.tabPalmares.TabIndex = 1;
+            this.tabPalmares.Text = "Impressões Palmares";
+            this.lblPalmaresInfo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblPalmaresInfo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblPalmaresInfo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblPalmaresInfo.Name = "lblPalmaresInfo";
+            this.lblPalmaresInfo.Padding = new System.Windows.Forms.Padding(10, 6, 0, 0);
+            this.lblPalmaresInfo.Size = new System.Drawing.Size(1132, 30);
+            this.lblPalmaresInfo.Text = "Impressões Palmares — Mão Esquerda e Mão Direita (quando capturadas no boletim NIST/Scanner)";
+            this.tblPalmares.ColumnCount = 2;
+            this.tblPalmares.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tblPalmares.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tblPalmares.Controls.Add(this.pnlPalmaEsq, 0, 0);
+            this.tblPalmares.Controls.Add(this.pnlPalmaDir, 1, 0);
+            this.tblPalmares.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tblPalmares.Name = "tblPalmares";
+            this.tblPalmares.Padding = new System.Windows.Forms.Padding(10);
+            this.tblPalmares.RowCount = 1;
+            this.tblPalmares.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+
+            // pnlPalmaEsq
+            this.pnlPalmaEsq.BackColor = System.Drawing.Color.White;
+            this.pnlPalmaEsq.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlPalmaEsq.Controls.Add(this.picPalmaEsq);
+            this.pnlPalmaEsq.Controls.Add(this.lblPalmaEsqTitulo);
+            this.pnlPalmaEsq.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlPalmaEsq.Margin = new System.Windows.Forms.Padding(6);
+            this.pnlPalmaEsq.Name = "pnlPalmaEsq";
+            this.lblPalmaEsqTitulo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblPalmaEsqTitulo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblPalmaEsqTitulo.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblPalmaEsqTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(233)))), ((int)(((byte)(172)))), ((int)(((byte)(0)))));
+            this.lblPalmaEsqTitulo.Name = "lblPalmaEsqTitulo";
+            this.lblPalmaEsqTitulo.Size = new System.Drawing.Size(350, 24);
+            this.lblPalmaEsqTitulo.Text = "  Palma Esquerda (L. Palm)";
+            this.lblPalmaEsqTitulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.picPalmaEsq.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picPalmaEsq.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picPalmaEsq.Name = "picPalmaEsq";
+            this.picPalmaEsq.Tag = "Sem impressão palmar esquerda";
+            this.picPalmaEsq.Paint += new System.Windows.Forms.PaintEventHandler(this.picAuxiliar_Paint);
+
+            // pnlPalmaDir
+            this.pnlPalmaDir.BackColor = System.Drawing.Color.White;
+            this.pnlPalmaDir.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlPalmaDir.Controls.Add(this.picPalmaDir);
+            this.pnlPalmaDir.Controls.Add(this.lblPalmaDirTitulo);
+            this.pnlPalmaDir.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlPalmaDir.Margin = new System.Windows.Forms.Padding(6);
+            this.pnlPalmaDir.Name = "pnlPalmaDir";
+            this.lblPalmaDirTitulo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblPalmaDirTitulo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblPalmaDirTitulo.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblPalmaDirTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(233)))), ((int)(((byte)(172)))), ((int)(((byte)(0)))));
+            this.lblPalmaDirTitulo.Name = "lblPalmaDirTitulo";
+            this.lblPalmaDirTitulo.Size = new System.Drawing.Size(350, 24);
+            this.lblPalmaDirTitulo.Text = "  Palma Direita (R. Palm)";
+            this.lblPalmaDirTitulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.picPalmaDir.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picPalmaDir.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picPalmaDir.Name = "picPalmaDir";
+            this.picPalmaDir.Tag = "Sem impressão palmar direita";
+            this.picPalmaDir.Paint += new System.Windows.Forms.PaintEventHandler(this.picAuxiliar_Paint);
+
+            // tabRostos
+            this.tabRostos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
+            this.tabRostos.Controls.Add(this.tblRostos);
+            this.tabRostos.Controls.Add(this.lblRostosInfo);
+            this.tabRostos.Name = "tabRostos";
+            this.tabRostos.TabIndex = 2;
+            this.tabRostos.Text = "Rostos";
+            this.lblRostosInfo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblRostosInfo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblRostosInfo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblRostosInfo.Name = "lblRostosInfo";
+            this.lblRostosInfo.Padding = new System.Windows.Forms.Padding(10, 6, 0, 0);
+            this.lblRostosInfo.Size = new System.Drawing.Size(1132, 30);
+            this.lblRostosInfo.Text = "Fotografias Faciais — Frontal e Perfis";
+            this.tblRostos.ColumnCount = 3;
+            this.tblRostos.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.33F));
+            this.tblRostos.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.33F));
+            this.tblRostos.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.34F));
+            this.tblRostos.Controls.Add(this.pnlRostoPerfilEsq, 0, 0);
+            this.tblRostos.Controls.Add(this.pnlRostoFrente, 1, 0);
+            this.tblRostos.Controls.Add(this.pnlRostoPerfilDir, 2, 0);
+            this.tblRostos.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tblRostos.Name = "tblRostos";
+            this.tblRostos.Padding = new System.Windows.Forms.Padding(10);
+            this.tblRostos.RowCount = 1;
+            this.tblRostos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+
+            // pnlRostoPerfilEsq
+            this.pnlRostoPerfilEsq.BackColor = System.Drawing.Color.White;
+            this.pnlRostoPerfilEsq.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlRostoPerfilEsq.Controls.Add(this.picRostoPerfilEsq);
+            this.pnlRostoPerfilEsq.Controls.Add(this.lblRostoPerfilEsqTitulo);
+            this.pnlRostoPerfilEsq.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlRostoPerfilEsq.Margin = new System.Windows.Forms.Padding(6);
+            this.pnlRostoPerfilEsq.Name = "pnlRostoPerfilEsq";
+            this.lblRostoPerfilEsqTitulo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblRostoPerfilEsqTitulo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblRostoPerfilEsqTitulo.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblRostoPerfilEsqTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(233)))), ((int)(((byte)(172)))), ((int)(((byte)(0)))));
+            this.lblRostoPerfilEsqTitulo.Name = "lblRostoPerfilEsqTitulo";
+            this.lblRostoPerfilEsqTitulo.Size = new System.Drawing.Size(350, 24);
+            this.lblRostoPerfilEsqTitulo.Text = "  Perfil Esquerdo";
+            this.lblRostoPerfilEsqTitulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.picRostoPerfilEsq.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picRostoPerfilEsq.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picRostoPerfilEsq.Name = "picRostoPerfilEsq";
+            this.picRostoPerfilEsq.Tag = "Sem foto de perfil esquerdo";
+            this.picRostoPerfilEsq.Paint += new System.Windows.Forms.PaintEventHandler(this.picAuxiliar_Paint);
+
+            // pnlRostoFrente
+            this.pnlRostoFrente.BackColor = System.Drawing.Color.White;
+            this.pnlRostoFrente.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlRostoFrente.Controls.Add(this.picRostoFrente);
+            this.pnlRostoFrente.Controls.Add(this.lblRostoFrenteTitulo);
+            this.pnlRostoFrente.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlRostoFrente.Margin = new System.Windows.Forms.Padding(6);
+            this.pnlRostoFrente.Name = "pnlRostoFrente";
+            this.lblRostoFrenteTitulo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblRostoFrenteTitulo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblRostoFrenteTitulo.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblRostoFrenteTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(233)))), ((int)(((byte)(172)))), ((int)(((byte)(0)))));
+            this.lblRostoFrenteTitulo.Name = "lblRostoFrenteTitulo";
+            this.lblRostoFrenteTitulo.Size = new System.Drawing.Size(350, 24);
+            this.lblRostoFrenteTitulo.Text = "  Frontal";
+            this.lblRostoFrenteTitulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.picRostoFrente.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picRostoFrente.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picRostoFrente.Name = "picRostoFrente";
+            this.picRostoFrente.Tag = "Sem fotografia frontal";
+            this.picRostoFrente.Paint += new System.Windows.Forms.PaintEventHandler(this.picAuxiliar_Paint);
+
+            // pnlRostoPerfilDir
+            this.pnlRostoPerfilDir.BackColor = System.Drawing.Color.White;
+            this.pnlRostoPerfilDir.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlRostoPerfilDir.Controls.Add(this.picRostoPerfilDir);
+            this.pnlRostoPerfilDir.Controls.Add(this.lblRostoPerfilDirTitulo);
+            this.pnlRostoPerfilDir.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlRostoPerfilDir.Margin = new System.Windows.Forms.Padding(6);
+            this.pnlRostoPerfilDir.Name = "pnlRostoPerfilDir";
+            this.lblRostoPerfilDirTitulo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblRostoPerfilDirTitulo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblRostoPerfilDirTitulo.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblRostoPerfilDirTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(233)))), ((int)(((byte)(172)))), ((int)(((byte)(0)))));
+            this.lblRostoPerfilDirTitulo.Name = "lblRostoPerfilDirTitulo";
+            this.lblRostoPerfilDirTitulo.Size = new System.Drawing.Size(350, 24);
+            this.lblRostoPerfilDirTitulo.Text = "  Perfil Direito";
+            this.lblRostoPerfilDirTitulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.picRostoPerfilDir.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.picRostoPerfilDir.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.picRostoPerfilDir.Name = "picRostoPerfilDir";
+            this.picRostoPerfilDir.Tag = "Sem foto de perfil direito";
+            this.picRostoPerfilDir.Paint += new System.Windows.Forms.PaintEventHandler(this.picAuxiliar_Paint);
+
+            // tabSimbolos
+            this.tabSimbolos.BackColor = System.Drawing.Color.White;
+            this.tabSimbolos.Controls.Add(this.dgvSimbolos);
+            this.tabSimbolos.Controls.Add(this.lblSimbolosInfo);
+            this.tabSimbolos.Name = "tabSimbolos";
+            this.tabSimbolos.TabIndex = 3;
+            this.tabSimbolos.Text = "Símbolos";
+            this.lblSimbolosInfo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblSimbolosInfo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblSimbolosInfo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblSimbolosInfo.Name = "lblSimbolosInfo";
+            this.lblSimbolosInfo.Padding = new System.Windows.Forms.Padding(10, 6, 0, 0);
+            this.lblSimbolosInfo.Size = new System.Drawing.Size(1132, 30);
+            this.lblSimbolosInfo.Text = "Tatuagens, Cicatrizes e Marcas Particulares (SMT)";
+            this.dgvSimbolos.AllowUserToAddRows = false;
+            this.dgvSimbolos.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvSimbolos.BackgroundColor = System.Drawing.Color.White;
+            this.dgvSimbolos.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvSimbolos.Name = "dgvSimbolos";
+            this.dgvSimbolos.ReadOnly = true;
+            this.dgvSimbolos.RowHeadersVisible = false;
+
+            // tabDescricoes
+            this.tabDescricoes.BackColor = System.Drawing.Color.White;
+            this.tabDescricoes.Controls.Add(this.pnlDemograficosContainer);
+            this.tabDescricoes.Name = "tabDescricoes";
+            this.tabDescricoes.TabIndex = 4;
+            this.tabDescricoes.Text = "Descrições";
             this.pnlDemograficosContainer.AutoScroll = true;
             this.pnlDemograficosContainer.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlDemograficosContainer.Location = new System.Drawing.Point(0, 0);
             this.pnlDemograficosContainer.Name = "pnlDemograficosContainer";
-            this.pnlDemograficosContainer.Padding = new System.Windows.Forms.Padding(20);
-            this.pnlDemograficosContainer.Size = new System.Drawing.Size(1358, 646);
-            this.pnlDemograficosContainer.TabIndex = 0;
-            // 
+
             // tabTipo1
-            // 
             this.tabTipo1.BackColor = System.Drawing.Color.White;
             this.tabTipo1.Controls.Add(this.dgvTipo1);
-            this.tabTipo1.Location = new System.Drawing.Point(4, 26);
             this.tabTipo1.Name = "tabTipo1";
-            this.tabTipo1.Size = new System.Drawing.Size(1358, 646);
-            this.tabTipo1.TabIndex = 2;
+            this.tabTipo1.TabIndex = 5;
             this.tabTipo1.Text = "Tipo 1";
-            // 
-            // dgvTipo1
-            // 
             this.dgvTipo1.AllowUserToAddRows = false;
             this.dgvTipo1.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvTipo1.BackgroundColor = System.Drawing.Color.White;
             this.dgvTipo1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvTipo1.Location = new System.Drawing.Point(0, 0);
             this.dgvTipo1.Name = "dgvTipo1";
             this.dgvTipo1.ReadOnly = true;
             this.dgvTipo1.RowHeadersVisible = false;
-            this.dgvTipo1.Size = new System.Drawing.Size(1358, 646);
-            this.dgvTipo1.TabIndex = 0;
-            // 
-            // pnlBottomActions
-            // 
-            this.pnlBottomActions.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
-            this.pnlBottomActions.Controls.Add(this.btnCancelar);
-            this.pnlBottomActions.Controls.Add(this.btnPausar);
-            this.pnlBottomActions.Controls.Add(this.btnAprovarSalvar);
-            this.pnlBottomActions.Controls.Add(this.chkProximoCaso);
-            this.pnlBottomActions.Controls.Add(this.btnRejeitar);
-            this.pnlBottomActions.Controls.Add(this.btnParametrosPesquisa);
-            this.pnlBottomActions.Controls.Add(this.lblResumoQualidade);
-            this.pnlBottomActions.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlBottomActions.Location = new System.Drawing.Point(0, 720);
-            this.pnlBottomActions.Name = "pnlBottomActions";
-            this.pnlBottomActions.Size = new System.Drawing.Size(1366, 48);
-            this.pnlBottomActions.TabIndex = 1;
-            // 
-            // btnCancelar
-            // 
-            this.btnCancelar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnCancelar.BackColor = System.Drawing.Color.White;
-            this.btnCancelar.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(148)))), ((int)(((byte)(163)))), ((int)(((byte)(184)))));
-            this.btnCancelar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCancelar.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.btnCancelar.Location = new System.Drawing.Point(1255, 9);
-            this.btnCancelar.Name = "btnCancelar";
-            this.btnCancelar.Size = new System.Drawing.Size(95, 30);
-            this.btnCancelar.TabIndex = 0;
-            this.btnCancelar.Text = "Cancelar";
-            this.btnCancelar.UseVisualStyleBackColor = false;
-            this.btnCancelar.Click += new System.EventHandler(this.btnCancelar_Click);
-            // 
-            // btnPausar
-            // 
-            this.btnPausar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnPausar.BackColor = System.Drawing.Color.White;
-            this.btnPausar.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(148)))), ((int)(((byte)(163)))), ((int)(((byte)(184)))));
-            this.btnPausar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnPausar.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.btnPausar.Location = new System.Drawing.Point(1155, 9);
-            this.btnPausar.Name = "btnPausar";
-            this.btnPausar.Size = new System.Drawing.Size(90, 30);
-            this.btnPausar.TabIndex = 1;
-            this.btnPausar.Text = "Pausar";
-            this.btnPausar.UseVisualStyleBackColor = false;
-            this.btnPausar.Click += new System.EventHandler(this.btnPausar_Click);
-            // 
-            // btnAprovarSalvar
-            // 
-            this.btnAprovarSalvar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnAprovarSalvar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(163)))), ((int)(((byte)(74)))));
-            this.btnAprovarSalvar.FlatAppearance.BorderSize = 0;
-            this.btnAprovarSalvar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnAprovarSalvar.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            this.btnAprovarSalvar.ForeColor = System.Drawing.Color.White;
-            this.btnAprovarSalvar.Location = new System.Drawing.Point(1015, 9);
-            this.btnAprovarSalvar.Name = "btnAprovarSalvar";
-            this.btnAprovarSalvar.Size = new System.Drawing.Size(130, 30);
-            this.btnAprovarSalvar.TabIndex = 2;
-            this.btnAprovarSalvar.Text = "Concluir / Salvar";
-            this.btnAprovarSalvar.UseVisualStyleBackColor = false;
-            this.btnAprovarSalvar.Click += new System.EventHandler(this.btnAprovarSalvar_Click);
-            // 
-            // chkProximoCaso
-            // 
-            this.chkProximoCaso.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.chkProximoCaso.AutoSize = true;
-            this.chkProximoCaso.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.chkProximoCaso.Location = new System.Drawing.Point(936, 15);
-            this.chkProximoCaso.Name = "chkProximoCaso";
-            this.chkProximoCaso.Size = new System.Drawing.Size(70, 19);
-            this.chkProximoCaso.TabIndex = 3;
-            this.chkProximoCaso.Text = "Próximo";
-            // 
-            // btnRejeitar
-            // 
-            this.btnRejeitar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnRejeitar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(38)))), ((int)(((byte)(38)))));
-            this.btnRejeitar.FlatAppearance.BorderSize = 0;
-            this.btnRejeitar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRejeitar.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            this.btnRejeitar.ForeColor = System.Drawing.Color.White;
-            this.btnRejeitar.Location = new System.Drawing.Point(837, 9);
-            this.btnRejeitar.Name = "btnRejeitar";
-            this.btnRejeitar.Size = new System.Drawing.Size(85, 30);
-            this.btnRejeitar.TabIndex = 4;
-            this.btnRejeitar.Text = "Rejeitar";
-            this.btnRejeitar.UseVisualStyleBackColor = false;
-            this.btnRejeitar.Click += new System.EventHandler(this.btnRejeitar_Click);
-            // 
-            // btnParametrosPesquisa
-            // 
-            this.btnParametrosPesquisa.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnParametrosPesquisa.BackColor = System.Drawing.Color.White;
-            this.btnParametrosPesquisa.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(148)))), ((int)(((byte)(163)))), ((int)(((byte)(184)))));
-            this.btnParametrosPesquisa.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnParametrosPesquisa.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.btnParametrosPesquisa.Location = new System.Drawing.Point(672, 9);
-            this.btnParametrosPesquisa.Name = "btnParametrosPesquisa";
-            this.btnParametrosPesquisa.Size = new System.Drawing.Size(155, 30);
-            this.btnParametrosPesquisa.TabIndex = 5;
-            this.btnParametrosPesquisa.Text = "Parâmetros de pesquisa";
-            this.btnParametrosPesquisa.UseVisualStyleBackColor = false;
-            this.btnParametrosPesquisa.Click += new System.EventHandler(this.btnParametrosPesquisa_Click);
-            // 
-            // lblResumoQualidade
-            // 
-            this.lblResumoQualidade.AutoSize = true;
-            this.lblResumoQualidade.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblResumoQualidade.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.lblResumoQualidade.Location = new System.Drawing.Point(14, 15);
-            this.lblResumoQualidade.Name = "lblResumoQualidade";
-            this.lblResumoQualidade.Size = new System.Drawing.Size(232, 15);
-            this.lblResumoQualidade.TabIndex = 6;
-            this.lblResumoQualidade.Text = "Controlo de qualidade: impressões da BD";
-            // 
+
+            // tabLigacoes
+            this.tabLigacoes.BackColor = System.Drawing.Color.White;
+            this.tabLigacoes.Controls.Add(this.dgvLigacoes);
+            this.tabLigacoes.Name = "tabLigacoes";
+            this.tabLigacoes.TabIndex = 6;
+            this.tabLigacoes.Text = "Ligações";
+            this.dgvLigacoes.AllowUserToAddRows = false;
+            this.dgvLigacoes.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvLigacoes.BackgroundColor = System.Drawing.Color.White;
+            this.dgvLigacoes.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvLigacoes.Name = "dgvLigacoes";
+            this.dgvLigacoes.ReadOnly = true;
+            this.dgvLigacoes.RowHeadersVisible = false;
+
+            // tabHistoricoFluxo
+            this.tabHistoricoFluxo.BackColor = System.Drawing.Color.White;
+            this.tabHistoricoFluxo.Controls.Add(this.dgvHistoricoFluxo);
+            this.tabHistoricoFluxo.Name = "tabHistoricoFluxo";
+            this.tabHistoricoFluxo.TabIndex = 7;
+            this.tabHistoricoFluxo.Text = "Histórico do Fluxo";
+            this.dgvHistoricoFluxo.AllowUserToAddRows = false;
+            this.dgvHistoricoFluxo.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvHistoricoFluxo.BackgroundColor = System.Drawing.Color.White;
+            this.dgvHistoricoFluxo.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvHistoricoFluxo.Name = "dgvHistoricoFluxo";
+            this.dgvHistoricoFluxo.ReadOnly = true;
+            this.dgvHistoricoFluxo.RowHeadersVisible = false;
+
             // AnalisePericialForm
-            // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1366, 768);
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
+            this.ClientSize = new System.Drawing.Size(1140, 650);
             this.Controls.Add(this.tabAnalise);
             this.Controls.Add(this.pnlBottomActions);
             this.Controls.Add(this.pnlTopBar);
-            this.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+            this.MaximizeBox = false;
+            this.MinimumSize = new System.Drawing.Size(860, 520);
             this.Name = "AnalisePericialForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "SIBINAC — Análise Pericial de Boletim Decadactilar";
-            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
+            this.WindowState = System.Windows.Forms.FormWindowState.Normal;
             this.Load += new System.EventHandler(this.AnalisePericialForm_Load);
+
             this.pnlTopBar.ResumeLayout(false);
             this.pnlTopBar.PerformLayout();
             this.tabAnalise.ResumeLayout(false);
             this.tabImpressoes.ResumeLayout(false);
-            this.pnlEditorIndividual.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.picDedoAmpliado)).EndInit();
-            this.pnlEditorFerramentas.ResumeLayout(false);
-            this.pnlEditorFerramentas.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.numLimiteMinucia)).EndInit();
-            this.pnlEditorTop.ResumeLayout(false);
-            this.pnlEditorTop.PerformLayout();
-            this.tabDemograficos.ResumeLayout(false);
+            this.pnlFerramentasLateral.ResumeLayout(false);
+            this.pnlImpressoesTopo.ResumeLayout(false);
+            this.pnlImpressoesTopo.PerformLayout();
+            this.pnlModoPilha.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picPilhaPreview)).EndInit();
+            this.pnlPilhaControles.ResumeLayout(false);
+            this.tblGridDedos.ResumeLayout(false);
+            this.pnlImp_f1.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f1)).EndInit();
+            this.pnlBar_f1.ResumeLayout(false);
+            this.pnlBar_f1.PerformLayout();
+            this.pnlImp_f2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f2)).EndInit();
+            this.pnlBar_f2.ResumeLayout(false);
+            this.pnlBar_f2.PerformLayout();
+            this.pnlImp_f3.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f3)).EndInit();
+            this.pnlBar_f3.ResumeLayout(false);
+            this.pnlBar_f3.PerformLayout();
+            this.pnlImp_f4.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f4)).EndInit();
+            this.pnlBar_f4.ResumeLayout(false);
+            this.pnlBar_f4.PerformLayout();
+            this.pnlImp_f5.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f5)).EndInit();
+            this.pnlBar_f5.ResumeLayout(false);
+            this.pnlBar_f5.PerformLayout();
+            this.pnlImp_f6.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f6)).EndInit();
+            this.pnlBar_f6.ResumeLayout(false);
+            this.pnlBar_f6.PerformLayout();
+            this.pnlImp_f7.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f7)).EndInit();
+            this.pnlBar_f7.ResumeLayout(false);
+            this.pnlBar_f7.PerformLayout();
+            this.pnlImp_f8.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f8)).EndInit();
+            this.pnlBar_f8.ResumeLayout(false);
+            this.pnlBar_f8.PerformLayout();
+            this.pnlImp_f9.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f9)).EndInit();
+            this.pnlBar_f9.ResumeLayout(false);
+            this.pnlBar_f9.PerformLayout();
+            this.pnlImp_f10.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picImp_f10)).EndInit();
+            this.pnlBar_f10.ResumeLayout(false);
+            this.pnlBar_f10.PerformLayout();
+            this.pnlBlocoSlapEsq.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picSlapEsq)).EndInit();
+            this.tblSlapEsqBar.ResumeLayout(false);
+            this.pnlBar_s10.ResumeLayout(false);
+            this.pnlBar_s10.PerformLayout();
+            this.pnlBar_s9.ResumeLayout(false);
+            this.pnlBar_s9.PerformLayout();
+            this.pnlBar_s8.ResumeLayout(false);
+            this.pnlBar_s8.PerformLayout();
+            this.pnlBar_s7.ResumeLayout(false);
+            this.pnlBar_s7.PerformLayout();
+            this.pnlBlocoSlapCentro.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picSlapCentro)).EndInit();
+            this.tblSlapCentroBar.ResumeLayout(false);
+            this.pnlBar_s6.ResumeLayout(false);
+            this.pnlBar_s6.PerformLayout();
+            this.pnlBar_s1.ResumeLayout(false);
+            this.pnlBar_s1.PerformLayout();
+            this.pnlBlocoSlapDir.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picSlapDir)).EndInit();
+            this.tblSlapDirBar.ResumeLayout(false);
+            this.pnlBar_s2.ResumeLayout(false);
+            this.pnlBar_s2.PerformLayout();
+            this.pnlBar_s3.ResumeLayout(false);
+            this.pnlBar_s3.PerformLayout();
+            this.pnlBar_s4.ResumeLayout(false);
+            this.pnlBar_s4.PerformLayout();
+            this.pnlBar_s5.ResumeLayout(false);
+            this.pnlBar_s5.PerformLayout();
+            this.tabPalmares.ResumeLayout(false);
+            this.tblPalmares.ResumeLayout(false);
+            this.pnlPalmaEsq.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picPalmaEsq)).EndInit();
+            this.pnlPalmaDir.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picPalmaDir)).EndInit();
+            this.tabRostos.ResumeLayout(false);
+            this.tblRostos.ResumeLayout(false);
+            this.pnlRostoPerfilEsq.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picRostoPerfilEsq)).EndInit();
+            this.pnlRostoFrente.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picRostoFrente)).EndInit();
+            this.pnlRostoPerfilDir.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picRostoPerfilDir)).EndInit();
+            this.tabSimbolos.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvSimbolos)).EndInit();
+            this.tabDescricoes.ResumeLayout(false);
             this.tabTipo1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvTipo1)).EndInit();
+            this.tabLigacoes.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvLigacoes)).EndInit();
+            this.tabHistoricoFluxo.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvHistoricoFluxo)).EndInit();
             this.pnlBottomActions.ResumeLayout(false);
-            this.pnlBottomActions.PerformLayout();
             this.ResumeLayout(false);
-
         }
 
-        private System.Windows.Forms.Panel pnlTopBar;
-        private System.Windows.Forms.Button btnVoltarLista;
-        private System.Windows.Forms.Label lblCasoIdTitulo;
-        private System.Windows.Forms.Label lblCasoFilaBadge;
-        private System.Windows.Forms.Label lblPeritoWork;
-        private System.Windows.Forms.Button btnCompararCandidatos;
-        private System.Windows.Forms.Button btnDetalhesTransacao;
-
-        private System.Windows.Forms.TabControl tabAnalise;
-        private System.Windows.Forms.TabPage tabImpressoes;
-        private System.Windows.Forms.TabPage tabDemograficos;
-        private System.Windows.Forms.TabPage tabTipo1;
-
-        private System.Windows.Forms.TableLayoutPanel tblGridDedos;
-        private System.Windows.Forms.Panel pnlEditorIndividual;
-        private System.Windows.Forms.Panel pnlEditorTop;
-        private System.Windows.Forms.Label lblEditorDedoTitulo;
-        private System.Windows.Forms.Button btnFecharEditorDedo;
-        private System.Windows.Forms.PictureBox picDedoAmpliado;
-        private System.Windows.Forms.Panel pnlEditorFerramentas;
-        private System.Windows.Forms.GroupBox grpMaoVisual;
-        private System.Windows.Forms.CheckBox chkSalvarAutoProxima;
-        private System.Windows.Forms.Label lblInversao;
-        private System.Windows.Forms.ComboBox cmbInversao;
-        private System.Windows.Forms.Label lblPrefComposta;
-        private System.Windows.Forms.ComboBox cmbPrefComposta;
-        private System.Windows.Forms.Label lblLimiteMinucia;
-        private System.Windows.Forms.NumericUpDown numLimiteMinucia;
-        private System.Windows.Forms.Button btnProcessarImpressao;
-        private System.Windows.Forms.Button btnExportarImagem;
-        private System.Windows.Forms.Button btnSalvarDedo;
-
-        private System.Windows.Forms.Panel pnlDemograficosContainer;
-        private System.Windows.Forms.DataGridView dgvTipo1;
-
-        private System.Windows.Forms.Panel pnlBottomActions;
-        private System.Windows.Forms.Label lblResumoQualidade;
-        private System.Windows.Forms.Button btnParametrosPesquisa;
-        private System.Windows.Forms.Button btnRejeitar;
-        private System.Windows.Forms.CheckBox chkProximoCaso;
-        private System.Windows.Forms.Button btnAprovarSalvar;
-        private System.Windows.Forms.Button btnPausar;
-        private System.Windows.Forms.Button btnCancelar;
+        #endregion
     }
 }

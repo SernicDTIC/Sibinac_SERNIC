@@ -9,7 +9,7 @@ O DesktopApp é a aplicação Windows do SIBINAC, desenvolvida em C# com Windows
 - Windows e .NET Framework 4.8.
 - Visual Studio com o Developer Pack do .NET Framework 4.8, ou MSBuild compatível.
 - C# (versão definida como `latest` no projecto).
-- SQLite através de `Microsoft.Data.Sqlite`.
+- PostgreSQL através de `Npgsql` (schema `sibinac`, script `Database/sibinac_db.sql`).
 - `NTwain` para comunicação com scanners TWAIN; a utilização de scanner requer o controlador do fabricante.
 - O login web utiliza a API central do SIBINAC. Em desenvolvimento, pode usar o servidor Vite do WebApp.
 
@@ -33,6 +33,7 @@ DesktopApp/
     │   └── InicializadorDeBaseDeDados.cs
     ├── Forms/
     │   ├── AoVivo/
+    │   │   ├── AquisicaoAoVivo/
     │   │   └── FaceExpert/
     │   ├── Dashboard/
     │   ├── Latente/
@@ -50,9 +51,10 @@ DesktopApp/
 |---|---|
 | `Forms/Main/` | Menu lateral, splash screens, autenticação desktop e popup de confirmação |
 | `Forms/Dashboard/` | Página principal dos módulos |
-| `Forms/Latente/` | Selecção de workflow, captura e submissão de boletins |
-| `Forms/AoVivo/FaceExpert/` | Painel Face Expert, criação de casos e detalhes |
-| `Forms/Pericia/` | Fila de trabalho, análise, edição e comparação biométrica |
+| `Forms/Latente/` | Selecção de workflow, captura, importação de estúdio (`FormImportarBoletimEstudio`), introdução de ID (`FormIntroduzirId`) e submissão (`FormSubmissaoBoletim`) |
+| `Forms/AoVivo/AquisicaoAoVivo/` | Dashboard (`FormDashboardAquisicao`), nova aquisição (`FormNovaAquisicao`), registos (`FormRegistosAquisicao`), editor de imagem biométrica (`FormEditorImagemBiometrica`), boletim de registo policial (`FormBoletimRegistoPolicial`), verificação (`FormVerificacaoSubmissao`) e sucesso (`FormSucessoAquisicao`) |
+| `Forms/AoVivo/FaceExpert/` | Painel Face Expert (`FormExpert`), criação de casos (`FormNovoCaso`), detalhes (`FormDetalhesCaso`) e identidades (`FormIdentidadeExpert`) |
+| `Forms/Pericia/` | Fila de trabalho, análise, edição, comparação biométrica, histórico de transações e gestão de pessoas (`GestaoPessoasForm`) |
 
 Os formulários WinForms mantêm os ficheiros `.cs`, `.Designer.cs` e, quando aplicável, `.resx` juntos na pasta do respectivo módulo.
 
@@ -81,17 +83,17 @@ As opções sem um formulário dedicado são encaminhadas para a página princip
 
 ## Módulos e fluxos
 
-### Latente — captura de boletim
+### Latente — captura e submissão de boletim
 
 O fluxo principal é:
 
 ```text
-FormSelecaoWorkflow → FormCapturaBoletim → submissão do boletim
+FormSelecaoWorkflow → FormCapturaBoletim / FormImportarBoletimEstudio → FormIntroduzirId → FormSubmissaoBoletim
 ```
 
 `FormSelecaoWorkflow` apresenta as opções **Captura de Boletim** e **Acesso Legítimo**. A captura está disponível; o workflow Acesso Legítimo ainda apresenta uma mensagem de funcionalidade futura.
 
-`FormCapturaBoletim` reúne aquisição de imagens, controlo do scanner, parâmetros de resolução/ADF, imagens adquiridas e dados demográficos. O fluxo divide-se em três etapas: aquisição e dados, tratamento e segmentação, pesquisa e submissão. As zonas biométricas podem ser ajustadas no ecrã; a seta junto aos parâmetros recolhe ou expande somente o painel de parâmetros de aquisição. Os painéis laterais ajustam a largura à área disponível.
+`FormCapturaBoletim` reúne aquisição de imagens, controlo do scanner, parâmetros de resolução/ADF, imagens adquiridas e dados demográficos, complementado por `FormImportarBoletimEstudio`, `FormIntroduzirId` e `FormSubmissaoBoletim`. As zonas biométricas podem ser ajustadas no ecrã; a seta junto aos parâmetros recolhe ou expande somente o painel de parâmetros de aquisição.
 
 ### Perícia biométrica
 
@@ -105,13 +107,23 @@ Os formulários do módulo incluem análise pericial, edição de impressão dig
 PeritoDashboardForm → AnalisePericialForm → EditorImpressaoForm / ComparacaoBiometricaForm
 ```
 
+### Ao Vivo — Aquisição ao Vivo
+
+O módulo **Aquisição ao Vivo** (`Forms/AoVivo/AquisicaoAoVivo/`) possui fluxo completo com serviços próprios (`AquisicaoModels`, `AquisicaoStorageService`, `BoletimImpressaoService`, `ImagemProcessamentoService`):
+
+```text
+FormDashboardAquisicao → FormNovaAquisicao → FormEditorImagemBiometrica → FormBoletimRegistoPolicial → FormVerificacaoSubmissao → FormSucessoAquisicao
+```
+
+Permite também consultar registos anteriores através de `FormRegistosAquisicao`.
+
 ### Ao Vivo — Face Expert
 
-**Face Expert** abre após o splash e a autenticação desktop. O `FormExpert` disponibiliza as vistas **Painel**, **Casos**, **Identidades** e **Lineups**, com pesquisa e filtros de casos, criação de caso e consulta de detalhes. Os casos são gravados no SQLite partilhado e estão também disponíveis na API central em `GET`/`POST /api/face-expert/casos` (nível de acesso Expert ou superior).
+**Face Expert** abre após o splash e a autenticação desktop. O `FormExpert` disponibiliza as vistas **Painel**, **Casos**, **Identidades** (`FormIdentidadeExpert`) e **Lineups**, com pesquisa e filtros de casos, criação de caso e consulta de detalhes. Os casos são gravados na tabela `sibinac.tbl_face_expert_caso` do PostgreSQL partilhado e estão também disponíveis na API central em `GET`/`POST /api/face-expert/casos` (nível de acesso Expert ou superior).
 
 > **Limitação funcional:** os cartões de Identidades e Lineups continuam a usar dados demonstrativos; não existe ainda reconhecimento facial, comparação biométrica facial ou persistência dessas entidades. Não use esses cartões como resultados periciais reais.
 
-As opções **Aquisição ao Vivo** e **Monitorização em Tempo Real** ainda não têm formulários especializados e, neste momento, usam a página principal genérica.
+A opção **Monitorização em Tempo Real** ainda não tem formulário especializado e usa a página principal genérica.
 
 ### Página principal
 
@@ -124,7 +136,8 @@ As opções **Aquisição ao Vivo** e **Monitorização em Tempo Real** ainda n�
 | `AuthApiService` | Recebe e gere a sessão autenticada pelo portal web através do serviço local em `127.0.0.1:47832` |
 | `ServidoresLocais` | Verifica a API central em `127.0.0.1:5080` e, em desenvolvimento, tenta iniciar o projecto da API se necessário |
 | `BrowserTabManager` | Detecta e reutiliza uma aba de login SIBINAC em navegadores suportados |
-| `DatabaseService` e `InicializadorDeBaseDeDados` | Acesso e inicialização da base de dados SQLite |
+| `DatabaseService` e `InicializadorDeBaseDeDados` | Acesso e inicialização da base de dados PostgreSQL (`schema sibinac`) |
+| `AquisicaoStorageService`, `BoletimImpressaoService`, `ImagemProcessamentoService` | Persistência, impressão e processamento de imagem do módulo Aquisição ao Vivo |
 | `ScannerService` | Aquisição através de dispositivos TWAIN |
 | `ConfirmacaoFecho` | Confirma o fecho de formulários e permite transições internas sem confirmação |
 | `AreaAplicacao` | Calcula a área útil reservada aos formulários, excluindo o menu lateral |
@@ -135,24 +148,26 @@ As principais definições estão em `SibinacDesktop/App.config`:
 <appSettings>
   <add key="WebLoginUrl" value="http://127.0.0.1:5080/login?launcher=sibinac" />
   <add key="WebLoginUrlFallback" value="http://localhost:5173/login?launcher=sibinac" />
+  <add key="PostgresConnectionString" value="Host=localhost;Port=5432;Database=sibinac_db;Username=postgres;Password=postgres;Search Path=sibinac" />
   <add key="DatabasePath" value="" />
 </appSettings>
 ```
 
-`WebLoginUrlFallback` é usado para o servidor de desenvolvimento Vite. Um `DatabasePath` vazio deixa a aplicação usar a resolução de caminho definida pelo serviço de base de dados.
+`WebLoginUrlFallback` é usado para o servidor de desenvolvimento Vite. `DatabasePath` é mantido apenas como referência legada de SQLite.
 
 ### Base de dados partilhada com a API
 
-O DesktopApp lê e grava directamente no SQLite. A API iniciada pelo DesktopApp recebe o mesmo caminho automaticamente; se a API já estiver a correr com outro ficheiro, o DesktopApp interrompe o arranque com um erro explícito para evitar divergência de dados.
+O DesktopApp e o ApiServer partilham a mesma base **PostgreSQL** (`sibinac_db`, schema `sibinac`, criado por `Database/sibinac_db.sql`). No arranque, `ServidoresLocais` verifica via `POST /api/internal/database-check` se ambos devolvem o mesmo `database_id` em `tbl_database_info WHERE id = 1`.
 
-Para escolher outro ficheiro, defina `SIBINAC_DATABASE_PATH` no ambiente do DesktopApp. A variável tem precedência sobre `DatabasePath`. Ao executar a API separadamente, configure o mesmo caminho através de `Database__Path` ou `Database:Path`:
+Para apontar ambos os componentes para outro servidor/base PostgreSQL, defina `SIBINAC_PG_CONNECTION` no ambiente (tem precedência sobre `App.config` e `appsettings.json`):
 
 ```powershell
-$env:SIBINAC_DATABASE_PATH = "C:\Dados\Sibinac\sibinac.db"
-$env:Database__Path = "C:\Dados\Sibinac\sibinac.db"
+$env:SIBINAC_PG_CONNECTION = "Host=localhost;Port=5432;Database=sibinac_db;Username=postgres;Password=postgres;Search Path=sibinac"
 ```
 
-O WebApp usa a API central e não mantém uma base de dados própria. O MobileApp mantém SQLite local para cache e operações offline, mas sincroniza ocorrências com a API; para partilhar os dados, todos os clientes devem apontar para a API ligada ao mesmo ficheiro SQLite.
+> **Nota técnica:** em `ServidoresLocais.cs` (linhas 111–112), o arranque automático da API ainda exporta as variáveis legadas `Database__Path` e `SIBINAC_DATABASE_PATH` em vez de `SIBINAC_PG_CONNECTION` / `Database__ConnectionString`. Se iniciar a API manualmente ou usar uma base não padrão, configure `SIBINAC_PG_CONNECTION` ou `ApiServer/appsettings.json`.
+
+O WebApp usa a API central e não mantém uma base de dados própria. O MobileApp mantém SQLite local para cache offline, mas sincroniza ocorrências com a API.
 
 ## Compilar e executar
 

@@ -21,11 +21,12 @@ builder.Services.AddHttpClient("desktop-auth", client =>
 var app = builder.Build();
 app.UseCors();
 
-// Resolve e inicializa a base de dados partilhada
-var dbPathConfig = builder.Configuration["Database:Path"];
-Database.ConfigurarCaminho(dbPathConfig);
+// Resolve e inicializa a base de dados PostgreSQL partilhada (schema sibinac)
+var dbConnConfig = Environment.GetEnvironmentVariable("SIBINAC_PG_CONNECTION")
+    ?? builder.Configuration["Database:ConnectionString"];
+Database.ConfigurarCaminho(dbConnConfig);
 Database.Inicializar();
-app.Logger.LogInformation("SIBINAC API — BD: {Path}", Database.DbPath);
+app.Logger.LogInformation("SIBINAC API — PostgreSQL inicializado (schema sibinac)");
 
 // ---------------------------------------------------------------------
 // Helpers de sessão e níveis de acesso

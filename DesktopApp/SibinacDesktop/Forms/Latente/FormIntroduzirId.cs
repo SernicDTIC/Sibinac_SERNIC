@@ -20,6 +20,17 @@ namespace SibinacDesktop.Forms.Latente
                 txtNumeroRegisto.Text = numeroInicial;
         }
 
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            BeginInvoke(new Action(() =>
+            {
+                txtNumeroRegisto.SelectionStart = txtNumeroRegisto.TextLength;
+                txtNumeroRegisto.SelectionLength = 0;
+                txtNumeroRegisto.BackColor = System.Drawing.Color.White;
+            }));
+        }
+
         private void BtnOk_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtNumeroRegisto.Text))

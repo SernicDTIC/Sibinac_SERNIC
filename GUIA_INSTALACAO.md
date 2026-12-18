@@ -25,7 +25,7 @@
 | Node.js | 18.0+ | https://nodejs.org |
 | Android Studio | Arctic Fox+ | https://developer.android.com/studio |
 | Git | 2.0+ | https://git-scm.com |
-| SQLite3 | 3.0+ | https://sqlite.org/download.html |
+| PostgreSQL | 14+ | https://www.postgresql.org/download/ |
 
 ### Hardware Recomendado
 
@@ -71,30 +71,32 @@ Edite `ApiServer/appsettings.json`:
 
 ```json
 {
-  "Database": {
-    "Path": "Database/sibinac.db"
-  },
-  "Mobile": {
-    "UploadsPath": "Data/ocorrencias"
-  },
-  "Desktop": {
-    "AuthUrl": "http://127.0.0.1:47832/api/auth/login"
-  },
+  "Urls": "http://0.0.0.0:5080",
   "Logging": {
     "LogLevel": {
       "Default": "Information",
       "Microsoft.AspNetCore": "Warning"
     }
   },
-  "AllowedHosts": "*"
+  "Database": {
+    "ConnectionString": "Host=localhost;Port=5432;Database=sibinac_db;Username=postgres;Password=postgres;Search Path=sibinac",
+    "Path": ""
+  },
+  "Desktop": {
+    "AuthUrl": "http://127.0.0.1:47832/api/auth/login"
+  },
+  "Mobile": {
+    "UploadsPath": ""
+  }
 }
 ```
 
-### Passo 5: Criar Directório de Dados
+### Passo 5: Preparar a Base de Dados PostgreSQL
 
-```bash
-mkdir -p Database
-mkdir -p Data/ocorrencias
+Crie a base `sibinac_db` no PostgreSQL e execute o script oficial `Database/sibinac_db.sql` para criar o schema `sibinac`, as tabelas `tbl_*` e as vistas `vw_captura` e `vw_fila_operacional`.
+
+```powershell
+psql -U postgres -d sibinac_db -f "D:\PROJECTOS\PROGRAMACAO\CSHARP\Sibinac_SERNIC\Database\sibinac_db.sql"
 ```
 
 ### Passo 6: Executar o ApiServer
@@ -154,6 +156,7 @@ Edite `DesktopApp/SibinacDesktop/App.config`:
   <appSettings>
     <add key="WebLoginUrl" value="http://127.0.0.1:5080/login?launcher=sibinac" />
     <add key="WebLoginUrlFallback" value="http://localhost:5173/login?launcher=sibinac" />
+    <add key="PostgresConnectionString" value="Host=localhost;Port=5432;Database=sibinac_db;Username=postgres;Password=postgres;Search Path=sibinac" />
     <add key="DatabasePath" value="" />
   </appSettings>
 </configuration>

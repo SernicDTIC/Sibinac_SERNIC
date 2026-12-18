@@ -46,13 +46,14 @@ public partial class FormSubmissaoBoletim : Form
         btnNovaAquisicao.Paint += BtnNovaAquisicao_Paint;
         btnFechar.Paint += BtnFechar_Paint;
 
-        lblTitulo.Text = _sucesso ? "Submissão concluída" : "Falha na submissão";
+        lblTitulo.Text = _sucesso ? "✓  Submissão concluída" : "⚠  Falha na submissão";
         lblSubtitulo.Text = _sucesso
             ? "O boletim foi enviado para controlo de qualidade da Perícia."
             : "Não foi possível guardar o boletim na base de dados.";
         lblIcone.Text = _sucesso ? "✓" : "!";
         lblIcone.ForeColor = _sucesso ? Paleta.Sucesso : Paleta.Perigo;
-        lblEstado.Text = _sucesso ? "SUCESSO" : "ERRO";
+        lblIcone.BackColor = _sucesso ? Color.FromArgb(220, 252, 231) : Color.FromArgb(254, 226, 226);
+        lblEstado.Text = _sucesso ? "REGISTO SUBMETIDO COM SUCESSO" : "ERRO AO SUBMETER";
         lblEstado.ForeColor = lblIcone.ForeColor;
 
         lblNumeroRegisto.Text = numeroRegisto;
@@ -63,11 +64,11 @@ public partial class FormSubmissaoBoletim : Form
         lblZonas.Text = zonas.ToString();
         lblFolhas.Text = folhas.ToString();
         lblEstadoFinal.Text = _sucesso
-            ? "Aguardando avaliação de qualidade e aprovação pericial."
-            : "Detalhe: " + (detalheErro ?? "Erro desconhecido.");
+            ? "ℹ  Aguardando avaliação de qualidade e aprovação pericial."
+            : "⚠  Detalhe: " + (detalheErro ?? "Erro desconhecido.");
 
-        btnNovaAquisicao.Text = _sucesso ? "＋ Nova Aquisição" : "↻ Tentar Nova Aquisição";
-        btnFechar.Text = "Fechar";
+        btnNovaAquisicao.Text = _sucesso ? "＋  Nova Aquisição" : "↻  Tentar Nova Aquisição";
+        btnFechar.Text = "✕  Fechar";
     }
 
     private void PnlCabecalho_Paint(object sender, PaintEventArgs e)
@@ -100,30 +101,36 @@ public partial class FormSubmissaoBoletim : Form
     {
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
         using var pen = new Pen(Paleta.Borda, 1f);
-        e.Graphics.DrawLine(pen, 18, pnlDetalhes.Height - 1, pnlDetalhes.Width - 18, pnlDetalhes.Height - 1);
+        e.Graphics.DrawLine(pen, 0, pnlDetalhes.Height - 1, pnlDetalhes.Width, pnlDetalhes.Height - 1);
     }
 
     private void BtnNovaAquisicao_Paint(object sender, PaintEventArgs e)
     {
         DesenharBotao(e.Graphics, btnNovaAquisicao,
             _hoverNovaAquisicao ? ControlPaint.Light(Paleta.Vermelho, 0.08f) : Paleta.Vermelho,
-            Color.White);
+            Color.White, Color.Transparent);
     }
 
     private void BtnFechar_Paint(object sender, PaintEventArgs e)
     {
         DesenharBotao(e.Graphics, btnFechar,
             _hoverFechar ? Paleta.FundoAvinado : Paleta.Cartao,
-            Paleta.Texto);
+            Paleta.Texto, Paleta.Borda);
     }
 
-    private static void DesenharBotao(Graphics graphics, Button botao, Color fundo, Color texto)
+    private static void DesenharBotao(Graphics graphics, Button botao, Color fundo, Color texto, Color borda)
     {
         if (botao == null) return;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        using var path = CriarCaminhoArredondado(botao.ClientRectangle, 10);
+        var rect = new Rectangle(0, 0, botao.Width - 1, botao.Height - 1);
+        using var path = CriarCaminhoArredondado(rect, 10);
         using var brush = new SolidBrush(fundo);
         graphics.FillPath(brush, path);
+        if (borda != Color.Transparent)
+        {
+            using var pen = new Pen(borda, 1f);
+            graphics.DrawPath(pen, path);
+        }
         TextRenderer.DrawText(graphics, botao.Text, botao.Font, botao.ClientRectangle,
             texto, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
     }

@@ -55,31 +55,17 @@
       <HintPath>$(NuGetPackageRoot)system.resources.extensions\8.0.0\lib\net462\System.Resources.Extensions.dll</HintPath>
       <Private>true</Private>
     </Reference>
-    <Reference Include="Microsoft.Data.Sqlite">
-      <HintPath>$(NuGetPackageRoot)microsoft.data.sqlite.core\8.0.10\lib\netstandard2.0\Microsoft.Data.Sqlite.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-    <Reference Include="SQLitePCLRaw.core">
-      <HintPath>$(NuGetPackageRoot)sqlitepclraw.core\2.1.6\lib\netstandard2.0\SQLitePCLRaw.core.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-    <Reference Include="SQLitePCLRaw.batteries_v2">
-      <HintPath>$(NuGetPackageRoot)sqlitepclraw.bundle_e_sqlite3\2.1.6\lib\net461\SQLitePCLRaw.batteries_v2.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-    <Reference Include="SQLitePCLRaw.provider.dynamic_cdecl">
-      <HintPath>$(NuGetPackageRoot)sqlitepclraw.provider.dynamic_cdecl\2.1.6\lib\netstandard2.0\SQLitePCLRaw.provider.dynamic_cdecl.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
     <Reference Include="NTwain">
       <HintPath>$(NuGetPackageRoot)ntwain\3.7.6\lib\net462\NTwain.dll</HintPath>
       <Private>true</Private>
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.10" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces">
+      <Version>8.0.0</Version>
+    </PackageReference>
+    <PackageReference Include="Npgsql" Version="8.0.5" />
     <PackageReference Include="NTwain" Version="3.7.6" />
-    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.6" />
     <PackageReference Include="System.Resources.Extensions" Version="8.0.0" />
   </ItemGroup>
   <ItemGroup>
@@ -114,6 +100,18 @@
     <Compile Include="Forms\Pericia\DetalhesTransacaoForm.Designer.cs">
       <DependentUpon>DetalhesTransacaoForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\Pericia\HistoricoTransacaoForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Pericia\HistoricoTransacaoForm.Designer.cs">
+      <DependentUpon>HistoricoTransacaoForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Pericia\GestaoPessoasForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Pericia\GestaoPessoasForm.Designer.cs">
+      <DependentUpon>GestaoPessoasForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\Pericia\ParametrosPesquisaForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -123,6 +121,11 @@
     <Compile Include="Controls\Paleta.cs" />
     <Compile Include="Controls\EstiloSibinac.cs" />
     <Compile Include="Program.cs" />
+    <Compile Include="Properties\Resources1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
     <Compile Include="Services\ServidoresLocais.cs" />
     <Compile Include="Services\ConfirmacaoFecho.cs" />
     <Compile Include="Forms\Main\SplashScreenForm.cs">
@@ -177,6 +180,12 @@
     <Compile Include="Forms\Latente\FormCapturaBoletim.Designer.cs">
       <DependentUpon>FormCapturaBoletim.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\Latente\FormImportarBoletimEstudio.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Latente\FormImportarBoletimEstudio.Designer.cs">
+      <DependentUpon>FormImportarBoletimEstudio.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\AoVivo\FaceExpert\FormExpert.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -194,6 +203,58 @@
     </Compile>
     <Compile Include="Forms\AoVivo\FaceExpert\FormDetalhesCaso.Designer.cs">
       <DependentUpon>FormDetalhesCaso.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\AoVivo\FaceExpert\FormIdentidadeExpert.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\AoVivo\FaceExpert\FormIdentidadeExpert.Designer.cs">
+      <DependentUpon>FormIdentidadeExpert.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\AquisicaoModels.cs" />
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\ImagemProcessamentoService.cs" />
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\AquisicaoStorageService.cs" />
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\BoletimImpressaoService.cs" />
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\FormDashboardAquisicao.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\FormDashboardAquisicao.Designer.cs">
+      <DependentUpon>FormDashboardAquisicao.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\FormNovaAquisicao.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\FormNovaAquisicao.Designer.cs">
+      <DependentUpon>FormNovaAquisicao.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\FormEditorImagemBiometrica.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\FormEditorImagemBiometrica.Designer.cs">
+      <DependentUpon>FormEditorImagemBiometrica.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\FormVerificacaoSubmissao.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\FormVerificacaoSubmissao.Designer.cs">
+      <DependentUpon>FormVerificacaoSubmissao.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\FormSucessoAquisicao.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\FormSucessoAquisicao.Designer.cs">
+      <DependentUpon>FormSucessoAquisicao.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\FormRegistosAquisicao.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\FormRegistosAquisicao.Designer.cs">
+      <DependentUpon>FormRegistosAquisicao.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\FormBoletimRegistoPolicial.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\AoVivo\AquisicaoAoVivo\FormBoletimRegistoPolicial.Designer.cs">
+      <DependentUpon>FormBoletimRegistoPolicial.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\Dashboard\FormPaginaPrincipal.cs">
       <SubType>Form</SubType>
@@ -220,11 +281,6 @@
     <Compile Include="Services\ScannerService.cs" />
     <Compile Include="Database\InicializadorDeBaseDeDados.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Resources.resx</DependentUpon>
-    </Compile>
     <Compile Include="Properties\Settings.Designer.cs">
       <AutoGen>True</AutoGen>
       <DependentUpon>Settings.settings</DependentUpon>
@@ -239,8 +295,32 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Forms\AoVivo\AquisicaoAoVivo\FormBoletimRegistoPolicial.resx">
+      <DependentUpon>FormBoletimRegistoPolicial.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\AoVivo\AquisicaoAoVivo\FormDashboardAquisicao.resx">
+      <DependentUpon>FormDashboardAquisicao.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\AoVivo\AquisicaoAoVivo\FormEditorImagemBiometrica.resx">
+      <DependentUpon>FormEditorImagemBiometrica.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\AoVivo\AquisicaoAoVivo\FormNovaAquisicao.resx">
+      <DependentUpon>FormNovaAquisicao.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\AoVivo\AquisicaoAoVivo\FormSucessoAquisicao.resx">
+      <DependentUpon>FormSucessoAquisicao.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\AoVivo\AquisicaoAoVivo\FormVerificacaoSubmissao.resx">
+      <DependentUpon>FormVerificacaoSubmissao.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\AoVivo\FaceExpert\FormExpert.resx">
       <DependentUpon>FormExpert.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\AoVivo\FaceExpert\FormIdentidadeExpert.resx">
+      <DependentUpon>FormIdentidadeExpert.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Latente\FormImportarBoletimEstudio.resx">
+      <DependentUpon>FormImportarBoletimEstudio.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Main\FormPopupConfirmacao.resx">
       <DependentUpon>FormPopupConfirmacao.cs</DependentUpon>
@@ -250,6 +330,12 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Pericia\EditorImpressaoForm.resx">
       <DependentUpon>EditorImpressaoForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Pericia\GestaoPessoasForm.resx">
+      <DependentUpon>GestaoPessoasForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Pericia\HistoricoTransacaoForm.resx">
+      <DependentUpon>HistoricoTransacaoForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Pericia\PeritoDashboardForm.resx">
       <DependentUpon>PeritoDashboardForm.cs</DependentUpon>
@@ -277,6 +363,8 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <LogicalName>SibinacDesktop.Properties.Resources.resources</LogicalName>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources1.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <EmbeddedResource Include="Resources\Resources.resx">
       <LogicalName>SibinacDesktop.Resources.Resources.resources</LogicalName>

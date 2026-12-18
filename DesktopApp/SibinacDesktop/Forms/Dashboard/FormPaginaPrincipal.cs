@@ -400,6 +400,7 @@ public partial class FormPaginaPrincipal : Form
 			{
 				using (PeritoDashboardForm dashboard = new PeritoDashboardForm(_utilizador?.NomeExibicao ?? "Perito SIBINAC"))
 				{
+					dashboard.ConfigurarArea(SibinacDesktop.Services.AreaAplicacao.ObterAreaUtil(Screen.PrimaryScreen.WorkingArea));
 					dashboard.ShowDialog(this);
 				}
 				return;

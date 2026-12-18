@@ -25,7 +25,7 @@ O SIBINAC (Sistema Biométrico Nacional Criminal) é uma plataforma integrada de
 │                    │  (.NET 8)    │                             │
 │                    │              │                             │
 │                    │ • REST API   │                             │
-│                    │ • SQLite DB  │                             │
+│                    │ • PostgreSQL │                             │
 │                    │ • Auth       │                             │
 │                    └──────────────┘                             │
 │                                                                 │
@@ -40,17 +40,18 @@ O SIBINAC (Sistema Biométrico Nacional Criminal) é uma plataforma integrada de
 **Propósito**: Aplicação principal para captura de boletins, análise pericial e comparação biométrica.
 
 **Módulos**:
-- **Latente** (MLE): Captura de boletins biométricos e dados demográficos
-- **Perícia** (Reviewer): Fila de trabalho, análise e comparação biométrica
-- **Ao Vivo**: Menu de aquisição em tempo real e Face Expert
-- **Main e Dashboard**: Navegação, autenticação e páginas principais
+- **Latente** (MLE): Captura de boletins, importação de estúdio (`FormImportarBoletimEstudio`), introdução de ID (`FormIntroduzirId`) e submissão (`FormSubmissaoBoletim`)
+- **Perícia** (Reviewer): Fila de trabalho, análise, comparação biométrica, histórico de transações e gestão de pessoas
+- **Ao Vivo — Aquisição ao Vivo**: Dashboard, nova aquisição, registos, editor de imagem biométrica, boletim de registo policial, verificação e submissão
+- **Ao Vivo — Face Expert**: Painel, casos, criação, detalhes e identidades (`FormIdentidadeExpert`)
+- **Main e Dashboard**: Navegação lateral, splash screens, autenticação desktop e página principal
 
 **Funcionalidades**:
-- Digitalização de boletins com scanner TWAIN
+- Digitalização de boletins com scanner TWAIN e importação em estúdio
+- Aquisição ao vivo com processamento de imagem, impressão de boletim policial e armazenamento dedicado
 - Segmentação de zonas de interesse (delimitadores azuis/amarelos)
-- Extração e edição de minúcias de impressões digitais
-- Comparação biométrica 1:1 e 1:N
-- Painel Face Expert para consulta e criação de casos de demonstração
+- Extração e edição de minúcias de impressões digitais e comparação biométrica 1:1 e 1:N
+- Painel Face Expert com casos persistidos no PostgreSQL e sincronizados com a API central
 - Autenticação web e desktop com navegação organizada por nível de acesso
 
 Consulte [DesktopApp/README.md](DesktopApp/README.md) para a estrutura actual, os fluxos e o estado de implementação dos módulos.
@@ -86,14 +87,15 @@ Consulte [DesktopApp/README.md](DesktopApp/README.md) para a estrutura actual, o
 - Modo campo para utilizadores em deslocação
 
 ### 4. ApiServer (Backend)
-**Tecnologia**: .NET 8, ASP.NET Core Minimal API, SQLite  
+**Tecnologia**: .NET 8, ASP.NET Core Minimal API, PostgreSQL (`Npgsql` 8.0.5)  
 **Localização**: `ApiServer/`  
 **Propósito**: API REST central que serve todos os clientes.
 
 **Funcionalidades**:
 - Autenticação e gestão de sessões
-- API REST para todos os módulos
-- Base de dados SQLite partilhada
+- API REST para todos os módulos (incluindo Face Expert e Mobile)
+- Base de dados PostgreSQL central partilhada (schema `sibinac`)
+- Verificação loopback de base partilhada (`POST /api/internal/database-check`)
 - Sistema de auditoria
 - Níveis de acesso (1-5)
 - Upload de imagens e ficheiros
@@ -101,23 +103,23 @@ Consulte [DesktopApp/README.md](DesktopApp/README.md) para a estrutura actual, o
 
 ## Arquitectura de Dados
 
-### Base de Dados SQLite
-A base de dados é partilhada entre todos os componentes e armazenada em:
-- **DesktopApp**: `Database/sibinac.db`
-- **ApiServer**: Configurável via `Database:Path` no `appsettings.json`
-- **MobileApp**: SQLite local para cache offline
+### Base de Dados PostgreSQL (Central)
+A base de dados central é partilhada entre DesktopApp e ApiServer no PostgreSQL (schema `sibinac`, script oficial `Database/sibinac_db.sql`):
+- **DesktopApp**: `PostgresConnectionString` em `DesktopApp/SibinacDesktop/App.config` (ou variável `SIBINAC_PG_CONNECTION`)
+- **ApiServer**: `Database:ConnectionString` em `ApiServer/appsettings.json` (ou variável `SIBINAC_PG_CONNECTION`)
+- **MobileApp**: SQLite local para cache e operação offline, com sincronização para a API central
 
-### Tabelas Principais
-- `usuarios` - Utilizadores do sistema
-- `sessoes` - Sessões activas
-- `pessoas` - Dados demográficos de registos
-- `boletins` - Boletins de captura
-- `zonas_segmentacao` - Delimitadores de zonas de interesse
-- `impressoes_digitais` - Impressões digitais processadas
-- `imagens_boletim` - Metadados de imagens
-- `ocorrencias_mobile` - Ocorrências da app móvel
-- `auditoria` - Registo de auditoria
-- `parametros_pesquisa` - Parâmetros de pesquisa AFIS/ABIS
+String padrão de ligação local:
+`Host=localhost;Port=5432;Database=sibinac_db;Username=postgres;Password=postgres;Search Path=sibinac`
+
+### Tabelas e Vistas Principais (`schema sibinac`)
+- **Identidade e controlo**: `tbl_usuario`, `tbl_sessao`, `tbl_auditoria`, `tbl_database_info`, `tbl_operador`, `tbl_estacao_config`
+- **Registos e boletins**: `tbl_pessoa`, `tbl_ficha`, `tbl_alcunha`, `tbl_filiacao`, `tbl_documento`, `tbl_processo`, `tbl_auto`, `tbl_boletim`, `tbl_boletim_infraccao`, `tbl_boletim_base`, `tbl_imagem`, `tbl_zona`
+- **Perícia**: `tbl_analise_pericia`, `tbl_historico_workflow`, `tbl_comparacao_biometrica`, `tbl_edicao_impressao`, `tbl_filtro_favorito_pericia`
+- **Ao Vivo e Face Expert**: `tbl_aquisicao_aovivo`, `tbl_aquisicao_imagem`, `tbl_face_expert_caso`
+- **Mobile**: `tbl_ocorrencia`, `tbl_ocorrencia_evento`
+- **Catálogos e geografia**: `tbl_sexo`, `tbl_estado_civil`, `tbl_tipo_registo`, `tbl_infraccao`, `tbl_base_pesquisa`, `tbl_tipo_boletim`, `tbl_tipo_impressao`, `tbl_isencao`, `tbl_nacionalidade`, `tbl_provincia`, `tbl_distrito`, `tbl_posto`, `tbl_localidade`, `tbl_morada`
+- **Vistas**: `vw_captura`, `vw_fila_operacional`
 
 ## Fluxo de Trabalho Típico
 
@@ -175,9 +177,9 @@ A base de dados é partilhada entre todos os componentes e armazenada em:
 ### Pré-requisitos
 - .NET 8 SDK (para ApiServer)
 - .NET Framework 4.8 (para DesktopApp)
+- PostgreSQL (base `sibinac_db`, schema `sibinac` criado com `Database/sibinac_db.sql`)
 - Node.js 18+ (para WebApp)
 - Android Studio (para MobileApp)
-- SQLite3
 
 ### Configuração Rápida
 1. **ApiServer**: `dotnet run` na pasta `ApiServer/`
@@ -190,6 +192,21 @@ Ver documentação detalhada em:
 - [DesktopApp](DesktopApp/README.md)
 - [WebApp](WebApp/README.md)
 - [MobileApp](MobileApp/README.md)
+
+## Métricas de Código (18/12/2026)
+
+Contagem excluindo pastas geradas e dependências (`node_modules`, `dist`, `bin`, `obj`, `build`, `.gradle`, `.vs`, `.git`, `.idea` e `package-lock.json`).
+
+| Sistema | Ficheiros | Linhas de Código |
+|---------|----------:|-----------------:|
+| **DesktopApp** | 95 | **44 843** |
+| **MobileApp** | 81 | **5 773** |
+| **WebApp** | 18 | **4 290** |
+| **ApiServer** | 4 | **2 193** |
+| **Total (Desktop + Web + Mobile)** | **194** | **54 906** |
+| **Total Geral (incl. ApiServer)** | **198** | **57 099** |
+
+Ver o detalhamento por extensão e as actualizações recentes em [DOCUMENTACAO.md](DOCUMENTACAO.md).
 
 ## Contactos e Suporte
 

@@ -79,7 +79,7 @@ Edite `ApiServer/appsettings.json`:
     }
   },
   "Database": {
-    "ConnectionString": "Host=localhost;Port=5432;Database=sibinac_db;Username=postgres;Password=postgres;Search Path=sibinac",
+    "ConnectionString": "Host=localhost;Port=5432;Database=sibinac;Username=postgres;Password=postgres;Search Path=sibinac",
     "Path": ""
   },
   "Desktop": {
@@ -93,10 +93,16 @@ Edite `ApiServer/appsettings.json`:
 
 ### Passo 5: Preparar a Base de Dados PostgreSQL
 
-Crie a base `sibinac_db` no PostgreSQL e execute o script oficial `Database/sibinac_db.sql` para criar o schema `sibinac`, as tabelas `tbl_*` e as vistas `vw_captura` e `vw_fila_operacional`.
+Use a base PostgreSQL `sibinac`. Para uma base vazia, execute `Database/sibinac_db(actualizado).sql` para criar o schema, tabelas e vistas. Se a base já contém tabelas de domínio mas não tem as tabelas de autenticação, execute `Database/migracao_usuarios_sibinac.sql` em vez do script completo.
 
 ```powershell
-psql -U postgres -d sibinac_db -f "D:\PROJECTOS\PROGRAMACAO\CSHARP\Sibinac_SERNIC\Database\sibinac_db.sql"
+psql -U postgres -d sibinac -f "Database\sibinac_db(actualizado).sql"
+```
+
+Para uma base existente, use:
+
+```powershell
+psql -U postgres -d sibinac -f "Database\migracao_usuarios_sibinac.sql"
 ```
 
 ### Passo 6: Executar o ApiServer
@@ -156,7 +162,7 @@ Edite `DesktopApp/SibinacDesktop/App.config`:
   <appSettings>
     <add key="WebLoginUrl" value="http://127.0.0.1:5080/login?launcher=sibinac" />
     <add key="WebLoginUrlFallback" value="http://localhost:5173/login?launcher=sibinac" />
-    <add key="PostgresConnectionString" value="Host=localhost;Port=5432;Database=sibinac_db;Username=postgres;Password=postgres;Search Path=sibinac" />
+    <add key="PostgresConnectionString" value="Host=localhost;Port=5432;Database=sibinac;Username=postgres;Password=postgres;Search Path=sibinac" />
     <add key="DatabasePath" value="" />
   </appSettings>
 </configuration>

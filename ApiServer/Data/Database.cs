@@ -1,9 +1,18 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Globalization;
 using Npgsql;
 
 namespace Sibinac.Api.Data
 {
+    public enum AtualizacaoMembrosGrupoResultado
+    {
+        Sucesso,
+        GrupoNaoEncontrado,
+        UsuarioNaoEncontrado,
+        UsuarioFicariaSemGrupo
+    }
+
     /// <summary>
     /// Acesso à base de dados PostgreSQL central do SIBINAC (schema sibinac).
     /// A string de ligação é definida em appsettings.json → Database:ConnectionString
@@ -12,11 +21,12 @@ namespace Sibinac.Api.Data
     public static class Database
     {
         private const string DefaultConnectionString =
-            "Host=localhost;Port=5432;Database=sibinac_db;Username=postgres;Password=postgres;Search Path=sibinac";
+            "Host=localhost;Port=5432;Database=sibinac;Username=postgres;Password=postgres;Search Path=sibinac";
 
         private static string? _connectionString;
         private static readonly object _lock = new object();
         private static bool _inicializado;
+        private const int PasswordHashIterations = 210_000;
 
         public static string DbPath => ConnectionString;
 
@@ -107,7 +117,7 @@ namespace Sibinac.Api.Data
 
         private static void GarantirEsquema(NpgsqlConnection conn)
         {
-            // Verifica que o schema sibinac criado por Database/sibinac_db.sql está disponível.
+            // Verifica que o schema sibinac criado pelo script actualizado está disponível.
             using var cmd = conn.CreateCommand();
             cmd.CommandText = @"
                 SELECT COUNT(*)
@@ -118,7 +128,18 @@ namespace Sibinac.Api.Data
             {
                 throw new InvalidOperationException(
                     "O schema PostgreSQL 'sibinac' ou a tabela 'tbl_usuario' não existem. " +
-                    "Execute o script Database/sibinac_db.sql numa base de dados PostgreSQL antes de iniciar a API.");
+                    "Execute Database/migracao_usuarios_sibinac.sql na base PostgreSQL 'sibinac' antes de iniciar a API.");
+            }
+
+            cmd.CommandText = @"
+                SELECT COUNT(*)
+                FROM information_schema.tables
+                WHERE table_schema = 'sibinac' AND table_name = 'tbl_usuario_grupo';";
+            if (Convert.ToInt64(cmd.ExecuteScalar() ?? 0) == 0)
+            {
+                throw new InvalidOperationException(
+                    "A relação de grupos de utilizadores não está inicializada. " +
+                    "Execute Database/migracao_grupos_multiplos.sql na base PostgreSQL 'sibinac'.");
             }
         }
 
@@ -128,15 +149,22 @@ namespace Sibinac.Api.Data
             cmd.CommandText = "SELECT COUNT(*) FROM tbl_usuario;";
             if (Convert.ToInt64(cmd.ExecuteScalar() ?? 0) > 0) return;
 
+            cmd.CommandText = "SELECT id FROM tbl_grupo WHERE nome = 'Administradores' LIMIT 1;";
+            var idGrupo = cmd.ExecuteScalar();
+            if (idGrupo == null)
+                throw new InvalidOperationException(
+                    "O grupo 'Administradores' não existe em tbl_grupo. Execute Database/migracao_usuarios_sibinac.sql.");
+
             cmd.CommandText = @"
-                INSERT INTO tbl_usuario (username, password_hash, nome, perfil, email, ativo)
-                VALUES (@u, @h, @n, @p, @e, true)
+                INSERT INTO tbl_usuario (username, password_hash, nome, perfil, email, ativo, id_grupo)
+                VALUES (@u, @h, @n, @p, @e, true, @g)
                 ON CONFLICT (username) DO NOTHING;";
             cmd.Parameters.AddWithValue("u", "admin");
             cmd.Parameters.AddWithValue("h", HashPassword("Sibinac@2026"));
             cmd.Parameters.AddWithValue("n", "Administrador do Sistema");
-            cmd.Parameters.AddWithValue("p", "SuperAdmin");
+            cmd.Parameters.AddWithValue("p", "Administrador");
             cmd.Parameters.AddWithValue("e", "admin@sernic.gov.mz");
+            cmd.Parameters.AddWithValue("g", Convert.ToInt64(idGrupo));
             cmd.ExecuteNonQuery();
         }
 
@@ -160,12 +188,21 @@ namespace Sibinac.Api.Data
             using var reader = cmd.ExecuteReader();
             if (!reader.Read()) return null;
             if (!reader.GetBoolean(reader.GetOrdinal("ativo"))) return null;
-            if (reader.GetString(reader.GetOrdinal("password_hash")) != HashPassword(password)) return null;
+            var passwordHash = reader.GetString(reader.GetOrdinal("password_hash"));
+            if (!VerificarPassword(password, passwordHash, out var precisaAtualizarHash)) return null;
 
             var u = LinhaParaDicionario(reader);
             u.Remove("password_hash");
             var uid = Convert.ToInt32(u["id"]);
             reader.Close();
+            if (precisaAtualizarHash)
+            {
+                using var atualizarHash = conn.CreateCommand();
+                atualizarHash.CommandText = "UPDATE tbl_usuario SET password_hash = @h WHERE id = @id;";
+                atualizarHash.Parameters.AddWithValue("h", HashPassword(password));
+                atualizarHash.Parameters.AddWithValue("id", (long)uid);
+                atualizarHash.ExecuteNonQuery();
+            }
             AtualizarUltimoAcesso(conn, uid);
             return u;
         }
@@ -174,14 +211,39 @@ namespace Sibinac.Api.Data
         {
             Inicializar();
             using var conn = Open();
-            using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"
-                INSERT INTO tbl_sessao (token, id_usuario, criado_em, expira_em, autenticado)
-                VALUES (@t, @u, now(), now() + (@min || ' minutes')::interval, true);";
-            cmd.Parameters.AddWithValue("t", token);
-            cmd.Parameters.AddWithValue("u", (long)usuarioId);
-            cmd.Parameters.AddWithValue("min", validadeMinutos);
-            cmd.ExecuteNonQuery();
+            using var transaction = conn.BeginTransaction();
+            using (var bloquearUsuario = conn.CreateCommand())
+            {
+                bloquearUsuario.Transaction = transaction;
+                bloquearUsuario.CommandText = "SELECT id FROM tbl_usuario WHERE id = @u FOR UPDATE;";
+                bloquearUsuario.Parameters.AddWithValue("u", (long)usuarioId);
+                if (bloquearUsuario.ExecuteScalar() == null)
+                    throw new InvalidOperationException("Não foi possível criar sessão para um usuário inexistente.");
+            }
+
+            using (var removerSessaoAnterior = conn.CreateCommand())
+            {
+                removerSessaoAnterior.Transaction = transaction;
+                removerSessaoAnterior.CommandText = @"
+                    DELETE FROM tbl_sessao
+                    WHERE id_usuario = @u AND autenticado = true;";
+                removerSessaoAnterior.Parameters.AddWithValue("u", (long)usuarioId);
+                removerSessaoAnterior.ExecuteNonQuery();
+            }
+
+            using (var inserirSessao = conn.CreateCommand())
+            {
+                inserirSessao.Transaction = transaction;
+                inserirSessao.CommandText = @"
+                    INSERT INTO tbl_sessao (token, id_usuario, criado_em, expira_em, autenticado)
+                    VALUES (@t, @u, now(), now() + (@min || ' minutes')::interval, true);";
+                inserirSessao.Parameters.AddWithValue("t", token);
+                inserirSessao.Parameters.AddWithValue("u", (long)usuarioId);
+                inserirSessao.Parameters.AddWithValue("min", validadeMinutos);
+                inserirSessao.ExecuteNonQuery();
+            }
+
+            transaction.Commit();
         }
 
         public static Dictionary<string, object?>? ObterUtilizadorPorToken(string? token)
@@ -849,25 +911,315 @@ namespace Sibinac.Api.Data
             Inicializar();
             using var conn = Open();
             return Consultar(conn, @"
-                SELECT id, username, nome, perfil, email, ativo, ultimo_acesso
-                FROM tbl_usuario
-                ORDER BY LOWER(nome);");
+                SELECT u.id, u.username, u.nome, u.perfil, u.email, u.ativo, u.ultimo_acesso,
+                       (SELECT COUNT(*) FROM tbl_usuario_grupo ug WHERE ug.id_usuario = u.id)
+                           AS quantidade_grupos
+                FROM tbl_usuario u
+                ORDER BY LOWER(u.nome);");
         }
+
+        public static List<Dictionary<string, object?>> ListarGrupos()
+        {
+            Inicializar();
+            using var conn = Open();
+            return Consultar(conn, @"
+                SELECT g.id, g.nome, COUNT(ug.id_usuario) AS quantidade_utilizadores
+                FROM tbl_grupo g
+                LEFT JOIN tbl_usuario_grupo ug ON ug.id_grupo = g.id
+                GROUP BY g.id, g.nome
+                ORDER BY LOWER(g.nome);");
+        }
+
+        public static List<Dictionary<string, object?>> ListarPermissoes()
+        {
+            Inicializar();
+            using var conn = Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = @"
+                SELECT column_name
+                FROM information_schema.columns
+                WHERE table_schema = 'sibinac'
+                  AND table_name = 'tbl_permissao'
+                  AND column_name IN ('nome_permissao', 'descricao', 'codigo')
+                ORDER BY CASE column_name
+                    WHEN 'nome_permissao' THEN 1
+                    WHEN 'descricao' THEN 2
+                    ELSE 3
+                END
+                LIMIT 1;";
+            var colunaNome = Convert.ToString(cmd.ExecuteScalar());
+            if (string.IsNullOrWhiteSpace(colunaNome))
+                throw new InvalidOperationException(
+                    "A tabela tbl_permissao não tem uma coluna de nome ou descrição reconhecida.");
+
+            return Consultar(conn, $@"
+                SELECT id, {colunaNome} AS nome
+                FROM tbl_permissao
+                ORDER BY {colunaNome};");
+        }
+
+        public static (long? Id, bool PermissoesValidas) CriarGrupo(
+            string nome, IReadOnlyCollection<long> idsPermissoes)
+        {
+            Inicializar();
+            var ids = idsPermissoes.Distinct().ToArray();
+            if (ids.Length == 0)
+                return (null, false);
+
+            using var conn = Open();
+            using var transaction = conn.BeginTransaction();
+
+            using (var validarPermissoes = conn.CreateCommand())
+            {
+                validarPermissoes.Transaction = transaction;
+                validarPermissoes.CommandText = "SELECT COUNT(*) FROM tbl_permissao WHERE id = ANY(@ids);";
+                validarPermissoes.Parameters.AddWithValue("ids", ids);
+                if (Convert.ToInt64(validarPermissoes.ExecuteScalar() ?? 0) != ids.Length)
+                    return (null, false);
+            }
+
+            try
+            {
+                long idGrupo;
+                using (var criarGrupo = conn.CreateCommand())
+                {
+                    criarGrupo.Transaction = transaction;
+                    criarGrupo.CommandText = @"
+                        INSERT INTO tbl_grupo (nome)
+                        VALUES (@nome)
+                        RETURNING id;";
+                    criarGrupo.Parameters.AddWithValue("nome", nome);
+                    idGrupo = Convert.ToInt64(criarGrupo.ExecuteScalar());
+                }
+
+                using (var associarPermissoes = conn.CreateCommand())
+                {
+                    associarPermissoes.Transaction = transaction;
+                    associarPermissoes.CommandText = @"
+                        INSERT INTO tbl_grupo_permissao (id_grupo, id_permissao)
+                        SELECT @grupo, permissao_id
+                        FROM unnest(@ids::bigint[]) AS permissoes(permissao_id)
+                        ON CONFLICT (id_grupo, id_permissao) DO NOTHING;";
+                    associarPermissoes.Parameters.AddWithValue("grupo", idGrupo);
+                    associarPermissoes.Parameters.AddWithValue("ids", ids);
+                    associarPermissoes.ExecuteNonQuery();
+                }
+
+                transaction.Commit();
+                return (idGrupo, true);
+            }
+            catch (PostgresException ex) when (ex.SqlState == "23505")
+            {
+                transaction.Rollback();
+                return (null, true);
+            }
+        }
+
+        public static bool GrupoExiste(long id)
+        {
+            Inicializar();
+            using var conn = Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT EXISTS (SELECT 1 FROM tbl_grupo WHERE id = @id);";
+            cmd.Parameters.AddWithValue("id", id);
+            return Convert.ToBoolean(cmd.ExecuteScalar());
+        }
+
+        public static List<long> ListarUsuariosDoGrupo(long idGrupo)
+        {
+            Inicializar();
+            using var conn = Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = @"
+                SELECT id_usuario
+                FROM tbl_usuario_grupo
+                WHERE id_grupo = @id
+                ORDER BY id_usuario;";
+            cmd.Parameters.AddWithValue("id", idGrupo);
+            using var reader = cmd.ExecuteReader();
+            var ids = new List<long>();
+            while (reader.Read())
+                ids.Add(reader.GetInt64(0));
+            return ids;
+        }
+
+        public static AtualizacaoMembrosGrupoResultado AtualizarUsuariosDoGrupo(
+            long idGrupo, IReadOnlyCollection<long> idsUsuarios)
+        {
+            Inicializar();
+            var ids = idsUsuarios.Distinct().ToArray();
+            using var conn = Open();
+            using var transaction = conn.BeginTransaction();
+
+            using (var grupoCmd = conn.CreateCommand())
+            {
+                grupoCmd.Transaction = transaction;
+                grupoCmd.CommandText = "SELECT id FROM tbl_grupo WHERE id = @id FOR UPDATE;";
+                grupoCmd.Parameters.AddWithValue("id", idGrupo);
+                if (grupoCmd.ExecuteScalar() == null)
+                {
+                    transaction.Rollback();
+                    return AtualizacaoMembrosGrupoResultado.GrupoNaoEncontrado;
+                }
+            }
+
+            using (var bloquearUsuarios = conn.CreateCommand())
+            {
+                bloquearUsuarios.Transaction = transaction;
+                bloquearUsuarios.CommandText = @"
+                    SELECT id
+                    FROM tbl_usuario
+                    WHERE id = ANY(@ids)
+                       OR id IN (SELECT id_usuario FROM tbl_usuario_grupo WHERE id_grupo = @grupo)
+                    ORDER BY id
+                    FOR UPDATE;";
+                bloquearUsuarios.Parameters.AddWithValue("ids", ids);
+                bloquearUsuarios.Parameters.AddWithValue("grupo", idGrupo);
+                using var reader = bloquearUsuarios.ExecuteReader();
+                while (reader.Read()) { }
+            }
+
+            if (ids.Length > 0)
+            {
+                using var validarUsuarios = conn.CreateCommand();
+                validarUsuarios.Transaction = transaction;
+                validarUsuarios.CommandText = "SELECT COUNT(*) FROM tbl_usuario WHERE id = ANY(@ids);";
+                validarUsuarios.Parameters.AddWithValue("ids", ids);
+                if (Convert.ToInt64(validarUsuarios.ExecuteScalar() ?? 0) != ids.Length)
+                {
+                    transaction.Rollback();
+                    return AtualizacaoMembrosGrupoResultado.UsuarioNaoEncontrado;
+                }
+            }
+
+            using (var apagarMembros = conn.CreateCommand())
+            {
+                apagarMembros.Transaction = transaction;
+                apagarMembros.CommandText = "DELETE FROM tbl_usuario_grupo WHERE id_grupo = @grupo;";
+                apagarMembros.Parameters.AddWithValue("grupo", idGrupo);
+                apagarMembros.ExecuteNonQuery();
+            }
+
+            if (ids.Length > 0)
+            {
+                using var adicionarMembros = conn.CreateCommand();
+                adicionarMembros.Transaction = transaction;
+                adicionarMembros.CommandText = @"
+                    INSERT INTO tbl_usuario_grupo (id_usuario, id_grupo)
+                    SELECT usuario_id, @grupo
+                    FROM unnest(@ids::bigint[]) AS membros(usuario_id)
+                    ON CONFLICT (id_usuario, id_grupo) DO NOTHING;";
+                adicionarMembros.Parameters.AddWithValue("ids", ids);
+                adicionarMembros.Parameters.AddWithValue("grupo", idGrupo);
+                adicionarMembros.ExecuteNonQuery();
+            }
+
+            using (var ajustarGrupoPrimario = conn.CreateCommand())
+            {
+                ajustarGrupoPrimario.Transaction = transaction;
+                ajustarGrupoPrimario.CommandText = @"
+                    UPDATE tbl_usuario u
+                    SET id_grupo = (
+                        SELECT ug.id_grupo
+                        FROM tbl_usuario_grupo ug
+                        WHERE ug.id_usuario = u.id
+                        ORDER BY ug.id_grupo
+                        LIMIT 1
+                    )
+                    WHERE u.id_grupo = @grupo
+                      AND NOT EXISTS (
+                          SELECT 1 FROM tbl_usuario_grupo ug
+                          WHERE ug.id_usuario = u.id AND ug.id_grupo = @grupo
+                      )
+                      AND EXISTS (
+                          SELECT 1 FROM tbl_usuario_grupo ug
+                          WHERE ug.id_usuario = u.id
+                      );";
+                ajustarGrupoPrimario.Parameters.AddWithValue("grupo", idGrupo);
+                ajustarGrupoPrimario.ExecuteNonQuery();
+            }
+
+            using (var verificarUsuariosSemGrupo = conn.CreateCommand())
+            {
+                verificarUsuariosSemGrupo.Transaction = transaction;
+                verificarUsuariosSemGrupo.CommandText = @"
+                    SELECT EXISTS (
+                        SELECT 1
+                        FROM tbl_usuario u
+                        WHERE u.id_grupo = @grupo
+                          AND NOT EXISTS (
+                              SELECT 1 FROM tbl_usuario_grupo ug
+                              WHERE ug.id_usuario = u.id AND ug.id_grupo = @grupo
+                          )
+                    );";
+                verificarUsuariosSemGrupo.Parameters.AddWithValue("grupo", idGrupo);
+                if (Convert.ToBoolean(verificarUsuariosSemGrupo.ExecuteScalar()))
+                {
+                    transaction.Rollback();
+                    return AtualizacaoMembrosGrupoResultado.UsuarioFicariaSemGrupo;
+                }
+            }
+
+            transaction.Commit();
+            return AtualizacaoMembrosGrupoResultado.Sucesso;
+        }
+
+        public static List<string> ListarPerfisUsuario()
+        {
+            Inicializar();
+            using var conn = Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = @"
+                SELECT capturas.perfil_valores[1]
+                FROM pg_catalog.pg_constraint AS c
+                CROSS JOIN LATERAL pg_catalog.regexp_matches(
+                    pg_catalog.pg_get_constraintdef(c.oid),
+                    '''([^'']+)''',
+                    'g'
+                ) AS capturas(perfil_valores)
+                WHERE c.conrelid = 'sibinac.tbl_usuario'::regclass
+                  AND c.contype = 'c'
+                  AND pg_catalog.pg_get_constraintdef(c.oid) ILIKE '%perfil%'
+                ORDER BY capturas.perfil_valores[1];";
+
+            using var reader = cmd.ExecuteReader();
+            var perfis = new List<string>();
+            while (reader.Read())
+                perfis.Add(reader.GetString(0));
+
+            if (perfis.Count == 0)
+                throw new InvalidOperationException(
+                    "Não foi possível obter os perfis da restrição CHECK de tbl_usuario.");
+
+            return perfis;
+        }
+
+        private static string GrupoPadraoDoPerfil(string perfil) =>
+            perfil.Trim() is "Administrador" or "SuperAdmin" ? "Administradores" : "Visitantes";
 
         public static Dictionary<string, object?>? CriarUsuario(
             string username, string password, string nome, string perfil, string? email)
         {
             Inicializar();
             using var conn = Open();
+            var grupoNome = GrupoPadraoDoPerfil(perfil);
+            using var grupoCmd = conn.CreateCommand();
+            grupoCmd.CommandText = "SELECT id FROM tbl_grupo WHERE nome = @nome LIMIT 1;";
+            grupoCmd.Parameters.AddWithValue("nome", grupoNome);
+            var grupoId = grupoCmd.ExecuteScalar();
+            if (grupoId == null || grupoId == DBNull.Value)
+                throw new InvalidOperationException($"O grupo '{grupoNome}' não está configurado.");
+
             using var cmd = conn.CreateCommand();
             cmd.CommandText = @"
-                INSERT INTO tbl_usuario (username, password_hash, nome, perfil, email, ativo)
-                VALUES (@u, @h, @n, @p, @e, true)
+                INSERT INTO tbl_usuario (username, password_hash, nome, perfil, id_grupo, email, ativo)
+                VALUES (@u, @h, @n, @p, @g, @e, true)
                 RETURNING id;";
             cmd.Parameters.AddWithValue("u", username.Trim());
             cmd.Parameters.AddWithValue("h", HashPassword(password));
             cmd.Parameters.AddWithValue("n", nome.Trim());
             cmd.Parameters.AddWithValue("p", perfil.Trim());
+            cmd.Parameters.AddWithValue("g", Convert.ToInt64(grupoId));
             cmd.Parameters.AddWithValue("e", (object?)email ?? DBNull.Value);
             try
             {
@@ -880,6 +1232,43 @@ namespace Sibinac.Api.Data
             }
         }
 
+        public static async Task<(long? Id, bool GrupoConfigurado)> CriarUsuarioConsultaAsync(
+            string username, string password, string nome, string? email, CancellationToken cancellationToken)
+        {
+            Inicializar();
+            using var conn = Open();
+            using (var grupoCmd = conn.CreateCommand())
+            {
+                grupoCmd.CommandText = "SELECT id FROM tbl_grupo WHERE nome = 'Visitantes' LIMIT 1;";
+                var grupoId = await grupoCmd.ExecuteScalarAsync(cancellationToken);
+                if (grupoId == null || grupoId == DBNull.Value)
+                    return (null, false);
+
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = @"
+                    INSERT INTO tbl_usuario
+                        (username, password_hash, nome, perfil, id_grupo, email, ativo)
+                    VALUES
+                        (@u, @h, @n, 'Consulta', @g, @e, true)
+                    RETURNING id;";
+                cmd.Parameters.AddWithValue("u", username);
+                cmd.Parameters.AddWithValue("h", HashPassword(password));
+                cmd.Parameters.AddWithValue("n", nome);
+                cmd.Parameters.AddWithValue("g", Convert.ToInt64(grupoId));
+                cmd.Parameters.AddWithValue("e", (object?)email ?? DBNull.Value);
+
+                try
+                {
+                    var id = await cmd.ExecuteScalarAsync(cancellationToken);
+                    return (Convert.ToInt64(id), true);
+                }
+                catch (PostgresException ex) when (ex.SqlState == "23505")
+                {
+                    return (null, true);
+                }
+            }
+        }
+
         public static bool AtualizarUsuario(
             int id, string? nome, string? perfil, string? email, bool? ativo)
         {
@@ -888,7 +1277,22 @@ namespace Sibinac.Api.Data
             var sets = new List<string>();
             using var cmd = conn.CreateCommand();
             if (nome != null) { sets.Add("nome = @n"); cmd.Parameters.AddWithValue("n", nome.Trim()); }
-            if (perfil != null) { sets.Add("perfil = @p"); cmd.Parameters.AddWithValue("p", perfil.Trim()); }
+            if (perfil != null)
+            {
+                var perfilNormalizado = perfil.Trim();
+                var grupoNome = GrupoPadraoDoPerfil(perfilNormalizado);
+                using var grupoCmd = conn.CreateCommand();
+                grupoCmd.CommandText = "SELECT id FROM tbl_grupo WHERE nome = @nome LIMIT 1;";
+                grupoCmd.Parameters.AddWithValue("nome", grupoNome);
+                var grupoId = grupoCmd.ExecuteScalar();
+                if (grupoId == null || grupoId == DBNull.Value)
+                    throw new InvalidOperationException($"O grupo '{grupoNome}' não está configurado.");
+
+                sets.Add("perfil = @p");
+                sets.Add("id_grupo = @g");
+                cmd.Parameters.AddWithValue("p", perfilNormalizado);
+                cmd.Parameters.AddWithValue("g", Convert.ToInt64(grupoId));
+            }
             if (email != null) { sets.Add("email = @e"); cmd.Parameters.AddWithValue("e", email.Trim()); }
             if (ativo.HasValue) { sets.Add("ativo = @a"); cmd.Parameters.AddWithValue("a", ativo.Value); }
             if (sets.Count == 0) return true;
@@ -972,6 +1376,24 @@ namespace Sibinac.Api.Data
             var itens = new List<Dictionary<string, object?>>();
             using var reader = cmd.ExecuteReader();
             while (reader.Read()) itens.Add(LinhaParaDicionario(reader));
+            return itens;
+        }
+
+        public static List<Dictionary<string, object?>> ListarAuditoriaRecente(int limite = 8)
+        {
+            Inicializar();
+            using var conn = Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = @"
+                SELECT id, username, acao, detalhe, criado_em
+                FROM tbl_auditoria
+                ORDER BY criado_em DESC, id DESC
+                LIMIT @limite;";
+            cmd.Parameters.AddWithValue("limite", Math.Clamp(limite, 1, 20));
+            var itens = new List<Dictionary<string, object?>>();
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+                itens.Add(LinhaParaDicionario(reader));
             return itens;
         }
 
@@ -1126,10 +1548,72 @@ namespace Sibinac.Api.Data
 
         public static string HashPassword(string? password)
         {
-            using var sha = SHA256.Create();
-            var bytes = Encoding.UTF8.GetBytes("SIBINAC::" + (password ?? string.Empty));
-            var hash = sha.ComputeHash(bytes);
-            return Convert.ToHexString(hash).ToLowerInvariant();
+            var salt = RandomNumberGenerator.GetBytes(16);
+            using var derivation = new Rfc2898DeriveBytes(
+                password ?? string.Empty, salt, PasswordHashIterations, HashAlgorithmName.SHA256);
+            var hash = derivation.GetBytes(32);
+            return $"pbkdf2-sha256${PasswordHashIterations.ToString(CultureInfo.InvariantCulture)}" +
+                $"${Convert.ToBase64String(salt)}${Convert.ToBase64String(hash)}";
+        }
+
+        private static bool VerificarPassword(string password, string storedHash, out bool precisaAtualizarHash)
+        {
+            precisaAtualizarHash = false;
+            var partes = storedHash.Split('$');
+            if (partes.Length == 4 && partes[0] == "pbkdf2-sha256")
+            {
+                if (!int.TryParse(partes[1], NumberStyles.None, CultureInfo.InvariantCulture, out var iterations) ||
+                    iterations < 100_000 || iterations > 1_000_000)
+                    return false;
+
+                byte[] salt;
+                byte[] hashEsperado;
+                try
+                {
+                    salt = Convert.FromBase64String(partes[2]);
+                    hashEsperado = Convert.FromBase64String(partes[3]);
+                }
+                catch (FormatException)
+                {
+                    return false;
+                }
+
+                if (salt.Length != 16 || hashEsperado.Length != 32) return false;
+                using var derivation = new Rfc2898DeriveBytes(
+                    password, salt, iterations, HashAlgorithmName.SHA256);
+                return CompararEmTempoConstante(derivation.GetBytes(32), hashEsperado);
+            }
+
+            byte[] hashLegado;
+            try
+            {
+                hashLegado = Convert.FromHexString(storedHash);
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
+
+            if (hashLegado.Length != 32 ||
+                !CompararEmTempoConstante(hashLegado, HashLegado(password)))
+                return false;
+
+            precisaAtualizarHash = true;
+            return true;
+        }
+
+        private static byte[] HashLegado(string? password)
+        {
+            return SHA256.HashData(Encoding.UTF8.GetBytes("SIBINAC::" + (password ?? string.Empty)));
+        }
+
+        private static bool CompararEmTempoConstante(byte[] valor, byte[] esperado)
+        {
+            if (valor.Length != esperado.Length) return false;
+            var diferenca = 0;
+            for (var i = 0; i < valor.Length; i++)
+                diferenca |= valor[i] ^ esperado[i];
+            return diferenca == 0;
         }
 
         public static string Agora() => DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");

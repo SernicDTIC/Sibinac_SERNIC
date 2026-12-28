@@ -38,7 +38,7 @@ ApiServer/
     }
   },
   "Database": {
-    "ConnectionString": "Host=localhost;Port=5432;Database=sibinac_db;Username=postgres;Password=postgres;Search Path=sibinac",
+    "ConnectionString": "Host=localhost;Port=5432;Database=sibinac;Username=postgres;Password=postgres;Search Path=sibinac",
     "Path": ""
   },
   "Desktop": {
@@ -58,9 +58,34 @@ ApiServer/
 - `Desktop__AuthUrl`: URL do serviço de autenticação desktop
 - `ASPNETCORE_URLS`: URL de escuta (ex: `http://0.0.0.0:5080`)
 
-O `Database:ConnectionString` (ou `SIBINAC_PG_CONNECTION`) deve apontar para a mesma base PostgreSQL (`sibinac_db`, schema `sibinac`) utilizada pelo DesktopApp. O endpoint local `POST /api/internal/database-check` compara o identificador estável (`database_id` em `tbl_database_info WHERE id = 1`) com o DesktopApp. Só aceita pedidos loopback e devolve `{ "sameDatabase": true|false }`. A app móvel mantém uma base SQLite local offline e sincroniza ocorrências com a API central.
+O `Database:ConnectionString` (ou `SIBINAC_PG_CONNECTION`) deve apontar para a mesma base PostgreSQL (`sibinac`, schema `sibinac`) utilizada pelo DesktopApp. O endpoint local `POST /api/internal/database-check` compara o identificador estável (`database_id` em `tbl_database_info WHERE id = 1`) com o DesktopApp. Só aceita pedidos loopback e devolve `{ "sameDatabase": true|false }`. A app móvel mantém uma base SQLite local offline e sincroniza ocorrências com a API central.
 
 ## Endpoints da API
+
+### Cadastro administrativo
+
+#### POST `/api/admin/usuarios`
+Cria uma conta com o perfil escolhido pelo administrador. Requer sessão autenticada com nível de acesso 4 (Administrador) ou superior. A palavra-passe é armazenada com hash PBKDF2.
+
+**Headers:** `Authorization: Bearer <token>`
+
+**Request Body:**
+```json
+{
+  "username": "usuario.exemplo",
+  "password": "SenhaTemporaria123",
+  "nome": "Usuário de Exemplo",
+  "perfil": "Operador",
+  "email": "usuario.exemplo@example.org"
+}
+```
+
+Perfis aceitos: `Consulta`, `Operador`, `Expert`, `Administrador` e `SuperAdmin`. Cada conta recebe inicialmente o grupo padrão correspondente ao perfil; administradores podem associar a conta a outros grupos na página `WebApp/criacao_grupo.html`. O campo `email` é opcional.
+
+Se a instalação já tiver a tabela `tbl_usuario` com a restrição antiga de perfis, execute `Database/migracao_perfis_usuario.sql` antes de usar o formulário. A migração converte `Visitante` para `Consulta` e `Perito` para `Expert`, e associa as contas aos grupos padrão.
+
+#### POST `/api/cadastro/usuarios` (compatibilidade)
+Cria uma conta com perfil `Consulta` para clientes antigos. Também requer nível de administrador. Novas telas devem usar `/api/admin/usuarios` e enviar o perfil explicitamente.
 
 ### Autenticação
 
@@ -204,17 +229,46 @@ Exporta relatório em CSV.
 
 ### Administração
 
+#### GET `/api/cadastro/perfis`
+Devolve os perfis permitidos pela restrição `CHECK` de `tbl_usuario`. É público e não retorna dados de utilizadores.
+
 #### GET `/api/admin/usuarios`
-Lista utilizadores (nível ≥ 4).
+Lista utilizadores (nível ≥ 4), incluindo a quantidade de grupos associados.
 
 #### POST `/api/admin/usuarios`
-Cria novo utilizador.
+Cria novo utilizador com um dos perfis suportados.
+
+#### GET `/api/admin/atividade`
+Devolve as oito entradas mais recentes da auditoria administrativa. Requer nível 4 ou superior.
 
 #### PUT `/api/admin/usuarios/{id}`
 Actualiza utilizador.
 
 #### POST `/api/admin/usuarios/{id}/senha`
 Repõe palavra-passe.
+
+#### GET `/api/admin/grupos`
+Lista grupos e a quantidade de utilizadores associados. Requer nível 4 ou superior.
+
+#### POST `/api/admin/grupos`
+Cria um grupo com nome único e associa pelo menos uma permissão, na mesma transacção. Apenas Administrador ou SuperAdmin (nível 4 ou superior) pode criar grupos.
+
+```json
+{ "nome": "Peritos de Campo", "permissaoIds": [1, 2] }
+```
+
+#### GET `/api/admin/permissoes`
+Lista o catálogo de permissões disponível para seleccionar durante a criação de um grupo. Requer nível 4 ou superior.
+
+#### GET `/api/admin/grupos/{id}/usuarios`
+Lista os identificadores dos utilizadores associados ao grupo. Requer nível 4 ou superior.
+
+#### PUT `/api/admin/grupos/{id}/usuarios`
+Substitui os membros desse grupo; os utilizadores podem pertencer simultaneamente a outros grupos. Cada utilizador deve continuar associado a pelo menos um grupo. A autorização da API continua baseada no perfil do utilizador; a associação a grupos não altera o nível de acesso.
+
+```json
+{ "usuarioIds": [1, 2, 3] }
+```
 
 #### GET `/api/tabelas`
 Lista tabelas de apoio disponíveis.
@@ -250,9 +304,12 @@ Devolve histórico de actividade.
 
 ### Esquema PostgreSQL (`sibinac`)
 
-O esquema deve ser criado previamente executando `Database/sibinac_db.sql`. No arranque, `Database.Inicializar()` valida a existência de `sibinac.tbl_usuario`, garante o identificador em `tbl_database_info` e assegura o utilizador administrador inicial. Principais tabelas:
+Para uma base vazia, execute `Database/sibinac_db(actualizado).sql` na base `sibinac`. Para uma base existente que já tenha tabelas de domínio, mas ainda não tenha as tabelas de autenticação, execute `Database/migracao_usuarios_sibinac.sql`; a migração reutiliza `tbl_grupo(id, nome)` e `tbl_operador`, semeia permissões ausentes (tanto no formato `codigo`/`descricao` como em `nome_permissao`) e define os cinco perfis. Se já houver autenticação com perfis antigos, execute `Database/migracao_perfis_usuario.sql`. Em instalações existentes, execute também `Database/migracao_grupos_multiplos.sql` para criar a relação muitos-para-muitos e migrar os grupos actuais dos utilizadores.
 
-- `tbl_usuario` / `tbl_sessao` / `tbl_auditoria` / `tbl_database_info`
+No arranque, `Database.Inicializar()` valida a existência de `sibinac.tbl_usuario` e `sibinac.tbl_usuario_grupo`, garante o identificador em `tbl_database_info` e assegura o utilizador administrador inicial associado ao grupo `Administradores`. A coluna legada `tbl_usuario.id_grupo` é mantida para compatibilidade com o Desktop; as associações múltiplas são armazenadas em `tbl_usuario_grupo`. Principais tabelas:
+
+- `tbl_usuario` / `tbl_usuario_grupo` / `tbl_grupo` / `tbl_grupo_permissao`
+- `tbl_sessao` / `tbl_auditoria` / `tbl_database_info`
 - `tbl_pessoa` / `tbl_ficha` / `tbl_boletim` / `tbl_imagem` / `tbl_zona`
 - `tbl_analise_pericia` / `tbl_comparacao_biometrica` / `tbl_edicao_impressao`
 - `tbl_aquisicao_aovivo` / `tbl_aquisicao_imagem`
@@ -275,6 +332,8 @@ O esquema deve ser criado previamente executando `Database/sibinac_db.sql`. No a
 cd ApiServer
 dotnet run
 ```
+
+Ao iniciar, a API serve primeiro `WebApp/dist`, se existir. Caso contrário, serve as páginas HTML de `WebApp` e usa `cad_usuario.html` como página inicial (`http://127.0.0.1:5080/`).
 
 ### Produção
 ```bash
@@ -300,7 +359,7 @@ ENTRYPOINT ["dotnet", "Sibinac.Api.dll"]
 ## Troubleshooting
 
 ### Erro: "O schema PostgreSQL 'sibinac' ou a tabela 'tbl_usuario' não existem"
-Execute o script `Database/sibinac_db.sql` na base `sibinac_db` e confirme o `Search Path=sibinac` na string de ligação.
+Se a base já contém outras tabelas, execute `Database/migracao_usuarios_sibinac.sql` na base `sibinac`; para uma base vazia, use `Database/sibinac_db(actualizado).sql`. Confirme também o `Search Path=sibinac` na string de ligação.
 
 ### Erro: "A API local e o DesktopApp estão ligados a bases de dados diferentes"
 Encerre qualquer instância antiga da API na porta `5080`, confirme que `DesktopApp/SibinacDesktop/App.config` (`PostgresConnectionString`) e `ApiServer/appsettings.json` (`Database:ConnectionString`) apontam para o mesmo servidor/base PostgreSQL e reinicie a API.

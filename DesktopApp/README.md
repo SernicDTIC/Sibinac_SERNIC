@@ -9,7 +9,7 @@ O DesktopApp é a aplicação Windows do SIBINAC, desenvolvida em C# com Windows
 - Windows e .NET Framework 4.8.
 - Visual Studio com o Developer Pack do .NET Framework 4.8, ou MSBuild compatível.
 - C# (versão definida como `latest` no projecto).
-- PostgreSQL através de `Npgsql` (schema `sibinac`, script `Database/sibinac_db.sql`).
+- PostgreSQL através de `Npgsql` (base/schema `sibinac`, script `Database/sibinac_db(actualizado).sql`).
 - `NTwain` para comunicação com scanners TWAIN; a utilização de scanner requer o controlador do fabricante.
 - O login web utiliza a API central do SIBINAC. Em desenvolvimento, pode usar o servidor Vite do WebApp.
 
@@ -65,6 +65,8 @@ Os formulários WinForms mantêm os ficheiros `.cs`, `.Designer.cs` e, quando ap
 3. Após autenticação web, o menu lateral fica disponível. As opções são filtradas pelo nível de acesso do utilizador.
 4. Ao seleccionar uma opção, o DesktopApp apresenta o splash do módulo e pede autenticação desktop. Depois de validada, abre o formulário correspondente.
 5. Os formulários principais usam a área de trabalho à direita do menu lateral. A largura reservada ao menu é de 150 px.
+
+O arranque automático da API central continua activo. Utilizadores com perfil **SuperAdmin** podem abrir **Página Principal** no menu **Gerenciador** e seleccionar o cartão **Integrações e APIs** para consultar o estado e iniciar a API pela interface, sem abrir CMD ou PowerShell. A API fica disponível em `http://127.0.0.1:5080`.
 
 O splash de módulo mantém o tamanho definido no Designer (620 × 340 px) e é centrado na área útil. O splash de arranque ocupa a área disponível ao lado do menu.
 
@@ -148,7 +150,7 @@ As principais definições estão em `SibinacDesktop/App.config`:
 <appSettings>
   <add key="WebLoginUrl" value="http://127.0.0.1:5080/login?launcher=sibinac" />
   <add key="WebLoginUrlFallback" value="http://localhost:5173/login?launcher=sibinac" />
-  <add key="PostgresConnectionString" value="Host=localhost;Port=5432;Database=sibinac_db;Username=postgres;Password=postgres;Search Path=sibinac" />
+  <add key="PostgresConnectionString" value="Host=localhost;Port=5432;Database=sibinac;Username=postgres;Password=postgres;Search Path=sibinac" />
   <add key="DatabasePath" value="" />
 </appSettings>
 ```
@@ -157,12 +159,12 @@ As principais definições estão em `SibinacDesktop/App.config`:
 
 ### Base de dados partilhada com a API
 
-O DesktopApp e o ApiServer partilham a mesma base **PostgreSQL** (`sibinac_db`, schema `sibinac`, criado por `Database/sibinac_db.sql`). No arranque, `ServidoresLocais` verifica via `POST /api/internal/database-check` se ambos devolvem o mesmo `database_id` em `tbl_database_info WHERE id = 1`.
+O DesktopApp e o ApiServer partilham a mesma base **PostgreSQL** (`sibinac`, schema `sibinac`, criado por `Database/sibinac_db(actualizado).sql`). No arranque, `ServidoresLocais` verifica via `POST /api/internal/database-check` se ambos devolvem o mesmo `database_id` em `tbl_database_info WHERE id = 1`.
 
 Para apontar ambos os componentes para outro servidor/base PostgreSQL, defina `SIBINAC_PG_CONNECTION` no ambiente (tem precedência sobre `App.config` e `appsettings.json`):
 
 ```powershell
-$env:SIBINAC_PG_CONNECTION = "Host=localhost;Port=5432;Database=sibinac_db;Username=postgres;Password=postgres;Search Path=sibinac"
+$env:SIBINAC_PG_CONNECTION = "Host=localhost;Port=5432;Database=sibinac;Username=postgres;Password=postgres;Search Path=sibinac"
 ```
 
 > **Nota técnica:** em `ServidoresLocais.cs` (linhas 111–112), o arranque automático da API ainda exporta as variáveis legadas `Database__Path` e `SIBINAC_DATABASE_PATH` em vez de `SIBINAC_PG_CONNECTION` / `Database__ConnectionString`. Se iniciar a API manualmente ou usar uma base não padrão, configure `SIBINAC_PG_CONNECTION` ou `ApiServer/appsettings.json`.

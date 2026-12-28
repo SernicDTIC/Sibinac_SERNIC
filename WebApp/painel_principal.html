@@ -1,0 +1,1456 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f1e9e9" />
+    <title>Painel principal | SIBINAC</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Segoe UI", Arial, sans-serif;
+        color: #49464d;
+        background: #f1e9e9;
+        font-synthesis: none;
+        --accent-red: #ec1647;
+        --accent-blue: #1473bb;
+        --accent-gradient: linear-gradient(110deg, var(--accent-red), #a62c83 48%, var(--accent-blue));
+        --shadow-raised: 9px 9px 20px rgba(174, 159, 164, 0.3), -8px -8px 20px rgba(255, 255, 255, 0.78);
+        --shadow-inset: inset 4px 4px 9px rgba(174, 159, 164, 0.2), inset -4px -4px 9px rgba(255, 255, 255, 0.76);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 82% 10%, rgba(255, 255, 255, 0.68), transparent 36rem),
+          #f1e9e9;
+      }
+
+      button,
+      a {
+        font: inherit;
+      }
+
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid rgba(25, 103, 177, 0.42);
+        outline-offset: 3px;
+      }
+
+      .loading-message,
+      .access-error {
+        width: min(100% - 36px, 500px);
+        margin: 15vh auto 0;
+        padding: 26px;
+        color: #5d5960;
+        background: #f4eeee;
+        border-radius: 22px;
+        box-shadow: var(--shadow-raised);
+        line-height: 1.55;
+        text-align: center;
+      }
+
+      .access-error {
+        color: #9f2d43;
+      }
+
+      .access-error p {
+        margin: 0 0 14px;
+      }
+
+      .retry-button {
+        min-height: 38px;
+        padding: 0 15px;
+        color: #fff;
+        background: var(--accent-gradient);
+        border: 0;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .retry-button:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
+
+      .app-shell {
+        display: grid;
+        width: min(100% - 36px, 1440px);
+        min-height: calc(100vh - 48px);
+        grid-template-columns: 238px minmax(0, 1fr);
+        gap: 26px;
+        margin: 24px auto;
+      }
+
+      .sidebar {
+        display: flex;
+        min-height: calc(100vh - 48px);
+        flex-direction: column;
+        padding: 26px 18px 20px;
+        background: rgba(245, 239, 239, 0.76);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 28px;
+        box-shadow: var(--shadow-raised);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 2px 6px 38px;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 auto;
+        place-items: center;
+        color: #fff;
+        background: var(--accent-gradient);
+        border-radius: 15px;
+        box-shadow: 4px 5px 11px rgba(136, 61, 104, 0.22);
+        font-size: 20px;
+        font-weight: 750;
+      }
+
+      .brand-name {
+        margin: 0;
+        color: #3e3b41;
+        font-size: 16px;
+        font-weight: 750;
+        letter-spacing: 0.07em;
+      }
+
+      .brand-caption {
+        margin: 4px 0 0;
+        color: #918a91;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .nav-label {
+        margin: 0 10px 12px;
+        color: #9a9299;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .side-nav {
+        display: grid;
+        gap: 8px;
+      }
+
+      .nav-item {
+        display: flex;
+        min-height: 46px;
+        align-items: center;
+        gap: 12px;
+        padding: 0 13px;
+        color: #777178;
+        background: transparent;
+        border: 0;
+        border-radius: 15px;
+        font-size: 13px;
+        text-align: left;
+        text-decoration: none;
+      }
+
+      a.nav-item {
+        transition: color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+      }
+
+      a.nav-item:hover {
+        color: #4d4950;
+        background: rgba(255, 255, 255, 0.4);
+        box-shadow: var(--shadow-inset);
+      }
+
+      .nav-item-active {
+        color: #454149;
+        background: #f4eeee;
+        box-shadow: var(--shadow-inset);
+        font-weight: 700;
+      }
+
+      .nav-item-disabled {
+        color: #aaa3a9;
+        cursor: default;
+      }
+
+      .nav-icon {
+        display: grid;
+        width: 23px;
+        height: 23px;
+        flex: 0 0 auto;
+        place-items: center;
+        color: #88818a;
+        font-size: 11px;
+        font-weight: 750;
+      }
+
+      .nav-item-active .nav-icon {
+        color: transparent;
+        background: var(--accent-gradient);
+        background-clip: text;
+      }
+
+      .nav-soon {
+        margin-left: auto;
+        color: #a59da4;
+        font-size: 9px;
+        letter-spacing: 0.04em;
+      }
+
+      .sidebar-bottom {
+        margin-top: auto;
+        padding-top: 22px;
+      }
+
+      .logout-button {
+        width: 100%;
+        min-height: 44px;
+        color: #807780;
+        background: #f2ebec;
+        border: 0;
+        border-radius: 15px;
+        box-shadow: var(--shadow-inset);
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 650;
+        transition: color 150ms ease, transform 150ms ease;
+      }
+
+      .logout-button:hover {
+        color: #a62c55;
+        transform: translateY(-1px);
+      }
+
+      .logout-button:disabled {
+        opacity: 0.65;
+        cursor: wait;
+        transform: none;
+      }
+
+      .content {
+        min-width: 0;
+        padding: 10px 6px 30px 0;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin: 4px 0 30px;
+      }
+
+      .page-kicker {
+        margin: 0 0 7px;
+        color: #8a828b;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        color: #3d3941;
+        font-size: clamp(25px, 3vw, 34px);
+        letter-spacing: -0.04em;
+      }
+
+      .welcome-copy {
+        margin: 8px 0 0;
+        color: #847d85;
+        font-size: 13px;
+      }
+
+      .user-chip {
+        display: flex;
+        max-width: 320px;
+        align-items: center;
+        gap: 11px;
+        padding: 8px 15px 8px 8px;
+        background: #f4eeee;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        border-radius: 18px;
+        box-shadow: var(--shadow-raised);
+      }
+
+      .avatar {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 auto;
+        place-items: center;
+        color: #fff;
+        background: var(--accent-gradient);
+        border-radius: 13px;
+        font-size: 14px;
+        font-weight: 750;
+      }
+
+      .user-name {
+        overflow: hidden;
+        color: #514c54;
+        font-size: 12px;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .user-role {
+        margin-top: 3px;
+        color: #928a92;
+        font-size: 10px;
+      }
+
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(170px, 0.9fr);
+        gap: 16px;
+      }
+
+      .metric-card,
+      .widget-card {
+        background: rgba(247, 242, 242, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.74);
+        border-radius: 22px;
+        box-shadow: var(--shadow-raised);
+      }
+
+      .metric-card {
+        min-height: 148px;
+        padding: 20px;
+      }
+
+      .metric-card-button {
+        display: block;
+        width: 100%;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition: transform 150ms ease, border-color 150ms ease;
+      }
+
+      .metric-card-button:hover {
+        transform: translateY(-2px);
+      }
+
+      .metric-card-button[aria-pressed="true"] {
+        border-color: rgba(20, 115, 187, 0.5);
+      }
+
+      .metric-hint {
+        display: block;
+        margin-top: 8px;
+        color: #1473bb;
+        font-size: 10px;
+      }
+
+      .metric-label {
+        color: #89828a;
+        font-size: 11px;
+        line-height: 1.4;
+      }
+
+      .metric-value {
+        display: block;
+        margin-top: 16px;
+        color: #4a454d;
+        font-size: 34px;
+        font-weight: 650;
+        letter-spacing: -0.04em;
+      }
+
+      .metric-footnote {
+        margin-top: 7px;
+        color: #9b939b;
+        font-size: 10px;
+      }
+
+      .activity-card {
+        display: flex;
+        min-height: 148px;
+        align-items: center;
+        gap: 14px;
+        padding: 15px;
+      }
+
+      .active-ring {
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        width: 82px;
+        height: 82px;
+        flex: 0 0 auto;
+        place-items: center;
+        background: conic-gradient(
+          from -90deg,
+          #ed174c 0deg,
+          #236bb7 var(--active-deg, 0deg),
+          #e5dfe3 var(--active-deg, 0deg) 360deg
+        );
+        border-radius: 50%;
+        box-shadow: 4px 5px 11px rgba(174, 159, 164, 0.24);
+      }
+
+      .active-ring::before {
+        position: absolute;
+        width: 62px;
+        height: 62px;
+        background: #f4eeee;
+        border-radius: 50%;
+        box-shadow: var(--shadow-inset);
+        content: "";
+      }
+
+      .active-ring-value {
+        z-index: 1;
+        color: #524b54;
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .activity-copy {
+        min-width: 0;
+      }
+
+      .activity-copy .metric-label {
+        display: block;
+      }
+
+      .activity-copy strong {
+        display: block;
+        margin-top: 8px;
+        color: #504a53;
+        font-size: 15px;
+      }
+
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(270px, 0.85fr);
+        gap: 18px;
+        margin-top: 20px;
+      }
+
+      .metric-details {
+        margin-top: 18px;
+      }
+
+      .metric-details-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      .metric-details-heading h2 {
+        margin: 0;
+        color: #4a454d;
+        font-size: 16px;
+      }
+
+      .metric-details-heading p {
+        margin: 6px 0 0;
+        color: #928a92;
+        font-size: 11px;
+      }
+
+      .details-close {
+        color: #777078;
+        background: #eee7e9;
+        border: 0;
+        border-radius: 10px;
+        padding: 8px 10px;
+        cursor: pointer;
+        font-size: 11px;
+      }
+
+      .metric-detail-list,
+      .audit-list {
+        display: grid;
+        gap: 8px;
+      }
+
+      .metric-detail-row,
+      .audit-row {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 12px 14px;
+        background: #f2ebed;
+        border-radius: 13px;
+        box-shadow: var(--shadow-inset);
+      }
+
+      .detail-primary,
+      .detail-secondary {
+        display: block;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .detail-primary {
+        color: #514c54;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .detail-secondary {
+        margin-top: 4px;
+        color: #928a92;
+        font-size: 10px;
+      }
+
+      .detail-link {
+        flex: 0 0 auto;
+        color: #1473bb;
+        font-size: 10px;
+        text-decoration: none;
+      }
+
+      .activity-log-card {
+        grid-column: 1 / -1;
+      }
+
+      .audit-row {
+        align-items: flex-start;
+      }
+
+      .audit-copy {
+        min-width: 0;
+      }
+
+      .audit-action {
+        color: #514c54;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .audit-detail {
+        display: block;
+        max-width: 100%;
+        margin-top: 5px;
+        overflow: hidden;
+        color: #928a92;
+        font-size: 10px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .audit-meta {
+        flex: 0 0 auto;
+        color: #928a92;
+        font-size: 10px;
+        text-align: right;
+      }
+
+      .widget-card {
+        min-width: 0;
+        padding: 23px;
+      }
+
+      .widget-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+
+      .widget-heading h2 {
+        margin: 0;
+        color: #4a454d;
+        font-size: 16px;
+      }
+
+      .widget-heading p {
+        margin: 6px 0 0;
+        color: #928a92;
+        font-size: 11px;
+      }
+
+      .widget-label {
+        padding: 6px 9px;
+        color: #777078;
+        background: #eee7e9;
+        border-radius: 10px;
+        font-size: 9px;
+        white-space: nowrap;
+      }
+
+      .profile-list {
+        display: grid;
+        gap: 17px;
+      }
+
+      .profile-row {
+        display: grid;
+        grid-template-columns: minmax(85px, 0.7fr) minmax(80px, 1.6fr) 34px;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .profile-name {
+        overflow: hidden;
+        color: #777078;
+        font-size: 11px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .profile-track {
+        height: 9px;
+        overflow: hidden;
+        background: #e8e1e4;
+        border-radius: 99px;
+        box-shadow: var(--shadow-inset);
+      }
+
+      .profile-fill {
+        height: 100%;
+        min-width: 3px;
+        background: var(--accent-gradient);
+        border-radius: inherit;
+      }
+
+      .profile-count {
+        color: #69636b;
+        font-size: 11px;
+        font-weight: 700;
+        text-align: right;
+      }
+
+      .empty-data {
+        margin: 0;
+        padding: 18px 0;
+        color: #918a91;
+        font-size: 12px;
+      }
+
+      .quick-actions {
+        display: grid;
+        gap: 12px;
+      }
+
+      .quick-action {
+        display: flex;
+        min-height: 62px;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 14px;
+        color: #625c64;
+        background: #f2ebed;
+        border: 0;
+        border-radius: 15px;
+        box-shadow: var(--shadow-inset);
+        text-decoration: none;
+        transition: transform 150ms ease, color 150ms ease;
+      }
+
+      a.quick-action:hover {
+        color: #a52d64;
+        transform: translateY(-1px);
+      }
+
+      .quick-action-marker {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        flex: 0 0 auto;
+        place-items: center;
+        color: #fff;
+        background: var(--accent-gradient);
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 750;
+      }
+
+      .quick-action strong {
+        display: block;
+        font-size: 12px;
+      }
+
+      .quick-action small {
+        display: block;
+        margin-top: 4px;
+        color: #928a92;
+        font-size: 10px;
+      }
+
+      .quick-action-disabled {
+        color: #999199;
+        opacity: 0.75;
+      }
+
+      .quick-action-disabled .quick-action-marker {
+        background: #d4cdd1;
+      }
+
+      .page-message {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin: 18px 0 0;
+        padding: 12px 14px;
+        color: #8f3548;
+        background: #f8e7ea;
+        border: 1px solid #e9c9d0;
+        border-radius: 12px;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .page-message .retry-button {
+        flex: 0 0 auto;
+      }
+
+      @media (max-width: 1120px) {
+        .app-shell {
+          grid-template-columns: 208px minmax(0, 1fr);
+          gap: 19px;
+        }
+
+        .metrics-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .activity-card {
+          grid-column: 1 / -1;
+          min-height: 112px;
+        }
+
+        .active-ring {
+          width: 74px;
+          height: 74px;
+        }
+
+        .active-ring::before {
+          width: 56px;
+          height: 56px;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .app-shell {
+          width: min(100% - 24px, 640px);
+          grid-template-columns: 1fr;
+          gap: 16px;
+          margin: 12px auto;
+        }
+
+        .sidebar {
+          min-height: auto;
+          padding: 15px;
+          border-radius: 22px;
+        }
+
+        .brand {
+          margin: 0 4px 16px;
+        }
+
+        .nav-label,
+        .sidebar-bottom {
+          display: none;
+        }
+
+        .side-nav {
+          display: flex;
+          overflow-x: auto;
+          gap: 7px;
+          padding: 2px 2px 7px;
+        }
+
+        .nav-item {
+          min-height: 40px;
+          flex: 0 0 auto;
+          padding: 0 11px;
+          font-size: 11px;
+        }
+
+        .nav-icon {
+          width: 18px;
+          height: 18px;
+        }
+
+        .nav-soon {
+          display: none;
+        }
+
+        .content {
+          padding: 5px 1px 24px;
+        }
+
+        .dashboard-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 500px) {
+        .topbar {
+          align-items: flex-start;
+          flex-direction: column;
+          margin-bottom: 22px;
+        }
+
+        .user-chip {
+          max-width: 100%;
+        }
+
+        .metrics-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 11px;
+        }
+
+        .metric-card {
+          min-height: 128px;
+          padding: 16px;
+        }
+
+        .metric-value {
+          margin-top: 12px;
+          font-size: 30px;
+        }
+
+        .activity-card {
+          grid-column: 1 / -1;
+        }
+
+        .widget-card {
+          padding: 18px;
+        }
+
+        .page-message {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <p class="loading-message" id="loading-message" role="status">A validar a sessão...</p>
+    <div class="access-error" id="access-error" hidden>
+      <p id="access-error-text" role="alert"></p>
+      <button class="retry-button" type="button" id="retry-session-button">Tentar novamente</button>
+    </div>
+
+    <div class="app-shell" id="admin-home" hidden>
+      <aside class="sidebar" aria-label="Navegação administrativa">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <div>
+            <p class="brand-name">SIBINAC</p>
+            <p class="brand-caption">Administração</p>
+          </div>
+        </div>
+
+        <p class="nav-label">Menu principal</p>
+        <nav class="side-nav" aria-label="Opções de administração">
+          <a class="nav-item nav-item-active" href="painel_principal.html" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">01</span>
+            <span>Painel</span>
+          </a>
+          <a class="nav-item" href="cad_usuario.html?acao=cadastro">
+            <span class="nav-icon" aria-hidden="true">02</span>
+            <span>Usuários</span>
+          </a>
+          <a class="nav-item" href="criacao_grupo.html">
+            <span class="nav-icon" aria-hidden="true">03</span>
+            <span>Grupos</span>
+          </a>
+          <span class="nav-item nav-item-disabled" aria-disabled="true">
+            <span class="nav-icon" aria-hidden="true">04</span>
+            <span>Permissões</span>
+            <span class="nav-soon">EM BREVE</span>
+          </span>
+          <span class="nav-item nav-item-disabled" aria-disabled="true">
+            <span class="nav-icon" aria-hidden="true">05</span>
+            <span>Relatórios</span>
+            <span class="nav-soon">EM BREVE</span>
+          </span>
+          <span class="nav-item nav-item-disabled" aria-disabled="true">
+            <span class="nav-icon" aria-hidden="true">06</span>
+            <span>Auditoria</span>
+            <span class="nav-soon">EM BREVE</span>
+          </span>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <button class="logout-button" type="button" id="logout-button">Terminar sessão</button>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <p class="page-kicker">Visão geral</p>
+            <h1>Painel principal</h1>
+            <p class="welcome-copy">Bem-vindo. Selecione uma opção de administração.</p>
+          </div>
+          <div class="user-chip">
+            <span class="avatar" id="admin-avatar" aria-hidden="true">A</span>
+            <div>
+              <div class="user-name" id="admin-name"></div>
+              <div class="user-role" id="admin-role"></div>
+            </div>
+          </div>
+          <button class="retry-button" type="button" id="refresh-dashboard" disabled>Actualizar dados</button>
+        </header>
+
+        <section class="metrics-grid" aria-label="Resumo administrativo">
+          <button class="metric-card metric-card-button" type="button" data-detail="users-all" aria-controls="metric-details" aria-pressed="false">
+            <span class="metric-label">Usuários cadastrados</span>
+            <strong class="metric-value" id="users-total">—</strong>
+            <span class="metric-footnote">Contas registadas no sistema</span>
+            <span class="metric-hint">Ver lista</span>
+          </button>
+          <button class="metric-card metric-card-button" type="button" data-detail="users-active" aria-controls="metric-details" aria-pressed="false">
+            <span class="metric-label">Contas ativas</span>
+            <strong class="metric-value" id="users-active">—</strong>
+            <span class="metric-footnote">Acesso habilitado</span>
+            <span class="metric-hint">Ver lista</span>
+          </button>
+          <button class="metric-card metric-card-button" type="button" data-detail="users-inactive" aria-controls="metric-details" aria-pressed="false">
+            <span class="metric-label">Contas inativas</span>
+            <strong class="metric-value" id="users-inactive">—</strong>
+            <span class="metric-footnote">Acesso desabilitado</span>
+            <span class="metric-hint">Ver lista</span>
+          </button>
+          <button class="metric-card metric-card-button" type="button" data-detail="groups-all" aria-controls="metric-details" aria-pressed="false">
+            <span class="metric-label">Grupos cadastrados</span>
+            <strong class="metric-value" id="groups-total">—</strong>
+            <span class="metric-footnote">Grupos de utilizadores</span>
+            <span class="metric-hint">Ver lista</span>
+          </button>
+          <button class="metric-card metric-card-button" type="button" data-detail="groups-empty" aria-controls="metric-details" aria-pressed="false">
+            <span class="metric-label">Grupos sem membros</span>
+            <strong class="metric-value" id="groups-empty">—</strong>
+            <span class="metric-footnote">Necessitam de atenção</span>
+            <span class="metric-hint">Ver lista</span>
+          </button>
+          <button class="metric-card metric-card-button" type="button" data-detail="users-multiple-groups" aria-controls="metric-details" aria-pressed="false">
+            <span class="metric-label">Utilizadores em vários grupos</span>
+            <strong class="metric-value" id="users-multiple-groups">—</strong>
+            <span class="metric-footnote">Associados a mais de um grupo</span>
+            <span class="metric-hint">Ver lista</span>
+          </button>
+          <article class="metric-card activity-card">
+            <div class="active-ring" id="active-ring" aria-label="Percentual de contas ativas">
+              <span class="active-ring-value" id="active-percent">—</span>
+            </div>
+            <div class="activity-copy">
+              <span class="metric-label">Situação das contas</span>
+              <strong id="active-summary">A carregar...</strong>
+            </div>
+          </article>
+        </section>
+
+        <section class="widget-card metric-details" id="metric-details" hidden aria-labelledby="metric-details-title">
+          <div class="metric-details-heading">
+            <div>
+              <h2 id="metric-details-title">Detalhes</h2>
+              <p id="metric-details-description"></p>
+            </div>
+            <button class="details-close" type="button" id="close-details">Fechar</button>
+          </div>
+          <div class="metric-detail-list" id="metric-detail-list" aria-live="polite"></div>
+        </section>
+
+        <section class="dashboard-grid" aria-label="Detalhes e ações">
+          <article class="widget-card">
+            <div class="widget-heading">
+              <div>
+                <h2>Usuários por perfil</h2>
+                <p>Distribuição das contas registadas</p>
+              </div>
+              <span class="widget-label">DADOS ATUAIS</span>
+            </div>
+            <div class="profile-list" id="profile-list" aria-live="polite">
+              <p class="empty-data">A carregar os dados...</p>
+            </div>
+          </article>
+
+          <article class="widget-card">
+            <div class="widget-heading">
+              <div>
+                <h2>Ações rápidas</h2>
+                <p>Acesse as ferramentas disponíveis</p>
+              </div>
+            </div>
+            <div class="quick-actions">
+              <a class="quick-action" href="cad_usuario.html?acao=cadastro">
+                <span class="quick-action-marker" aria-hidden="true">+</span>
+                <span>
+                  <strong>Cadastrar usuário</strong>
+                  <small>Definir o perfil de acesso ao criar a conta</small>
+                </span>
+              </a>
+              <a class="quick-action" href="criacao_grupo.html">
+                <span class="quick-action-marker" aria-hidden="true">G</span>
+                <span>
+                  <strong>Gerir grupos</strong>
+                  <small>Criar grupos e gerir membros</small>
+                </span>
+              </a>
+              <a class="quick-action" href="#recent-activity">
+                <span class="quick-action-marker" aria-hidden="true">↻</span>
+                <span>
+                  <strong>Actividade recente</strong>
+                  <small>Consultar as últimas acções registadas</small>
+                </span>
+              </a>
+            </div>
+          </article>
+
+          <article class="widget-card activity-log-card" id="recent-activity">
+            <div class="widget-heading">
+              <div>
+                <h2>Actividade recente</h2>
+                <p>Últimas operações registadas na auditoria</p>
+              </div>
+              <span class="widget-label">AUDITORIA</span>
+            </div>
+            <div class="audit-list" id="audit-list" aria-live="polite">
+              <p class="empty-data">A carregar actividade...</p>
+            </div>
+          </article>
+        </section>
+
+        <div class="page-message" id="page-message" hidden>
+          <span id="page-message-text" role="status" aria-live="polite"></span>
+          <button class="retry-button" type="button" id="retry-data-button">Tentar novamente</button>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const API_LOCAL = 'http://127.0.0.1:5080';
+      const TOKEN_KEY = 'sibinac.admin.token';
+      const endpoint = (path) => window.location.protocol === 'file:'
+        ? `${API_LOCAL}${path}`
+        : path;
+      const painel = document.getElementById('admin-home');
+      const loading = document.getElementById('loading-message');
+      const accessError = document.getElementById('access-error');
+      const accessErrorText = document.getElementById('access-error-text');
+      const mensagem = document.getElementById('page-message');
+      const mensagemTexto = document.getElementById('page-message-text');
+      const botaoLogout = document.getElementById('logout-button');
+      const botaoAtualizar = document.getElementById('refresh-dashboard');
+      const botaoTentarDados = document.getElementById('retry-data-button');
+      const botaoTentarSessao = document.getElementById('retry-session-button');
+      const listaDetalhes = document.getElementById('metric-detail-list');
+      let tokenAutenticado = null;
+      let utilizadores = [];
+      let grupos = [];
+      let atividade = [];
+      let carregandoIndicadores = false;
+
+      async function lerResposta(response) {
+        let data;
+        try {
+          data = await response.json();
+        } catch {
+          throw new Error(`Resposta inválida da API (HTTP ${response.status}).`);
+        }
+        if (!response.ok) {
+          const error = new Error(data?.erro || `Falha na operação (HTTP ${response.status}).`);
+          error.status = response.status;
+          throw error;
+        }
+        return data;
+      }
+
+      function mostrarErroInicial(texto) {
+        loading.hidden = true;
+        accessErrorText.textContent = texto;
+        accessError.hidden = false;
+      }
+
+      function mostrarErroDados(texto) {
+        mensagemTexto.textContent = texto;
+        mensagem.hidden = false;
+      }
+
+      async function pedirApi(path, token) {
+        const response = await fetch(endpoint(path), {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        return lerResposta(response);
+      }
+
+      function mostrarUtilizadores(usuarios) {
+        if (!Array.isArray(usuarios)) {
+          throw new Error('A API devolveu uma lista de usuários inválida.');
+        }
+
+        const total = usuarios.length;
+        const ativos = usuarios.filter((usuario) => usuario.ativo === true || usuario.ativo === 'true').length;
+        const inativos = total - ativos;
+        const percentagem = total === 0 ? 0 : Math.round((ativos / total) * 100);
+
+        document.getElementById('users-total').textContent = String(total);
+        document.getElementById('users-active').textContent = String(ativos);
+        document.getElementById('users-inactive').textContent = String(inativos);
+        document.getElementById('active-percent').textContent = `${percentagem}%`;
+        document.getElementById('active-ring').style.setProperty('--active-deg', `${percentagem * 3.6}deg`);
+        document.getElementById('active-summary').textContent = `${ativos} de ${total} contas ativas`;
+
+        const perfis = new Map();
+        for (const usuario of usuarios) {
+          const perfil = typeof usuario.perfil === 'string' && usuario.perfil.trim()
+            ? usuario.perfil.trim()
+            : 'Sem perfil';
+          perfis.set(perfil, (perfis.get(perfil) || 0) + 1);
+        }
+
+        const lista = document.getElementById('profile-list');
+        lista.replaceChildren();
+        if (perfis.size === 0) {
+          const vazio = document.createElement('p');
+          vazio.className = 'empty-data';
+          vazio.textContent = 'Ainda não há usuários cadastrados.';
+          lista.append(vazio);
+          return;
+        }
+
+        const maiorQuantidade = Math.max(...perfis.values());
+        for (const [perfil, quantidade] of [...perfis.entries()].sort((a, b) => b[1] - a[1])) {
+          const linha = document.createElement('div');
+          linha.className = 'profile-row';
+
+          const nome = document.createElement('span');
+          nome.className = 'profile-name';
+          nome.textContent = perfil;
+
+          const faixa = document.createElement('span');
+          faixa.className = 'profile-track';
+          faixa.setAttribute('aria-hidden', 'true');
+          const preenchimento = document.createElement('span');
+          preenchimento.className = 'profile-fill';
+          preenchimento.style.display = 'block';
+          preenchimento.style.width = `${(quantidade / maiorQuantidade) * 100}%`;
+          faixa.append(preenchimento);
+
+          const valor = document.createElement('span');
+          valor.className = 'profile-count';
+          valor.textContent = String(quantidade);
+
+          linha.append(nome, faixa, valor);
+          lista.append(linha);
+        }
+      }
+
+      function mostrarGrupos(listaGrupos) {
+        if (!Array.isArray(listaGrupos)) {
+          throw new Error('A API devolveu uma lista de grupos inválida.');
+        }
+        const semMembros = listaGrupos.filter((grupo) => Number(grupo.quantidade_utilizadores) === 0);
+        const multiplosGrupos = utilizadores.filter((usuario) => Number(usuario.quantidade_grupos) > 1);
+        document.getElementById('groups-total').textContent = String(listaGrupos.length);
+        document.getElementById('groups-empty').textContent = String(semMembros.length);
+        document.getElementById('users-multiple-groups').textContent = String(multiplosGrupos.length);
+      }
+
+      function criarLinhaDetalhe(principal, secundario, href) {
+        const linha = document.createElement('div');
+        linha.className = 'metric-detail-row';
+        const texto = document.createElement('div');
+        texto.style.minWidth = '0';
+        const titulo = document.createElement('span');
+        titulo.className = 'detail-primary';
+        titulo.textContent = principal;
+        const detalhe = document.createElement('span');
+        detalhe.className = 'detail-secondary';
+        detalhe.textContent = secundario;
+        texto.append(titulo, detalhe);
+        linha.append(texto);
+        if (href) {
+          const link = document.createElement('a');
+          link.className = 'detail-link';
+          link.href = href;
+          link.textContent = 'Abrir';
+          linha.append(link);
+        }
+        return linha;
+      }
+
+      function fecharDetalhes() {
+        document.getElementById('metric-details').hidden = true;
+        document.querySelectorAll('.metric-card-button').forEach((button) => {
+          button.setAttribute('aria-pressed', 'false');
+        });
+      }
+
+      function mostrarDetalhes(tipo, botao) {
+        const secao = document.getElementById('metric-details');
+        if (!secao.hidden && botao.getAttribute('aria-pressed') === 'true') {
+          fecharDetalhes();
+          return;
+        }
+
+        document.querySelectorAll('.metric-card-button').forEach((item) => {
+          item.setAttribute('aria-pressed', String(item === botao));
+        });
+        const titulo = document.getElementById('metric-details-title');
+        const descricao = document.getElementById('metric-details-description');
+        listaDetalhes.replaceChildren();
+
+        let linhas = [];
+        if (tipo.startsWith('users-')) {
+          const filtro = tipo === 'users-active'
+            ? utilizadores.filter((usuario) => usuario.ativo === true || usuario.ativo === 'true')
+            : tipo === 'users-inactive'
+              ? utilizadores.filter((usuario) => !(usuario.ativo === true || usuario.ativo === 'true'))
+              : tipo === 'users-multiple-groups'
+                ? utilizadores.filter((usuario) => Number(usuario.quantidade_grupos) > 1)
+                : utilizadores;
+          titulo.textContent = tipo === 'users-active' ? 'Contas activas'
+            : tipo === 'users-inactive' ? 'Contas inactivas'
+              : tipo === 'users-multiple-groups' ? 'Utilizadores em vários grupos'
+                : 'Utilizadores cadastrados';
+          descricao.textContent = `${filtro.length} utilizador(es) nesta lista.`;
+          linhas = filtro.map((usuario) => {
+            const status = usuario.ativo === true || usuario.ativo === 'true' ? 'Activo' : 'Inactivo';
+            const quantidadeGrupos = Number(usuario.quantidade_grupos) || 0;
+            return criarLinhaDetalhe(
+              usuario.nome || usuario.username || 'Utilizador sem nome',
+              `${usuario.username || '—'} · ${usuario.perfil || 'Sem perfil'} · ${status} · ${quantidadeGrupos} grupo(s)`
+            );
+          });
+        } else {
+          const filtro = tipo === 'groups-empty'
+            ? grupos.filter((grupo) => Number(grupo.quantidade_utilizadores) === 0)
+            : grupos;
+          titulo.textContent = tipo === 'groups-empty' ? 'Grupos sem membros' : 'Grupos cadastrados';
+          descricao.textContent = `${filtro.length} grupo(s) nesta lista.`;
+          linhas = filtro.map((grupo) => {
+            const quantidade = Number(grupo.quantidade_utilizadores) || 0;
+            return criarLinhaDetalhe(
+              grupo.nome || 'Grupo sem nome',
+              `${quantidade} utilizador(es) associado(s)`,
+              'criacao_grupo.html'
+            );
+          });
+        }
+
+        if (linhas.length === 0) {
+          const vazio = document.createElement('p');
+          vazio.className = 'empty-data';
+          vazio.textContent = 'Não há registos para apresentar.';
+          listaDetalhes.append(vazio);
+        } else {
+          listaDetalhes.append(...linhas);
+        }
+        secao.hidden = false;
+        secao.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function formatarData(valor) {
+        const data = valor ? new Date(valor) : null;
+        if (!data || Number.isNaN(data.getTime())) return 'Data indisponível';
+        return new Intl.DateTimeFormat('pt-PT', {
+          dateStyle: 'short',
+          timeStyle: 'short'
+        }).format(data);
+      }
+
+      function mostrarAtividade(itens) {
+        const lista = document.getElementById('audit-list');
+        lista.replaceChildren();
+        if (!Array.isArray(itens)) {
+          throw new Error('A API devolveu uma lista de actividade inválida.');
+        }
+        if (itens.length === 0) {
+          const vazio = document.createElement('p');
+          vazio.className = 'empty-data';
+          vazio.textContent = 'Ainda não há actividade registada.';
+          lista.append(vazio);
+          return;
+        }
+
+        const nomesAcoes = {
+          ADMIN_CRIAR_GRUPO: 'Grupo criado',
+          ADMIN_ATUALIZAR_MEMBROS_GRUPO: 'Membros de grupo actualizados',
+          ADMIN_CRIAR_USUARIO: 'Utilizador criado',
+          ADMIN_EDITAR_USUARIO: 'Utilizador actualizado',
+          ADMIN_REPOR_SENHA: 'Palavra-passe reposta',
+          LOGIN: 'Sessão iniciada',
+          LOGOUT: 'Sessão terminada'
+        };
+        for (const item of itens) {
+          const linha = document.createElement('div');
+          linha.className = 'audit-row';
+          const conteudo = document.createElement('div');
+          conteudo.className = 'audit-copy';
+          const acao = document.createElement('span');
+          acao.className = 'audit-action';
+          acao.textContent = nomesAcoes[item.acao] || item.acao || 'Operação registada';
+          const detalhe = document.createElement('span');
+          detalhe.className = 'audit-detail';
+          detalhe.textContent = [item.username || 'Sistema', item.detalhe].filter(Boolean).join(' · ');
+          const meta = document.createElement('time');
+          meta.className = 'audit-meta';
+          meta.textContent = formatarData(item.criado_em);
+          const data = item.criado_em ? new Date(item.criado_em) : null;
+          if (data && !Number.isNaN(data.getTime())) meta.dateTime = data.toISOString();
+          conteudo.append(acao, detalhe);
+          linha.append(conteudo, meta);
+          lista.append(linha);
+        }
+      }
+
+      async function carregarIndicadores() {
+        if (carregandoIndicadores || !tokenAutenticado) return;
+        carregandoIndicadores = true;
+        botaoAtualizar.disabled = true;
+        botaoTentarDados.disabled = true;
+        botaoTentarDados.hidden = false;
+        botaoAtualizar.textContent = 'A actualizar...';
+        mensagem.hidden = true;
+
+        try {
+          const [usuariosData, gruposData, atividadeData] = await Promise.all([
+            pedirApi('/api/admin/usuarios', tokenAutenticado),
+            pedirApi('/api/admin/grupos', tokenAutenticado),
+            pedirApi('/api/admin/atividade', tokenAutenticado)
+          ]);
+          if (!Array.isArray(usuariosData.usuarios) ||
+              !Array.isArray(gruposData.grupos) ||
+              !Array.isArray(atividadeData.atividade)) {
+            throw new Error('A API devolveu dados incompletos para o painel.');
+          }
+          utilizadores = usuariosData.usuarios;
+          grupos = gruposData.grupos;
+          atividade = atividadeData.atividade;
+          mostrarUtilizadores(utilizadores);
+          mostrarGrupos(grupos);
+          mostrarAtividade(atividade);
+        } catch (error) {
+          if (error.status === 401 || error.status === 403) {
+            sessionStorage.removeItem(TOKEN_KEY);
+            window.location.replace('cad_usuario.html');
+            return;
+          }
+          mostrarErroDados(error instanceof TypeError
+            ? `Não foi possível acessar a API em ${API_LOCAL}. Verifique se está em execução.`
+            : error.message || 'Não foi possível carregar os dados do painel.');
+        } finally {
+          carregandoIndicadores = false;
+          botaoAtualizar.disabled = false;
+          botaoTentarDados.disabled = false;
+          botaoAtualizar.textContent = 'Actualizar dados';
+        }
+      }
+
+      async function carregarPainel() {
+        const token = sessionStorage.getItem(TOKEN_KEY);
+        if (!token) {
+          window.location.replace('cad_usuario.html');
+          return;
+        }
+
+        botaoTentarSessao.disabled = true;
+        loading.hidden = false;
+        loading.textContent = 'A validar a sessão...';
+        accessError.hidden = true;
+        try {
+          const response = await fetch(endpoint('/api/auth/me'), {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const data = await lerResposta(response);
+          if (!data.usuario || data.usuario.nivel < 4) {
+            sessionStorage.removeItem(TOKEN_KEY);
+            window.location.replace('cad_usuario.html');
+            return;
+          }
+
+          const nome = data.usuario.nomeExibicao || data.usuario.username || 'Administrador';
+          document.getElementById('admin-name').textContent = nome;
+          document.getElementById('admin-role').textContent = data.usuario.perfil || 'Administrador';
+          document.getElementById('admin-avatar').textContent = nome.trim().charAt(0).toUpperCase() || 'A';
+          tokenAutenticado = token;
+          loading.hidden = true;
+          painel.hidden = false;
+          await carregarIndicadores();
+        } catch (error) {
+          if (error.status === 401 || error.status === 403) {
+            sessionStorage.removeItem(TOKEN_KEY);
+            window.location.replace('cad_usuario.html');
+            return;
+          }
+          mostrarErroInicial(error instanceof TypeError
+            ? `Não foi possível acessar a API em ${API_LOCAL}. Verifique se está em execução.`
+            : error.message || 'Não foi possível validar a sessão.');
+        } finally {
+          botaoTentarSessao.disabled = false;
+        }
+      }
+
+      document.querySelectorAll('.metric-card-button').forEach((button) => {
+        button.addEventListener('click', () => mostrarDetalhes(button.dataset.detail, button));
+      });
+      document.getElementById('close-details').addEventListener('click', fecharDetalhes);
+      botaoAtualizar.addEventListener('click', carregarIndicadores);
+      botaoTentarDados.addEventListener('click', carregarIndicadores);
+      botaoTentarSessao.addEventListener('click', carregarPainel);
+
+      botaoLogout.addEventListener('click', async () => {
+        const token = sessionStorage.getItem(TOKEN_KEY);
+        botaoLogout.disabled = true;
+        mensagem.hidden = true;
+        try {
+          const response = await fetch(endpoint('/api/auth/logout'), {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!response.ok) {
+            throw new Error(`Não foi possível encerrar a sessão (HTTP ${response.status}).`);
+          }
+          sessionStorage.removeItem(TOKEN_KEY);
+          window.location.replace('cad_usuario.html');
+        } catch (error) {
+          mostrarErroDados(error instanceof TypeError
+            ? `Não foi possível acessar a API em ${API_LOCAL}. A sessão continua ativa.`
+            : error.message || 'Não foi possível encerrar a sessão.');
+          botaoTentarDados.hidden = true;
+          botaoLogout.disabled = false;
+        }
+      });
+
+      carregarPainel();
+    </script>
+  </body>
+</html>

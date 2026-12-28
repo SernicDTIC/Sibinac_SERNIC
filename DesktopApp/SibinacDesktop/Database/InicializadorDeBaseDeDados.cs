@@ -5,7 +5,7 @@ namespace SibinacDesktop.Database
 {
     /// <summary>
     /// Verificador central do esquema PostgreSQL SIBINAC (schema sibinac).
-    /// O esquema completo é criado executando Database/sibinac_db.sql.
+    /// O esquema completo é criado executando Database/sibinac_db(actualizado).sql.
     /// </summary>
     public static class InicializadorDeBaseDeDados
     {
@@ -28,7 +28,7 @@ namespace SibinacDesktop.Database
                 {
                     throw new InvalidOperationException(
                         "O schema PostgreSQL 'sibinac' não está inicializado. " +
-                        "Execute o script Database\\sibinac_db.sql no PostgreSQL antes de iniciar a aplicação.");
+                        "Execute o script Database\\sibinac_db(actualizado).sql no PostgreSQL antes de iniciar a aplicação.");
                 }
             }
         }

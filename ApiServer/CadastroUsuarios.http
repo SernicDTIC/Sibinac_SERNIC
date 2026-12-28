@@ -1,0 +1,23 @@
+@baseUrl = http://127.0.0.1:5080
+
+### Criar conta pública de Consulta
+POST {{baseUrl}}/api/cadastro/usuarios
+Content-Type: application/json
+
+{
+  "username": "usuario.exemplo",
+  "password": "SenhaTemporaria123",
+  "nome": "Usuário de Exemplo",
+  "email": "usuario.exemplo@example.org"
+}
+
+### Repetir o pedido acima deve retornar 409 Conflict
+POST {{baseUrl}}/api/cadastro/usuarios
+Content-Type: application/json
+
+{
+  "username": "usuario.exemplo",
+  "password": "SenhaTemporaria123",
+  "nome": "Usuário de Exemplo",
+  "email": "usuario.exemplo@example.org"
+}

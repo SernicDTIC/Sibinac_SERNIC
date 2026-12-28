@@ -54,6 +54,75 @@ internal sealed class ServidoresLocais : IDisposable
         onEstado?.Invoke("Servicos locais verificados.");
     }
 
+    public async Task<bool> ApiCentralAtivaAsync()
+    {
+        return await HttpOkAsync("http://127.0.0.1:5080/api/auth/ping");
+    }
+
+    public async Task IniciarApiCentralAsync(Action<string> onEstado = null)
+    {
+        if (_disposed)
+        {
+            throw new ObjectDisposedException(nameof(ServidoresLocais));
+        }
+
+        if (await ApiCentralAtivaAsync())
+        {
+            return;
+        }
+
+        if (await PortaAbertaAsync("127.0.0.1", 5080))
+        {
+            throw new InvalidOperationException(
+                "A porta 5080 está ocupada por um serviço que não respondeu ao teste da API.");
+        }
+
+        string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+        string projeto = EncontrarApiServerCsproj(baseDir);
+        if (projeto == null)
+        {
+            throw new FileNotFoundException(
+                "Não foi encontrado o projeto ApiServer. Confirme se a pasta ApiServer está instalada junto ao SIBINAC.");
+        }
+
+        onEstado?.Invoke("A iniciar API central...");
+        var psi = new ProcessStartInfo
+        {
+            FileName = "dotnet",
+            Arguments = "run --project \"" + projeto + "\" --urls http://127.0.0.1:5080",
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WorkingDirectory = Path.GetDirectoryName(projeto) ?? baseDir,
+        };
+        psi.Environment["Database__Path"] = DatabaseService.DbPath;
+        psi.Environment["SIBINAC_DATABASE_PATH"] = DatabaseService.DbPath;
+
+        Process proc = Process.Start(psi);
+        if (proc == null)
+        {
+            throw new InvalidOperationException("Não foi possível iniciar o processo da API.");
+        }
+        _processosIniciados.Add(proc);
+
+        for (int i = 0; i < 30; i++)
+        {
+            await Task.Delay(500);
+            if (await ApiCentralAtivaAsync())
+            {
+                onEstado?.Invoke("API central iniciada com sucesso.");
+                return;
+            }
+            if (proc.HasExited)
+            {
+                throw new InvalidOperationException(
+                    "O processo da API terminou antes de ficar disponível. Verifique a instalação do .NET 8 e a configuração da base de dados.");
+            }
+        }
+
+        throw new TimeoutException(
+            "A API não respondeu em 15 segundos. Verifique a configuração e tente novamente.");
+    }
+
     private static async Task<bool> VerificarBaseDeDadosCompartilhadaAsync()
     {
         var serializer = new JavaScriptSerializer();
@@ -89,46 +158,8 @@ internal sealed class ServidoresLocais : IDisposable
     {
         try
         {
-            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-            // Procurar o projeto ApiServer subindo na arvore (ambiente de desenvolvimento)
-            string projeto = EncontrarApiServerCsproj(baseDir);
-            if (projeto == null)
-            {
-                onEstado?.Invoke("Projeto ApiServer nao encontrado para arranque automatico.");
-                return false;
-            }
-
-            var psi = new ProcessStartInfo
-            {
-                FileName = "dotnet",
-                Arguments = "run --project \"" + projeto + "\" --urls http://127.0.0.1:5080",
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                WorkingDirectory = Path.GetDirectoryName(projeto) ?? baseDir,
-            };
-
-            // A API local deve usar exactamente o ficheiro já resolvido pelo DesktopApp.
-            psi.Environment["Database__Path"] = DatabaseService.DbPath;
-            psi.Environment["SIBINAC_DATABASE_PATH"] = DatabaseService.DbPath;
-
-            var proc = Process.Start(psi);
-            if (proc != null)
-            {
-                _processosIniciados.Add(proc);
-            }
-
-            // Aguarda API ficar pronta (max ~15s)
-            for (int i = 0; i < 30; i++)
-            {
-                await Task.Delay(500);
-                if (await PortaAbertaAsync("127.0.0.1", 5080))
-                    return true;
-                if (proc != null && proc.HasExited)
-                    break;
-            }
-
-            // Ultima tentativa: ping HTTP
-            return await HttpOkAsync("http://127.0.0.1:5080/api/auth/ping");
+            await IniciarApiCentralAsync(onEstado);
+            return true;
         }
         catch (Exception ex)
         {

@@ -193,21 +193,21 @@ Ver documentação detalhada em:
 - [WebApp](WebApp/README.md)
 - [MobileApp](MobileApp/README.md)
 
-## Métricas de Código (18/12/2026)
+## Métricas de Código (19/12/2026)
 
 Contagem excluindo pastas geradas e dependências (`node_modules`, `dist`, `bin`, `obj`, `build`, `.gradle`, `.vs`, `.git`, `.idea` e `package-lock.json`).
 
 | Sistema | Ficheiros | Linhas de Código |
 |---------|----------:|-----------------:|
-| **DesktopApp** | 98 | **45 905** |
+| **DesktopApp** | 121 | **49 475** |
 | **MobileApp** | 81 | **5 773** |
 | **WebApp** | 18 | **4 290** |
 | **ApiServer** | 4 | **2 193** |
-| **Database** | 1 | **58** |
-| **Total (Desktop + Web + Mobile)** | **197** | **55 968** |
-| **Total Geral (incl. ApiServer e Database)** | **202** | **58 219** |
+| **Database** | 2 | **740** |
+| **Total (Desktop + Web + Mobile)** | **220** | **59 538** |
+| **Total Geral (incl. ApiServer e Database)** | **226** | **62 471** |
 
-Ver o detalhamento por extensão e as actualizações recentes (incluindo fila offline e idempotência no PostgreSQL) em [DOCUMENTACAO.md](DOCUMENTACAO.md).
+Ver o detalhamento por extensão e o histórico completo de actualizações (incluindo os 11 novos ecrãs de módulos, fila offline e idempotência no PostgreSQL) em [DOCUMENTACAO.md](DOCUMENTACAO.md).
 
 ## Contactos e Suporte
 

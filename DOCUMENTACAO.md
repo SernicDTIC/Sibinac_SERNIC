@@ -116,19 +116,33 @@ MobileApp → Ocorrência → SyncManager → ApiServer
 
 ## Métricas de Código
 
-Contagem exacta efectuada em **18/12/2026**, excluindo pastas geradas e dependências (`node_modules`, `dist`, `bin`, `obj`, `build`, `.gradle`, `.vs`, `.git`, `.idea` e `package-lock.json`).
+Contagem exacta efectuada em **19/12/2026**, excluindo pastas geradas e dependências (`node_modules`, `dist`, `bin`, `obj`, `build`, `.gradle`, `.vs`, `.git`, `.idea` e `package-lock.json`).
 
 | Sistema | Ficheiros | Linhas de Código | Detalhe por Extensão |
 |---------|----------:|-----------------:|----------------------|
-| **DesktopApp** | 98 | **45 905** | `.cs`: 45 465 (95) · `.csproj`: 401 (1) · `.config`: 39 (2) |
+| **DesktopApp** | 121 | **49 475** | `.cs`: 48 968 (118) · `.csproj`: 468 (1) · `.config`: 39 (2) |
 | **MobileApp** | 81 | **5 773** | `.kt`: 3 350 (18) · `.xml`: 2 335 (57) · `.kts`: 70 (3) · `.properties`: 18 (3) |
 | **WebApp** | 18 | **4 290** | `.jsx`: 2 147 (11) · `.css`: 1 762 (1) · `.js`: 347 (4) · `.json`: 18 (1) · `.html`: 16 (1) |
 | **ApiServer** | 4 | **2 193** | `.cs`: 2 159 (2) · `.json`: 19 (1) · `.csproj`: 15 (1) |
-| **Database** | 1 | **58** | `.sql`: 58 (1) |
-| **Total (Clientes: Desktop + Web + Mobile)** | **197** | **55 968** | 3 aplicações clientes |
-| **Total Geral (incl. ApiServer e Database)** | **202** | **58 219** | Ecossistema completo SIBINAC |
+| **Database** | 2 | **740** | `.sql`: 740 (2) |
+| **Total (Clientes: Desktop + Web + Mobile)** | **220** | **59 538** | 3 aplicações clientes |
+| **Total Geral (incl. ApiServer e Database)** | **226** | **62 471** | Ecossistema completo SIBINAC |
 
 ## Actualizações Recentes (Dezembro 2026)
+
+### Novos Ecrãs de Módulos (`DesktopApp/SibinacDesktop/Forms/`)
+Criados **11 novos ecrãs completos** (`.cs` + `.Designer.cs` visíveis no Visual Studio Designer), estilizados com a paleta SERNIC e ícones Segoe MDL2, mais o utilitário partilhado `Forms/Main/SernicUiHelper.cs`, todos encaminhados no `SplashScreenModulo.cs` e registados no `SibinacDesktop.csproj`:
+- **Gerenciador (`Forms/Gerenciador/`):** `PaginaPrincipal` (`FormPaginaPrincipalGerenciador`), `ManutencaoDados` (`FormManutencaoDadosGerenciador`), `VisualizadorCentral` (`FormVisualizadorCentral`) e `PreferenciasUsuario` (`FormPreferenciasUsuario`, persistido em JSON local e ligado ao `OfflineSyncWorker`).
+- **Latente (`Forms/Latente/`):** `PaginaPrincipal` (`FormPaginaPrincipalLatente`), `ManutencaoDados` (`FormManutencaoDadosLatente`) e `CompararRegisto` (`FormCompararRegistoLatente`, comparação 1:1 com slider de semelhança e parecer).
+- **Pessoa (`Forms/Pessoa/`):** `PaginaPrincipal` (`FormPaginaPrincipalPessoa`) e `CompararRegisto` (`FormCompararRegistoPessoa`, comparação campo a campo com destaque automático de igualdades/divergências).
+- **Ao Vivo (`Forms/AoVivo/`):** `PaginaPrincipal` (`FormPaginaPrincipalAoVivo`) e `MonitorizacaoTempoReal` (`FormMonitorizacaoTempoReal`, telemetria a cada 5 s com pausa/retoma, latência PostgreSQL, fila offline e eventos).
+
+### Alinhamento do Schema PostgreSQL (`Database/sibinac_db.sql`) e Queries
+- **Idempotência integrada no schema principal:** adicionada a secção **11. Sincronização Offline e Idempotência** (`tbl_sync_recebido`, índice `idx_sync_recebido_tipo_data` e colunas `client_operation_id UUID` com índice único condicional em `tbl_boletim`, `tbl_aquisicao_aovivo` e `tbl_ocorrencia`) directamente no `Database/sibinac_db.sql`.
+- **Correção de queries nos novos ecrãs:** alinhadas as consultas com as colunas/chaves reais do DDL (`tbl_auditoria`: `username, detalhe`; `tbl_usuario`: `username, nome, email, ultimo_acesso`; `vw_captura` para dados biográficos de pessoas; `tbl_analise_pericia`: `ORDER BY atualizado_em DESC`; `tbl_zona`: `ORDER BY id_imagem DESC, classe, codigo`).
+
+### Revisor Pericial (`PeritoDashboardForm`)
+- **Navegação por clique único no ID:** ao passar o rato na coluna `ID` (`colId`) o cursor muda para `Cursors.Hand`, e um clique único selecciona a linha e abre imediatamente a **Análise Pericial** (`AnalisePericialForm`).
 
 ### Operação Offline e Idempotência (DesktopApp + PostgreSQL)
 - **Script SQL de Idempotência (`Database/sibinac_sync_idempotencia.sql`):** criação da tabela central `sibinac.tbl_sync_recebido` (`operation_id UUID PRIMARY KEY`) e adição condicional de `client_operation_id UUID` (com índice único) em `tbl_boletim`, `tbl_aquisicao_aovivo` e `tbl_ocorrencia`, evitando duplicações caso a ligação caia a meio do envio.
@@ -158,8 +172,8 @@ Para suporte técnico ou dúvidas sobre a documentação, contacte a equipa de d
 
 ## Versão
 
-**Versão do Sistema**: 1.3  
-**Última Actualização**: 18 de Dezembro de 2026  
+**Versão do Sistema**: 1.4  
+**Última Actualização**: 19 de Dezembro de 2026  
 **Estado**: Em desenvolvimento activo
 
 ## Licença

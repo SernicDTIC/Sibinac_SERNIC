@@ -8,8 +8,19 @@ using System.Windows.Forms;
 using SibinacDesktop.Controls;
 using SibinacDesktop.Forms.AoVivo.AquisicaoAoVivo;
 using SibinacDesktop.Forms.AoVivo.FaceExpert;
+using SibinacDesktop.Forms.AoVivo.MonitorizacaoTempoReal;
+using SibinacDesktop.Forms.AoVivo.PaginaPrincipal;
 using SibinacDesktop.Forms.Dashboard;
+using SibinacDesktop.Forms.Gerenciador.ManutencaoDados;
+using SibinacDesktop.Forms.Gerenciador.PaginaPrincipal;
+using SibinacDesktop.Forms.Gerenciador.PreferenciasUsuario;
+using SibinacDesktop.Forms.Gerenciador.VisualizadorCentral;
 using SibinacDesktop.Forms.Latente;
+using SibinacDesktop.Forms.Latente.CompararRegisto;
+using SibinacDesktop.Forms.Latente.ManutencaoDados;
+using SibinacDesktop.Forms.Latente.PaginaPrincipal;
+using SibinacDesktop.Forms.Pessoa.CompararRegisto;
+using SibinacDesktop.Forms.Pessoa.PaginaPrincipal;
 using SibinacDesktop.Models;
 using SibinacDesktop.Services;
 using SIBINAC.Pericia;
@@ -178,27 +189,53 @@ public partial class SplashScreenModulo : Form
 
 	private static Form CriarFormularioModulo(ModuloSistema modulo, Usuario utilizador)
 	{
-		if (modulo.Codigo != null && modulo.Codigo.EndsWith("PAG-PRIN", StringComparison.OrdinalIgnoreCase))
+		switch (modulo.Codigo)
 		{
-			return new FormPaginaPrincipal(modulo, utilizador);
+			// Módulo Gerenciador
+			case "GER-PAG-PRIN":
+				return new FormPaginaPrincipalGerenciador(utilizador);
+			case "GER-MAN-DADOS":
+				return new FormManutencaoDadosGerenciador(utilizador);
+			case "GER-VIS-CENT":
+				return new FormVisualizadorCentral(utilizador);
+			case "GER-PREF-USR":
+				return new FormPreferenciasUsuario(utilizador);
+
+			// Módulo Latente
+			case "LAT-PAG-PRIN":
+				return new FormPaginaPrincipalLatente(utilizador);
+			case "LAT-MAN-DADOS":
+				return new FormManutencaoDadosLatente(utilizador);
+			case "LAT-COMP-REG":
+				return new FormCompararRegistoLatente(utilizador);
+			case "LAT-AQUIS-BOL":
+				return new FormSelecaoWorkflow(modulo, utilizador);
+
+			// Módulo Pessoa
+			case "PES-PAG-PRIN":
+				return new FormPaginaPrincipalPessoa(utilizador);
+			case "PES-COMP-REG":
+				return new FormCompararRegistoPessoa(utilizador);
+			case "PES-PER-LAT":
+			case "LAT-PER-ANA":
+				PeritoDashboardForm dashboard = new PeritoDashboardForm(utilizador?.NomeExibicao ?? "Perito SIBINAC");
+				dashboard.ConfigurarArea(AreaAplicacao.ObterAreaUtil(Screen.PrimaryScreen.WorkingArea));
+				return dashboard;
+
+			// Módulo Ao Vivo
+			case "VIVO-PAG-PRIN":
+				return new FormPaginaPrincipalAoVivo(utilizador);
+			case "VIVO-MONIT-TEMP":
+				return new FormMonitorizacaoTempoReal(utilizador);
+			case "VIVO-AQUIS-LIVE":
+				return new FormDashboardAquisicao(utilizador?.NomeExibicao);
+			case "VIVO-FACE-EXPERT":
+				return new FormExpert(utilizador);
 		}
-		if (modulo.Codigo == "LAT-AQUIS-BOL")
-		{
-			return new FormSelecaoWorkflow(modulo, utilizador);
-		}
-		if (modulo.Codigo == "PES-PER-LAT" || modulo.Codigo == "LAT-PER-ANA")
-		{
-			PeritoDashboardForm dashboard = new PeritoDashboardForm(utilizador?.NomeExibicao ?? "Perito SIBINAC");
-			dashboard.ConfigurarArea(AreaAplicacao.ObterAreaUtil(Screen.PrimaryScreen.WorkingArea));
-			return dashboard;
-		}
-		if (modulo.Codigo == "VIVO-AQUIS-LIVE" || string.Equals(modulo.Titulo, "Aquisição ao Vivo", StringComparison.OrdinalIgnoreCase))
+
+		if (string.Equals(modulo.Titulo, "Aquisição ao Vivo", StringComparison.OrdinalIgnoreCase))
 		{
 			return new FormDashboardAquisicao(utilizador?.NomeExibicao);
-		}
-		if (modulo.Codigo == "VIVO-FACE-EXPERT")
-		{
-			return new FormExpert(utilizador);
 		}
 		return new FormPaginaPrincipal(modulo, utilizador);
 	}

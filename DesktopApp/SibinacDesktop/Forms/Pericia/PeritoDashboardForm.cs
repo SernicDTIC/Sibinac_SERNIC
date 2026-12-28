@@ -174,6 +174,13 @@ namespace SIBINAC.Pericia
             {
                 colId, colDossier, colTipo, colData, colPrio, colUsuario, colEstado, colNota
             });
+
+            dgvCasos.CellMouseEnter -= dgvCasos_CellMouseEnter;
+            dgvCasos.CellMouseEnter += dgvCasos_CellMouseEnter;
+            dgvCasos.CellMouseLeave -= dgvCasos_CellMouseLeave;
+            dgvCasos.CellMouseLeave += dgvCasos_CellMouseLeave;
+            dgvCasos.CellClick -= dgvCasos_CellClick;
+            dgvCasos.CellClick += dgvCasos_CellClick;
         }
 
         private void CarregarFavoritos()
@@ -495,9 +502,38 @@ namespace SIBINAC.Pericia
             return null;
         }
 
+        private void dgvCasos_CellMouseEnter(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && e.ColumnIndex >= 0 && dgvCasos.Columns[e.ColumnIndex].Name == "colId")
+            {
+                dgvCasos.Cursor = Cursors.Hand;
+            }
+            else
+            {
+                dgvCasos.Cursor = Cursors.Default;
+            }
+        }
+
+        private void dgvCasos_CellMouseLeave(object sender, DataGridViewCellEventArgs e)
+        {
+            dgvCasos.Cursor = Cursors.Default;
+        }
+
+        private void dgvCasos_CellClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && e.ColumnIndex >= 0 && dgvCasos.Columns[e.ColumnIndex].Name == "colId")
+            {
+                dgvCasos.ClearSelection();
+                dgvCasos.Rows[e.RowIndex].Selected = true;
+                dgvCasos.CurrentCell = dgvCasos.Rows[e.RowIndex].Cells[e.ColumnIndex];
+                AbrirTelaAnalisePericial();
+            }
+        }
+
         private void dgvCasos_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0) AbrirTelaAnalisePericial();
+            if (e.RowIndex >= 0 && (e.ColumnIndex < 0 || dgvCasos.Columns[e.ColumnIndex].Name != "colId"))
+                AbrirTelaAnalisePericial();
         }
 
         private void btnAbrirCasoSelecionado_Click(object sender, EventArgs e)

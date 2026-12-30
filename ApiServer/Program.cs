@@ -2,8 +2,10 @@ using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.Extensions.FileProviders;
 using Sibinac.Api.Data;
+using Sibinac.Api.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +21,19 @@ builder.Services.AddHttpClient("desktop-auth", client =>
 });
 
 var app = builder.Build();
+app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
+{
+    var exception = context.Features
+        .Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()?.Error;
+    app.Logger.LogError(
+        exception,
+        "Erro não tratado ao processar {Method} {Path}",
+        context.Request.Method,
+        context.Request.Path);
+    context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+    await context.Response.WriteAsJsonAsync(
+        new { success = false, erro = "Ocorreu um erro interno. Consulte o log da API." });
+}));
 app.UseCors();
 
 // Resolve e inicializa a base de dados PostgreSQL partilhada (schema sibinac)
@@ -67,9 +82,9 @@ static int NivelDoPerfil(string? perfil)
     if (p.Contains("administrador") || p.Contains("admin") ||
         p.Contains("gestor") || p.Contains("gerente") ||
         p.Contains("coordenador") || p.Contains("supervisor")) return 4;
-    if (p.Contains("expert")) return 3;
+    if (p.Contains("expert") || p.Contains("perito")) return 3;
     if (p.Contains("operador") || p.Contains("analista") ||
-        p.Contains("perito") || p.Contains("tecnico") || p.Contains("especialista")) return 2;
+        p.Contains("tecnico") || p.Contains("especialista")) return 2;
     return 1;
 }
 
@@ -180,6 +195,56 @@ app.MapPost("/api/auth/login", async (HttpContext ctx) =>
 });
 
 app.MapGet("/api/auth/ping", () => Results.Json(new { success = true }));
+
+app.MapGet("/api/cadastro/perfis", () =>
+    Results.Json(new { success = true, perfis = Database.ListarPerfisUsuario() }));
+
+app.MapPost("/api/cadastro/usuarios", async (
+    HttpContext ctx, CreatePublicUserRequest pedido, CancellationToken cancellationToken) =>
+{
+    var negado = ExigirNivel(ctx, 4, "ADMIN_CRIAR_USUARIO");
+    if (negado != null) return negado;
+
+    var validacoes = new List<ValidationResult>();
+    if (!Validator.TryValidateObject(pedido, new ValidationContext(pedido), validacoes, validateAllProperties: true))
+        return Results.Json(new { success = false, erro = validacoes[0].ErrorMessage }, statusCode: 400);
+
+    var username = pedido.Username.Trim();
+    var nome = pedido.Nome.Trim();
+    var email = string.IsNullOrWhiteSpace(pedido.Email) ? null : pedido.Email.Trim();
+    if (username.Length == 0 || nome.Length == 0 || string.IsNullOrWhiteSpace(pedido.Password))
+        return Results.Json(new { success = false, erro = "Preencha os campos obrigatórios." }, statusCode: 400);
+    if (username.Length > 50 || nome.Length > 200)
+        return Results.Json(new { success = false, erro = "Um ou mais campos excedem o tamanho permitido." }, statusCode: 400);
+    if (email != null &&
+        (email.Length > 320 || !new EmailAddressAttribute().IsValid(email)))
+        return Results.Json(new { success = false, erro = "O e-mail informado é inválido." }, statusCode: 400);
+
+    var cadastro = await Database.CriarUsuarioConsultaAsync(
+        username, pedido.Password, nome, email, cancellationToken);
+    if (!cadastro.GrupoConfigurado)
+        return Results.Json(new
+        {
+            success = false,
+            erro = "O grupo Visitantes não está configurado. Execute a migração atualizada do banco de dados."
+        }, statusCode: 503);
+    if (cadastro.Id == null)
+        return Results.Json(new { success = false, erro = "Já existe um utilizador com esse nome." }, statusCode: 409);
+
+    var quem = UsuarioAtual(ctx, out var idAdmin);
+    Database.RegistarAuditoria(idAdmin, quem, "ADMIN_CRIAR_USUARIO", $"username={username}");
+    var usuario = new PublicUserCreatedResponse(cadastro.Id.Value, username, nome, "Consulta", email);
+    return Results.Json(new CreatePublicUserResponse(true, usuario), statusCode: 201);
+})
+    .WithName("CreateAdministrativeConsultationUser")
+    .WithSummary("Cria uma conta Consulta por um administrador")
+    .WithDescription("Requer nível de acesso 4 ou superior; novas contas recebem sempre o perfil Consulta.")
+    .Produces<CreatePublicUserResponse>(StatusCodes.Status201Created)
+    .Produces(StatusCodes.Status400BadRequest)
+    .Produces(StatusCodes.Status401Unauthorized)
+    .Produces(StatusCodes.Status403Forbidden)
+    .Produces(StatusCodes.Status409Conflict)
+    .Produces(StatusCodes.Status503ServiceUnavailable);
 
 app.MapPost("/api/internal/database-check", async (HttpContext ctx) =>
 {
@@ -700,6 +765,117 @@ app.MapGet("/api/admin/usuarios", (HttpContext ctx) =>
     return Results.Json(new { success = true, usuarios = Database.ListarUsuarios() });
 });
 
+app.MapGet("/api/admin/grupos", (HttpContext ctx) =>
+{
+    var negado = ExigirNivel(ctx, 4, "ADMIN_GRUPOS");
+    if (negado != null) return negado;
+    return Results.Json(new { success = true, grupos = Database.ListarGrupos() });
+});
+
+app.MapGet("/api/admin/atividade", (HttpContext ctx) =>
+{
+    var negado = ExigirNivel(ctx, 4, "ADMIN_ATIVIDADE_RECENTE");
+    if (negado != null) return negado;
+    return Results.Json(new { success = true, atividade = Database.ListarAuditoriaRecente() });
+});
+
+app.MapGet("/api/admin/permissoes", (HttpContext ctx) =>
+{
+    var negado = ExigirNivel(ctx, 4, "ADMIN_PERMISSOES");
+    if (negado != null) return negado;
+    return Results.Json(new { success = true, permissoes = Database.ListarPermissoes() });
+});
+
+app.MapPost("/api/admin/grupos", async (HttpContext ctx) =>
+{
+    var negado = ExigirNivel(ctx, 4, "ADMIN_CRIAR_GRUPO");
+    if (negado != null) return negado;
+
+    var dados = await LerCorpo(ctx);
+    var nome = dados != null && dados.TryGetValue("nome", out var n) && n.ValueKind == JsonValueKind.String
+        ? n.GetString()?.Trim()
+        : null;
+    if (string.IsNullOrWhiteSpace(nome) || nome.Length > 100)
+        return Results.Json(new { success = false, erro = "O nome do grupo é obrigatório e deve ter até 100 caracteres." }, statusCode: 400);
+
+    if (dados == null ||
+        !dados.TryGetValue("permissaoIds", out var permissoesElement) ||
+        permissoesElement.ValueKind != JsonValueKind.Array)
+        return Results.Json(new { success = false, erro = "Seleccione pelo menos uma permissão para o grupo." }, statusCode: 400);
+
+    var idsPermissoes = new List<long>();
+    foreach (var elemento in permissoesElement.EnumerateArray())
+    {
+        if (elemento.ValueKind != JsonValueKind.Number ||
+            !elemento.TryGetInt64(out var permissaoId) ||
+            permissaoId <= 0)
+            return Results.Json(new { success = false, erro = "A lista contém uma permissão inválida." }, statusCode: 400);
+        idsPermissoes.Add(permissaoId);
+        if (idsPermissoes.Count > 5000)
+            return Results.Json(new { success = false, erro = "O grupo excede o limite de permissões por pedido." }, statusCode: 400);
+    }
+
+    if (idsPermissoes.Count == 0)
+        return Results.Json(new { success = false, erro = "Seleccione pelo menos uma permissão para o grupo." }, statusCode: 400);
+
+    var cadastro = Database.CriarGrupo(nome, idsPermissoes);
+    if (!cadastro.PermissoesValidas)
+        return Results.Json(new { success = false, erro = "Uma ou mais permissões seleccionadas não existem." }, statusCode: 400);
+    if (cadastro.Id == null)
+        return Results.Json(new { success = false, erro = "Já existe um grupo com esse nome." }, statusCode: 409);
+
+    var quem = UsuarioAtual(ctx, out var idAdmin);
+    Database.RegistarAuditoria(idAdmin, quem, "ADMIN_CRIAR_GRUPO",
+        $"grupo_id={cadastro.Id}; nome={nome}; quantidade_permissoes={idsPermissoes.Distinct().Count()}");
+    return Results.Json(new { success = true, grupo = new { id = cadastro.Id, nome, quantidade_utilizadores = 0 } }, statusCode: 201);
+});
+
+app.MapGet("/api/admin/grupos/{id:long}/usuarios", (HttpContext ctx, long id) =>
+{
+    var negado = ExigirNivel(ctx, 4, "ADMIN_GRUPO_MEMBROS");
+    if (negado != null) return negado;
+    if (!Database.GrupoExiste(id))
+        return Results.Json(new { success = false, erro = "Grupo não encontrado." }, statusCode: 404);
+    return Results.Json(new { success = true, usuarioIds = Database.ListarUsuariosDoGrupo(id) });
+});
+
+app.MapPut("/api/admin/grupos/{id:long}/usuarios", async (HttpContext ctx, long id) =>
+{
+    var negado = ExigirNivel(ctx, 4, "ADMIN_ATUALIZAR_MEMBROS_GRUPO");
+    if (negado != null) return negado;
+
+    var dados = await LerCorpo(ctx);
+    if (dados == null ||
+        !dados.TryGetValue("usuarioIds", out var usuariosElement) ||
+        usuariosElement.ValueKind != JsonValueKind.Array)
+        return Results.Json(new { success = false, erro = "A lista de utilizadores do grupo é inválida." }, statusCode: 400);
+
+    var idsUsuarios = new List<long>();
+    foreach (var elemento in usuariosElement.EnumerateArray())
+    {
+        if (elemento.ValueKind != JsonValueKind.Number ||
+            !elemento.TryGetInt64(out var usuarioId) ||
+            usuarioId <= 0)
+            return Results.Json(new { success = false, erro = "A lista contém um identificador de utilizador inválido." }, statusCode: 400);
+        idsUsuarios.Add(usuarioId);
+        if (idsUsuarios.Count > 5000)
+            return Results.Json(new { success = false, erro = "O grupo excede o limite de utilizadores por pedido." }, statusCode: 400);
+    }
+
+    var resultado = Database.AtualizarUsuariosDoGrupo(id, idsUsuarios);
+    if (resultado == AtualizacaoMembrosGrupoResultado.GrupoNaoEncontrado)
+        return Results.Json(new { success = false, erro = "Grupo não encontrado." }, statusCode: 404);
+    if (resultado == AtualizacaoMembrosGrupoResultado.UsuarioNaoEncontrado)
+        return Results.Json(new { success = false, erro = "Um ou mais utilizadores não foram encontrados." }, statusCode: 404);
+    if (resultado == AtualizacaoMembrosGrupoResultado.UsuarioFicariaSemGrupo)
+        return Results.Json(new { success = false, erro = "Cada utilizador deve continuar associado a pelo menos um grupo." }, statusCode: 400);
+
+    var quem = UsuarioAtual(ctx, out var idAdmin);
+    Database.RegistarAuditoria(idAdmin, quem, "ADMIN_ATUALIZAR_MEMBROS_GRUPO",
+        $"grupo_id={id}; quantidade_utilizadores={idsUsuarios.Distinct().Count()}");
+    return Results.Json(new { success = true });
+});
+
 app.MapPost("/api/admin/usuarios", async (HttpContext ctx) =>
 {
     var negado = ExigirNivel(ctx, 4, "ADMIN_CRIAR_USUARIO");
@@ -714,19 +890,29 @@ app.MapPost("/api/admin/usuarios", async (HttpContext ctx) =>
 
     if (string.IsNullOrWhiteSpace(username) || username.Trim().Length > 50)
         return Results.Json(new { success = false, erro = "Nome de utilizador inválido." }, statusCode: 400);
-    if (string.IsNullOrWhiteSpace(password) || password.Length < 6)
-        return Results.Json(new { success = false, erro = "A palavra-passe deve ter pelo menos 6 caracteres." }, statusCode: 400);
-    if (string.IsNullOrWhiteSpace(nome))
+    if (string.IsNullOrWhiteSpace(password) || password.Length is < 6 or > 128)
+        return Results.Json(new { success = false, erro = "A palavra-passe deve ter entre 6 e 128 caracteres." }, statusCode: 400);
+    if (string.IsNullOrWhiteSpace(nome) || nome.Trim().Length > 200)
         return Results.Json(new { success = false, erro = "O nome é obrigatório." }, statusCode: 400);
     if (string.IsNullOrWhiteSpace(perfil))
         return Results.Json(new { success = false, erro = "O perfil é obrigatório." }, statusCode: 400);
 
-    var criado = Database.CriarUsuario(username, password, nome, perfil, email);
+    var perfilNormalizado = perfil.Trim();
+    if (!Database.ListarPerfisUsuario().Contains(perfilNormalizado, StringComparer.Ordinal))
+        return Results.Json(new { success = false, erro = "O perfil informado não é permitido." }, statusCode: 400);
+    if (!string.IsNullOrWhiteSpace(email) &&
+        (email.Trim().Length > 320 || !new EmailAddressAttribute().IsValid(email.Trim())))
+        return Results.Json(new { success = false, erro = "O e-mail informado é inválido." }, statusCode: 400);
+
+    var criado = Database.CriarUsuario(
+        username.Trim(), password, nome.Trim(), perfilNormalizado,
+        string.IsNullOrWhiteSpace(email) ? null : email.Trim());
     if (criado == null)
         return Results.Json(new { success = false, erro = "Já existe um utilizador com esse nome." }, statusCode: 409);
 
     var quem = UsuarioAtual(ctx, out var idAdmin);
-    Database.RegistarAuditoria(idAdmin, quem, "ADMIN_CRIAR_USUARIO", $"username={username.Trim()}; perfil={perfil.Trim()}");
+    Database.RegistarAuditoria(idAdmin, quem, "ADMIN_CRIAR_USUARIO",
+        $"username={username.Trim()}; perfil={perfilNormalizado}");
     return Results.Json(new { success = true, usuario = criado }, statusCode: 201);
 });
 
@@ -746,6 +932,9 @@ app.MapPut("/api/admin/usuarios/{id:int}", async (HttpContext ctx, int id) =>
 
     if (!Database.UtilizadorExiste(id))
         return Results.Json(new { success = false, erro = "Utilizador não encontrado." }, statusCode: 404);
+    if (perfil != null &&
+        !Database.ListarPerfisUsuario().Contains(perfil.Trim(), StringComparer.Ordinal))
+        return Results.Json(new { success = false, erro = "O perfil informado não é permitido." }, statusCode: 400);
 
     if (!Database.AtualizarUsuario(id, nome, perfil, email, ativo))
         return Results.Json(new { success = false, erro = "Falha ao atualizar o utilizador." }, statusCode: 500);
@@ -945,6 +1134,23 @@ static string? ResolverWebDist(string contentRoot)
     return null;
 }
 
+static string? ResolverWebRoot(string contentRoot)
+{
+    var candidatos = new[]
+    {
+        Path.GetFullPath(Path.Combine(contentRoot, "..", "WebApp")),
+        Path.GetFullPath(Path.Combine(contentRoot, "WebApp")),
+        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "WebApp")),
+    };
+
+    foreach (var candidato in candidatos)
+    {
+        if (File.Exists(Path.Combine(candidato, "cad_usuario.html")))
+            return candidato;
+    }
+    return null;
+}
+
 var webDist = ResolverWebDist(app.Environment.ContentRootPath);
 if (!string.IsNullOrWhiteSpace(webDist))
 {
@@ -972,7 +1178,22 @@ if (!string.IsNullOrWhiteSpace(webDist))
 }
 else
 {
-    app.Logger.LogWarning("SIBINAC API - WebApp/dist nao encontrado. O portal web estatico nao sera servido (use Vite em dev).");
+    var webRoot = ResolverWebRoot(app.Environment.ContentRootPath);
+    if (!string.IsNullOrWhiteSpace(webRoot))
+    {
+        var fileProvider = new PhysicalFileProvider(webRoot);
+        var defaultFiles = new DefaultFilesOptions { FileProvider = fileProvider };
+        defaultFiles.DefaultFileNames.Clear();
+        defaultFiles.DefaultFileNames.Add("cad_usuario.html");
+        app.UseDefaultFiles(defaultFiles);
+        app.UseStaticFiles(new StaticFileOptions { FileProvider = fileProvider });
+        app.Logger.LogInformation("SIBINAC API - Portal web HTML: {Path}", webRoot);
+    }
+    else
+    {
+        app.Logger.LogWarning(
+            "SIBINAC API - Portal web nao encontrado. Esperado WebApp/dist ou WebApp/cad_usuario.html.");
+    }
 }
 
 app.Run();

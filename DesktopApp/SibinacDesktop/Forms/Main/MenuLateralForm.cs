@@ -27,6 +27,8 @@ public partial class MenuLateralForm : Form
 
     private readonly AuthApiService _authApi;
 
+    private readonly ServidoresLocais _servidoresLocais;
+
     private readonly BotaoMenuLateral[] _slotsOpcoes;
 
     private string _categoriaAtual = "Gerenciador";
@@ -219,10 +221,11 @@ public partial class MenuLateralForm : Form
         }
     }
 
-    public MenuLateralForm(AuthApiService authApi)
+    internal MenuLateralForm(AuthApiService authApi, ServidoresLocais servidoresLocais)
         : this()
     {
         _authApi = authApi ?? throw new ArgumentNullException("authApi");
+        _servidoresLocais = servidoresLocais ?? throw new ArgumentNullException(nameof(servidoresLocais));
         Icon = CarregarIcone();
         ConfigurarPosicaoEsquerdaTela();
         SelecionarCategoria("Gerenciador");
@@ -417,7 +420,7 @@ public partial class MenuLateralForm : Form
             _splashModulo.Close();
             _splashModulo = null;
         }
-        _splashModulo = new SplashScreenModulo(opcao, _authApi.UtilizadorWeb);
+        _splashModulo = new SplashScreenModulo(opcao, _authApi.UtilizadorWeb, _servidoresLocais);
         _splashModulo.FormClosed += (object s, FormClosedEventArgs e) =>
         {
             _splashModulo = null;

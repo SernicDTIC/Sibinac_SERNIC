@@ -104,13 +104,15 @@ Consulte [DesktopApp/README.md](DesktopApp/README.md) para a estrutura actual, o
 ## Arquitectura de Dados
 
 ### Base de Dados PostgreSQL (Central)
-A base de dados central é partilhada entre DesktopApp e ApiServer no PostgreSQL (schema `sibinac`, script oficial `Database/sibinac_db.sql`):
+A base de dados central é partilhada entre DesktopApp e ApiServer no PostgreSQL (base `sibinac`, schema `sibinac`, script `Database/sibinac_db(actualizado).sql`):
 - **DesktopApp**: `PostgresConnectionString` em `DesktopApp/SibinacDesktop/App.config` (ou variável `SIBINAC_PG_CONNECTION`)
 - **ApiServer**: `Database:ConnectionString` em `ApiServer/appsettings.json` (ou variável `SIBINAC_PG_CONNECTION`)
+
+Em bases existentes com tabelas de domínio mas sem as tabelas de autenticação, use `Database/migracao_usuarios_sibinac.sql` em vez de reaplicar o script completo.
 - **MobileApp**: SQLite local para cache e operação offline, com sincronização para a API central
 
 String padrão de ligação local:
-`Host=localhost;Port=5432;Database=sibinac_db;Username=postgres;Password=postgres;Search Path=sibinac`
+`Host=localhost;Port=5432;Database=sibinac;Username=postgres;Password=postgres;Search Path=sibinac`
 
 ### Tabelas e Vistas Principais (`schema sibinac`)
 - **Identidade e controlo**: `tbl_usuario`, `tbl_sessao`, `tbl_auditoria`, `tbl_database_info`, `tbl_operador`, `tbl_estacao_config`
@@ -177,7 +179,7 @@ String padrão de ligação local:
 ### Pré-requisitos
 - .NET 8 SDK (para ApiServer)
 - .NET Framework 4.8 (para DesktopApp)
-- PostgreSQL (base `sibinac_db`, schema `sibinac` criado com `Database/sibinac_db.sql`)
+- PostgreSQL (base `sibinac`, schema `sibinac` criado com `Database/sibinac_db(actualizado).sql`)
 - Node.js 18+ (para WebApp)
 - Android Studio (para MobileApp)
 

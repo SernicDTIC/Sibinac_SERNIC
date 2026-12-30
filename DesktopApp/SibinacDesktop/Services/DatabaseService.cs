@@ -18,12 +18,12 @@ namespace SibinacDesktop.Services
 {
     /// <summary>
     /// Gestão da ligação à base de dados PostgreSQL central do SIBINAC (schema sibinac).
-    /// Todas as consultas utilizam exclusivamente os nomes tbl_* e vistas definidas em Database/sibinac_db.sql.
+    /// Todas as consultas utilizam exclusivamente os nomes tbl_* e vistas definidas em Database/sibinac_db(actualizado).sql.
     /// </summary>
     public static class DatabaseService
     {
         private const string DefaultConnectionString =
-            "Host=localhost;Port=5432;Database=sibinac_db;Username=postgres;Password=postgres;Search Path=sibinac";
+            "Host=localhost;Port=5432;Database=sibinac;Username=postgres;Password=postgres;Search Path=sibinac";
 
         public static string DbPath { get; } = ResolveConnectionString();
         private static bool _inicializado;
@@ -218,15 +218,22 @@ namespace SibinacDesktop.Services
                 cmd.CommandText = "SELECT COUNT(*) FROM tbl_usuario;";
                 if (Convert.ToInt64(cmd.ExecuteScalar() ?? 0) > 0) return;
 
+                cmd.CommandText = "SELECT id FROM tbl_grupo WHERE nome = 'Administradores' LIMIT 1;";
+                var idGrupo = cmd.ExecuteScalar();
+                if (idGrupo == null)
+                    throw new InvalidOperationException(
+                        "O grupo 'Administradores' não existe em tbl_grupo. Execute Database\\migracao_usuarios_sibinac.sql.");
+
                 cmd.CommandText = @"
-                    INSERT INTO tbl_usuario (username, password_hash, nome, perfil, email, ativo)
-                    VALUES (@u, @h, @n, @p, @e, true)
+                    INSERT INTO tbl_usuario (username, password_hash, nome, perfil, email, ativo, id_grupo)
+                    VALUES (@u, @h, @n, @p, @e, true, @g)
                     ON CONFLICT (username) DO NOTHING;";
                 cmd.Parameters.AddWithValue("u", "admin");
                 cmd.Parameters.AddWithValue("h", HashPassword("Sibinac@2026"));
                 cmd.Parameters.AddWithValue("n", "Administrador do Sistema");
-                cmd.Parameters.AddWithValue("p", "SuperAdmin");
+                cmd.Parameters.AddWithValue("p", "Administrador");
                 cmd.Parameters.AddWithValue("e", "admin@sernic.gov.mz");
+                cmd.Parameters.AddWithValue("g", Convert.ToInt64(idGrupo));
                 cmd.ExecuteNonQuery();
             }
         }
@@ -252,7 +259,9 @@ namespace SibinacDesktop.Services
                 {
                     if (!reader.Read()) return null;
                     if (!Convert.ToBoolean(reader["ativo"])) return null;
-                    if (!PasswordConfere(password, reader["password_hash"].ToString())) return null;
+                    bool precisaAtualizarHash;
+                    if (!PasswordConfere(password, reader["password_hash"].ToString(), out precisaAtualizarHash))
+                        return null;
 
                     var usuario = new Usuario(
                         Convert.ToInt32(reader["id"]),
@@ -262,6 +271,16 @@ namespace SibinacDesktop.Services
                         reader["email"] == DBNull.Value ? null : reader["email"].ToString());
 
                     reader.Close();
+                    if (precisaAtualizarHash)
+                    {
+                        using (var atualizarHash = conn.CreateCommand())
+                        {
+                            atualizarHash.CommandText = "UPDATE tbl_usuario SET password_hash = @h WHERE id = @id;";
+                            atualizarHash.Parameters.AddWithValue("h", HashPassword(password));
+                            atualizarHash.Parameters.AddWithValue("id", (long)usuario.Id);
+                            atualizarHash.ExecuteNonQuery();
+                        }
+                    }
                     AtualizarUltimoAcesso(conn, usuario.Id);
                     return usuario;
                 }
@@ -351,19 +370,82 @@ namespace SibinacDesktop.Services
 
         public static string HashPassword(string password)
         {
+            var salt = new byte[16];
+            using (var random = RandomNumberGenerator.Create())
+                random.GetBytes(salt);
+
+            using (var derivation = new Rfc2898DeriveBytes(
+                password ?? string.Empty, salt, 210000, HashAlgorithmName.SHA256))
+            {
+                var hash = derivation.GetBytes(32);
+                return "pbkdf2-sha256$210000$" + Convert.ToBase64String(salt) +
+                    "$" + Convert.ToBase64String(hash);
+            }
+        }
+
+        private static bool PasswordConfere(string password, string storedHash, out bool precisaAtualizarHash)
+        {
+            precisaAtualizarHash = false;
+            var partes = (storedHash ?? "").Split('$');
+            if (partes.Length == 4 && partes[0] == "pbkdf2-sha256")
+            {
+                int iteracoes;
+                if (!int.TryParse(partes[1], NumberStyles.None, CultureInfo.InvariantCulture, out iteracoes) ||
+                    iteracoes < 100000 || iteracoes > 1000000)
+                    return false;
+
+                byte[] salt;
+                byte[] hashEsperado;
+                try
+                {
+                    salt = Convert.FromBase64String(partes[2]);
+                    hashEsperado = Convert.FromBase64String(partes[3]);
+                }
+                catch (FormatException)
+                {
+                    return false;
+                }
+
+                if (salt.Length != 16 || hashEsperado.Length != 32) return false;
+                using (var derivation = new Rfc2898DeriveBytes(
+                    password ?? string.Empty, salt, iteracoes, HashAlgorithmName.SHA256))
+                    return CompararEmTempoConstante(derivation.GetBytes(32), hashEsperado);
+            }
+
+            var legado = HashPasswordLegado(password);
+            if (!CompararHexEmTempoConstante(legado, storedHash ?? "")) return false;
+            precisaAtualizarHash = true;
+            return true;
+        }
+
+        private static string HashPasswordLegado(string password)
+        {
             using (var sha = SHA256.Create())
             {
                 var bytes = Encoding.UTF8.GetBytes("SIBINAC::" + (password ?? string.Empty));
                 var hash = sha.ComputeHash(bytes);
-                var sb = new StringBuilder(hash.Length * 2);
-                foreach (var b in hash) sb.Append(b.ToString("x2"));
-                return sb.ToString();
+                var resultado = new StringBuilder(hash.Length * 2);
+                foreach (var b in hash) resultado.Append(b.ToString("x2"));
+                return resultado.ToString();
             }
         }
 
-        private static bool PasswordConfere(string password, string storedHash)
+        private static bool CompararHexEmTempoConstante(string valor, string esperado)
         {
-            return HashPassword(password) == storedHash;
+            if (valor.Length != esperado.Length) return false;
+            var diferenca = 0;
+            for (var i = 0; i < valor.Length; i++)
+                diferenca |= char.ToLowerInvariant(valor[i]) ^ char.ToLowerInvariant(esperado[i]);
+            return diferenca == 0;
+        }
+
+        private static bool CompararEmTempoConstante(byte[] valor, byte[] esperado)
+        {
+            if (valor.Length != esperado.Length) return false;
+            var diferenca = 0;
+            for (var i = 0; i < valor.Length; i++)
+                diferenca |= valor[i] ^ esperado[i];
+            return diferenca == 0;
         }
 
         // ------------------------------------------------------------------

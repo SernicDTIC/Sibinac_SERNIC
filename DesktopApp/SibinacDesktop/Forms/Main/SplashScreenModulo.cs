@@ -35,6 +35,8 @@ public partial class SplashScreenModulo : Form
 
 	private readonly Usuario _utilizador;
 
+	private readonly ServidoresLocais _servidoresLocais;
+
 	private readonly Rectangle _areaModulo;
 
 	private IContainer components;
@@ -57,10 +59,11 @@ public partial class SplashScreenModulo : Form
 
 	private Panel pnlProgressoAzul;
 
-	public SplashScreenModulo(ModuloSistema modulo, Usuario utilizador)
+	internal SplashScreenModulo(ModuloSistema modulo, Usuario utilizador, ServidoresLocais servidoresLocais)
 	{
 		_modulo = modulo;
 		_utilizador = utilizador;
+		_servidoresLocais = servidoresLocais ?? throw new ArgumentNullException(nameof(servidoresLocais));
 		_areaModulo = CalcularAreaModulo();
 		InitializeComponent();
 		EstiloSibinac.AplicarBase(this);
@@ -224,10 +227,14 @@ public partial class SplashScreenModulo : Form
 		Close();
 	}
 
-	private static Form CriarFormularioModulo(ModuloSistema modulo, Usuario utilizador)
+	private Form CriarFormularioModulo(ModuloSistema modulo, Usuario utilizador)
 	{
 		switch (modulo.Codigo)
 		{
+			// Sistema / Integrações
+			case "SIS-INT-API":
+				return new FormGestaoApi(_servidoresLocais);
+
 			// Módulo Gerenciador
 			case "GER-PAG-PRIN":
 				return new FormPaginaPrincipalGerenciador(utilizador);
@@ -274,7 +281,7 @@ public partial class SplashScreenModulo : Form
 		{
 			return new FormDashboardAquisicao(utilizador?.NomeExibicao);
 		}
-		return new FormPaginaPrincipal(modulo, utilizador);
+		return new FormPaginaPrincipal(modulo, utilizador, _servidoresLocais);
 	}
 
 	private static Task AguardarFechoAsync(Form form)

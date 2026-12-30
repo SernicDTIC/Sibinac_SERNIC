@@ -5,6 +5,8 @@ using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using SibinacDesktop.Controls;
 using SibinacDesktop.Models;
+using SibinacDesktop.Forms.Main;
+using SibinacDesktop.Services;
 using SIBINAC.Pericia;
 
 namespace SibinacDesktop.Forms.Dashboard;
@@ -52,6 +54,8 @@ public partial class FormPaginaPrincipal : Form
 	private readonly ModuloSistema _modulo;
 
 	private readonly Usuario _utilizador;
+
+	private readonly ServidoresLocais _servidoresLocais;
 
 	private static readonly Funcionalidade[] Funcionalidades = new Funcionalidade[14]
 	{
@@ -211,11 +215,12 @@ public partial class FormPaginaPrincipal : Form
 		EstiloSibinac.AplicarBase(this);
 	}
 
-	public FormPaginaPrincipal(ModuloSistema modulo, Usuario utilizador)
+	internal FormPaginaPrincipal(ModuloSistema modulo, Usuario utilizador, ServidoresLocais servidoresLocais)
 		: this()
 	{
 		_modulo = modulo;
 		_utilizador = utilizador;
+		_servidoresLocais = servidoresLocais;
 	}
 
 	public void ConfigurarArea(Rectangle area)
@@ -371,9 +376,9 @@ public partial class FormPaginaPrincipal : Form
 		};
 		Label value4 = new Label
 		{
-			Text = "EM IMPLEMENTAÇÃO",
+			Text = f.Codigo == "SIS-INT-API" ? "GERIR SERVIÇO" : "EM IMPLEMENTAÇÃO",
 			Font = new Font("Segoe UI", 7.5f, FontStyle.Bold),
-			ForeColor = CorDourado,
+			ForeColor = f.Codigo == "SIS-INT-API" ? Paleta.Sucesso : CorDourado,
 			AutoSize = true,
 			Location = new Point(14, 126)
 		};
@@ -382,8 +387,11 @@ public partial class FormPaginaPrincipal : Form
 		panel.Controls.Add(value2);
 		panel.Controls.Add(value3);
 		panel.Controls.Add(value4);
+		foreach (Control controlo in panel.Controls)
+		{
+			controlo.Click += CartaoFuncionalidade_Click;
+		}
 		panel.Click += CartaoFuncionalidade_Click;
-		pnlIcone.Click += CartaoFuncionalidade_Click;
 		return panel;
 	}
 
@@ -396,6 +404,22 @@ public partial class FormPaginaPrincipal : Form
 		}
 		if (control is Panel panel2 && panel2.Tag is Funcionalidade funcionalidade)
 		{
+			if (funcionalidade.Codigo == "SIS-INT-API")
+			{
+				if (_servidoresLocais == null)
+				{
+					MessageBox.Show(this, "O gestor da API não está disponível nesta sessão.",
+						"SIBINAC — Gestão da API", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					return;
+				}
+
+				using (FormGestaoApi gestaoApi = new FormGestaoApi(_servidoresLocais))
+				{
+					gestaoApi.ShowDialog(this);
+				}
+				return;
+			}
+
 			if (funcionalidade.Codigo == "LAT-PER-ANA")
 			{
 				using (PeritoDashboardForm dashboard = new PeritoDashboardForm(_utilizador?.NomeExibicao ?? "Perito SIBINAC"))

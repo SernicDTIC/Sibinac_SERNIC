@@ -167,6 +167,9 @@
     <Compile Include="Forms\Main\BotaoMenuLateral.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Forms\Main\FormGestaoApi.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\Main\MenuLateralForm.Designer.cs">
       <DependentUpon>MenuLateralForm.cs</DependentUpon>
     </Compile>

@@ -21,7 +21,7 @@ internal static class Program
         {
             using AuthApiService authApi = new AuthApiService();
             using ServidoresLocais servidoresLocais = new ServidoresLocais();
-            using MenuLateralForm menuLateral = new MenuLateralForm(authApi);
+            using MenuLateralForm menuLateral = new MenuLateralForm(authApi, servidoresLocais);
             menuLateral.Show();
 
             DialogResult resultadoSplash;

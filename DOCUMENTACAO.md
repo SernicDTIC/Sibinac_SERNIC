@@ -93,7 +93,7 @@ MobileApp → Ocorrência → SyncManager → ApiServer
 ### Backend
 - **Framework**: .NET 8
 - **API**: ASP.NET Core Minimal API
-- **Base de Dados**: PostgreSQL (`Npgsql` 8.0.5, schema `sibinac`, `Database/sibinac_db.sql`)
+- **Base de Dados**: PostgreSQL (`Npgsql` 8.0.5, base/schema `sibinac`, `Database/sibinac_db(actualizado).sql`)
 - **Autenticação**: Token Bearer de sessão (tabela `tbl_sessao`)
 
 ### Desktop

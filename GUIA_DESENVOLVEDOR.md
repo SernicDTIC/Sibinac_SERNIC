@@ -11,7 +11,7 @@
 ```
 Sibinac_SERNIC/
 ├── ApiServer/          # Backend .NET 8 API (PostgreSQL)
-├── Database/           # Script SQL oficial PostgreSQL (sibinac_db.sql)
+├── Database/           # Script SQL PostgreSQL (sibinac_db(actualizado).sql)
 ├── DesktopApp/         # WinForms Desktop (.NET Framework 4.8)
 ├── WebApp/             # React PWA Web
 ├── MobileApp/          # Android Kotlin
@@ -163,7 +163,7 @@ PUT  /api/admin/usuarios/{id}
 ## Base de Dados
 
 ### Configuração (PostgreSQL central)
-- **Script oficial**: `Database/sibinac_db.sql` (schema `sibinac`)
+- **Script da base**: `Database/sibinac_db(actualizado).sql` (base/schema `sibinac`)
 - **ApiServer**: `Database:ConnectionString` em `ApiServer/appsettings.json` (ou env `SIBINAC_PG_CONNECTION`)
 - **DesktopApp**: `PostgresConnectionString` em `DesktopApp/SibinacDesktop/App.config` (ou env `SIBINAC_PG_CONNECTION`)
 - **MobileApp**: SQLite local offline (`MobileApp/app/src/main/java/com/sernic/sibinac/data/AppDatabase.kt`) sincronizado via API

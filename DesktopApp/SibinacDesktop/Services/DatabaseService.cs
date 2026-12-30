@@ -23,7 +23,7 @@ namespace SibinacDesktop.Services
     public static class DatabaseService
     {
         private const string DefaultConnectionString =
-            "Host=localhost;Port=5432;Database=sibinac;Username=postgres;Password=postgres;Search Path=sibinac";
+            "Host=localhost;Port=5432;Database=sibinac_db;Username=postgres;Password=postgres;Search Path=sibinac";
 
         public static string DbPath { get; } = ResolveConnectionString();
         private static bool _inicializado;

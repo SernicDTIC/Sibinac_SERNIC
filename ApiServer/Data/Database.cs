@@ -21,7 +21,7 @@ namespace Sibinac.Api.Data
     public static class Database
     {
         private const string DefaultConnectionString =
-            "Host=localhost;Port=5432;Database=sibinac;Username=postgres;Password=postgres;Search Path=sibinac";
+            "Host=localhost;Port=5432;Database=sibinac_db;Username=postgres;Password=postgres;Search Path=sibinac";
 
         private static string? _connectionString;
         private static readonly object _lock = new object();

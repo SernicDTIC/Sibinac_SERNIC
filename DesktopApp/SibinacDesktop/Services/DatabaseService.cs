@@ -2126,5 +2126,429 @@ namespace SibinacDesktop.Services
             }
             catch { }
         }
+
+        // =====================================================================
+        // Boletins Digitalizados (tbl_boletim_digitalizado)
+        // =====================================================================
+
+        public static void GarantirTabelaBoletimDigitalizado(NpgsqlConnection conn, NpgsqlTransaction tx = null)
+        {
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.Transaction = tx;
+                cmd.CommandText = @"
+                    CREATE TABLE IF NOT EXISTS sibinac.tbl_boletim_digitalizado (
+                        id                    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                        numero_registo        VARCHAR(80)  UNIQUE NOT NULL,
+                        client_operation_id   UUID         NULL,
+                        tipo_registo          VARCHAR(80)  NULL,
+                        procurado             VARCHAR(20)  NULL,
+                        numero_processo       VARCHAR(120) NULL,
+                        numero_auto           VARCHAR(120) NULL,
+                        tipo_boletim          VARCHAR(80)  NULL,
+                        tipo_impressoes       VARCHAR(80)  NULL,
+                        resolucao_ppi         INTEGER      NOT NULL DEFAULT 500,
+                        usar_adf              BOOLEAN      NOT NULL DEFAULT FALSE,
+                        fonte                 VARCHAR(200) NULL,
+                        nome_completo         VARCHAR(250) NOT NULL,
+                        alcunha               VARCHAR(150) NULL,
+                        nome_pai              VARCHAR(250) NULL,
+                        nome_mae              VARCHAR(250) NULL,
+                        data_nascimento       VARCHAR(40)  NULL,
+                        numero_bi             VARCHAR(80)  NULL,
+                        naturalidade          VARCHAR(150) NULL,
+                        nacionalidade         VARCHAR(100) NULL,
+                        provincia             VARCHAR(120) NULL,
+                        distrito              VARCHAR(120) NULL,
+                        posto_administrativo  VARCHAR(120) NULL,
+                        localidade            VARCHAR(150) NULL,
+                        residencia            VARCHAR(250) NULL,
+                        estado_civil          VARCHAR(60)  NULL,
+                        sexo                  VARCHAR(30)  NULL,
+                        infracoes             TEXT         NULL,
+                        imagem_frente         BYTEA        NULL,
+                        imagem_verso          BYTEA        NULL,
+                        frente_dimensoes      VARCHAR(50)  NULL,
+                        verso_dimensoes       VARCHAR(50)  NULL,
+                        status                VARCHAR(40)  NOT NULL DEFAULT 'Digitalizado',
+                        operador_nome         VARCHAR(150) NULL,
+                        operador_perfil       VARCHAR(80)  NULL,
+                        criado_em             TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+                        atualizado_em         TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+                        capturado_em          TIMESTAMPTZ  NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_boletim_dig_status_data
+                        ON sibinac.tbl_boletim_digitalizado (status, criado_em DESC);
+                    CREATE INDEX IF NOT EXISTS idx_boletim_dig_nome
+                        ON sibinac.tbl_boletim_digitalizado (UPPER(nome_completo));
+                    CREATE INDEX IF NOT EXISTS idx_boletim_dig_bi
+                        ON sibinac.tbl_boletim_digitalizado (UPPER(COALESCE(numero_bi, '')));
+                    CREATE UNIQUE INDEX IF NOT EXISTS ux_boletim_dig_client_operation_id
+                        ON sibinac.tbl_boletim_digitalizado (client_operation_id)
+                        WHERE client_operation_id IS NOT NULL;";
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public static long SalvarBoletimDigitalizado(BoletimDigitalizado registo)
+        {
+            if (registo == null) throw new ArgumentNullException(nameof(registo));
+            if (string.IsNullOrWhiteSpace(registo.NumeroRegisto))
+                throw new InvalidOperationException("O Número de Registo é obrigatório.");
+            if (string.IsNullOrWhiteSpace(registo.NomeCompleto))
+                throw new InvalidOperationException("O Nome Completo é obrigatório.");
+
+            using (var conn = AbrirConexao())
+            using (var tx = conn.BeginTransaction())
+            {
+                GarantirTabelaBoletimDigitalizado(conn, tx);
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.Transaction = tx;
+                    cmd.CommandText = @"
+                        INSERT INTO sibinac.tbl_boletim_digitalizado (
+                            numero_registo, client_operation_id, tipo_registo, procurado,
+                            numero_processo, numero_auto, tipo_boletim, tipo_impressoes,
+                            resolucao_ppi, usar_adf, fonte,
+                            nome_completo, alcunha, nome_pai, nome_mae, data_nascimento,
+                            numero_bi, naturalidade, nacionalidade, provincia, distrito,
+                            posto_administrativo, localidade, residencia, estado_civil, sexo,
+                            infracoes, imagem_frente, imagem_verso, frente_dimensoes, verso_dimensoes,
+                            status, operador_nome, operador_perfil, criado_em, atualizado_em
+                        ) VALUES (
+                            @nr, @opid, @tipo_reg, @proc,
+                            @nproc, @nauto, @tbol, @timp,
+                            @ppi, @adf, @fonte,
+                            @nome, @alc, @pai, @mae, @dnasc,
+                            @bi, @nat, @nac, @prov, @dist,
+                            @posto, @loc, @res, @eciv, @sexo,
+                            @infr, @img_f, @img_v, @dim_f, @dim_v,
+                            @status, @op_nome, @op_perf, NOW(), NOW()
+                        )
+                        ON CONFLICT (numero_registo) DO UPDATE SET
+                            tipo_registo         = EXCLUDED.tipo_registo,
+                            procurado            = EXCLUDED.procurado,
+                            numero_processo      = EXCLUDED.numero_processo,
+                            numero_auto          = EXCLUDED.numero_auto,
+                            tipo_boletim         = EXCLUDED.tipo_boletim,
+                            tipo_impressoes      = EXCLUDED.tipo_impressoes,
+                            resolucao_ppi        = EXCLUDED.resolucao_ppi,
+                            usar_adf             = EXCLUDED.usar_adf,
+                            fonte                = EXCLUDED.fonte,
+                            nome_completo        = EXCLUDED.nome_completo,
+                            alcunha              = EXCLUDED.alcunha,
+                            nome_pai             = EXCLUDED.nome_pai,
+                            nome_mae             = EXCLUDED.nome_mae,
+                            data_nascimento      = EXCLUDED.data_nascimento,
+                            numero_bi            = EXCLUDED.numero_bi,
+                            naturalidade         = EXCLUDED.naturalidade,
+                            nacionalidade        = EXCLUDED.nacionalidade,
+                            provincia            = EXCLUDED.provincia,
+                            distrito             = EXCLUDED.distrito,
+                            posto_administrativo = EXCLUDED.posto_administrativo,
+                            localidade           = EXCLUDED.localidade,
+                            residencia           = EXCLUDED.residencia,
+                            estado_civil         = EXCLUDED.estado_civil,
+                            sexo                 = EXCLUDED.sexo,
+                            infracoes            = EXCLUDED.infracoes,
+                            imagem_frente        = EXCLUDED.imagem_frente,
+                            imagem_verso         = EXCLUDED.imagem_verso,
+                            frente_dimensoes     = EXCLUDED.frente_dimensoes,
+                            verso_dimensoes      = EXCLUDED.verso_dimensoes,
+                            operador_nome        = EXCLUDED.operador_nome,
+                            operador_perfil      = EXCLUDED.operador_perfil,
+                            atualizado_em        = NOW()
+                        RETURNING id;";
+
+                    cmd.Parameters.AddWithValue("nr", registo.NumeroRegisto.Trim());
+                    cmd.Parameters.AddWithValue("opid", registo.ClientOperationId == Guid.Empty ? (object)Guid.NewGuid() : registo.ClientOperationId);
+                    cmd.Parameters.AddWithValue("tipo_reg", (object)NullIfEmpty(registo.TipoRegisto) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("proc", (object)NullIfEmpty(registo.Procurado) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("nproc", (object)NullIfEmpty(registo.NumeroProcesso) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("nauto", (object)NullIfEmpty(registo.NumeroAuto) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("tbol", (object)NullIfEmpty(registo.TipoBoletim) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("timp", (object)NullIfEmpty(registo.TipoImpressoes) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("ppi", registo.ResolucaoPpi > 0 ? registo.ResolucaoPpi : 500);
+                    cmd.Parameters.AddWithValue("adf", registo.UsarAdf);
+                    cmd.Parameters.AddWithValue("fonte", (object)NullIfEmpty(registo.Fonte) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("nome", registo.NomeCompleto.Trim());
+                    cmd.Parameters.AddWithValue("alc", (object)NullIfEmpty(registo.Alcunha) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("pai", (object)NullIfEmpty(registo.NomePai) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("mae", (object)NullIfEmpty(registo.NomeMae) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("dnasc", (object)NullIfEmpty(registo.DataNascimento) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("bi", (object)NullIfEmpty(registo.NumeroBI) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("nat", (object)NullIfEmpty(registo.Naturalidade) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("nac", (object)NullIfEmpty(registo.Nacionalidade) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("prov", (object)NullIfEmpty(registo.Provincia) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("dist", (object)NullIfEmpty(registo.Distrito) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("posto", (object)NullIfEmpty(registo.PostoAdministrativo) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("loc", (object)NullIfEmpty(registo.Localidade) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("res", (object)NullIfEmpty(registo.Residencia) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("eciv", (object)NullIfEmpty(registo.EstadoCivil) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("sexo", (object)NullIfEmpty(registo.Sexo) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("infr", (object)NullIfEmpty(registo.Infracoes) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("img_f", registo.ImagemFrente != null && registo.ImagemFrente.Length > 0 ? (object)registo.ImagemFrente : DBNull.Value);
+                    cmd.Parameters.AddWithValue("img_v", registo.ImagemVerso != null && registo.ImagemVerso.Length > 0 ? (object)registo.ImagemVerso : DBNull.Value);
+                    cmd.Parameters.AddWithValue("dim_f", (object)NullIfEmpty(registo.FrenteDimensoes) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("dim_v", (object)NullIfEmpty(registo.VersoDimensoes) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("status", string.IsNullOrWhiteSpace(registo.Status) ? "Digitalizado" : registo.Status);
+                    cmd.Parameters.AddWithValue("op_nome", (object)NullIfEmpty(registo.OperadorNome) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("op_perf", (object)NullIfEmpty(registo.OperadorPerfil) ?? DBNull.Value);
+
+                    long id = Convert.ToInt64(cmd.ExecuteScalar());
+                    tx.Commit();
+                    registo.Id = id;
+                    return id;
+                }
+            }
+        }
+
+        public static List<BoletimDigitalizado> ListarBoletinsDigitalizados(string filtroTexto = null, string status = null)
+        {
+            var lista = new List<BoletimDigitalizado>();
+            using (var conn = AbrirConexao())
+            {
+                GarantirTabelaBoletimDigitalizado(conn);
+                using (var cmd = conn.CreateCommand())
+                {
+                    var sql = new StringBuilder(@"
+                        SELECT d.id, d.numero_registo, d.tipo_registo, d.procurado,
+                               d.numero_processo, d.numero_auto, d.tipo_boletim, d.tipo_impressoes,
+                               d.resolucao_ppi, d.usar_adf, d.fonte,
+                               d.nome_completo, d.alcunha, d.nome_pai, d.nome_mae, d.data_nascimento,
+                               d.numero_bi, d.naturalidade, d.nacionalidade, d.provincia, d.distrito,
+                               d.posto_administrativo, d.localidade, d.residencia, d.estado_civil, d.sexo,
+                               d.infracoes, d.frente_dimensoes, d.verso_dimensoes,
+                               (d.imagem_frente IS NOT NULL AND octet_length(d.imagem_frente) > 0) AS tem_frente,
+                               (d.imagem_verso IS NOT NULL AND octet_length(d.imagem_verso) > 0) AS tem_verso,
+                               d.status, d.operador_nome, d.operador_perfil, d.criado_em, d.atualizado_em,
+                               COALESCE(d.capturado_em, (
+                                   SELECT MAX(b.criado_em)
+                                   FROM tbl_boletim b
+                                   WHERE UPPER(TRIM(b.numero_registo)) = UPPER(TRIM(d.numero_registo))
+                               )) AS capturado_em,
+                               EXISTS (
+                                   SELECT 1
+                                   FROM tbl_boletim b
+                                   WHERE UPPER(TRIM(b.numero_registo)) = UPPER(TRIM(d.numero_registo))
+                               ) AS capturado_bd
+                        FROM sibinac.tbl_boletim_digitalizado d
+                        WHERE 1=1");
+
+                    if (!string.IsNullOrWhiteSpace(status) && !string.Equals(status, "Todos", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (string.Equals(status.Trim(), "Capturado", StringComparison.OrdinalIgnoreCase))
+                        {
+                            sql.Append(@" AND (
+                                UPPER(COALESCE(d.status, '')) = 'CAPTURADO'
+                                OR EXISTS (
+                                    SELECT 1 FROM tbl_boletim b
+                                    WHERE UPPER(TRIM(b.numero_registo)) = UPPER(TRIM(d.numero_registo))
+                                )
+                            )");
+                        }
+                        else if (string.Equals(status.Trim(), "Digitalizado", StringComparison.OrdinalIgnoreCase))
+                        {
+                            sql.Append(@" AND (
+                                UPPER(COALESCE(d.status, '')) <> 'CAPTURADO'
+                                AND NOT EXISTS (
+                                    SELECT 1 FROM tbl_boletim b
+                                    WHERE UPPER(TRIM(b.numero_registo)) = UPPER(TRIM(d.numero_registo))
+                                )
+                            )");
+                        }
+                        else
+                        {
+                            sql.Append(" AND d.status = @status");
+                            cmd.Parameters.AddWithValue("status", status.Trim());
+                        }
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(filtroTexto))
+                    {
+                        sql.Append(@" AND (
+                            UPPER(d.numero_registo) LIKE @q OR
+                            UPPER(d.nome_completo) LIKE @q OR
+                            UPPER(COALESCE(d.numero_bi, '')) LIKE @q OR
+                            UPPER(COALESCE(d.numero_processo, '')) LIKE @q OR
+                            UPPER(COALESCE(d.numero_auto, '')) LIKE @q
+                        )");
+                        cmd.Parameters.AddWithValue("q", "%" + filtroTexto.Trim().ToUpperInvariant() + "%");
+                    }
+
+                    sql.Append(" ORDER BY d.criado_em DESC LIMIT 500;");
+                    cmd.CommandText = sql.ToString();
+
+                    using (var r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            lista.Add(LerBoletimDigitalizadoMetadados(r));
+                        }
+                    }
+                }
+            }
+            return lista;
+        }
+
+        public static BoletimDigitalizado ObterBoletimDigitalizadoPorId(long id)
+        {
+            using (var conn = AbrirConexao())
+            {
+                GarantirTabelaBoletimDigitalizado(conn);
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = @"
+                        SELECT d.id, d.numero_registo, d.tipo_registo, d.procurado,
+                               d.numero_processo, d.numero_auto, d.tipo_boletim, d.tipo_impressoes,
+                               d.resolucao_ppi, d.usar_adf, d.fonte,
+                               d.nome_completo, d.alcunha, d.nome_pai, d.nome_mae, d.data_nascimento,
+                               d.numero_bi, d.naturalidade, d.nacionalidade, d.provincia, d.distrito,
+                               d.posto_administrativo, d.localidade, d.residencia, d.estado_civil, d.sexo,
+                               d.infracoes, d.frente_dimensoes, d.verso_dimensoes,
+                               (d.imagem_frente IS NOT NULL AND octet_length(d.imagem_frente) > 0) AS tem_frente,
+                               (d.imagem_verso IS NOT NULL AND octet_length(d.imagem_verso) > 0) AS tem_verso,
+                               d.status, d.operador_nome, d.operador_perfil, d.criado_em, d.atualizado_em,
+                               COALESCE(d.capturado_em, (
+                                   SELECT MAX(b.criado_em)
+                                   FROM tbl_boletim b
+                                   WHERE UPPER(TRIM(b.numero_registo)) = UPPER(TRIM(d.numero_registo))
+                               )) AS capturado_em,
+                               EXISTS (
+                                   SELECT 1
+                                   FROM tbl_boletim b
+                                   WHERE UPPER(TRIM(b.numero_registo)) = UPPER(TRIM(d.numero_registo))
+                               ) AS capturado_bd,
+                               d.imagem_frente, d.imagem_verso
+                        FROM sibinac.tbl_boletim_digitalizado d
+                        WHERE d.id = @id
+                        LIMIT 1;";
+                    cmd.Parameters.AddWithValue("id", id);
+
+                    using (var r = cmd.ExecuteReader())
+                    {
+                        if (!r.Read()) return null;
+                        var b = LerBoletimDigitalizadoMetadados(r);
+                        int ordF = r.GetOrdinal("imagem_frente");
+                        int ordV = r.GetOrdinal("imagem_verso");
+                        if (!r.IsDBNull(ordF)) b.ImagemFrente = (byte[])r.GetValue(ordF);
+                        if (!r.IsDBNull(ordV)) b.ImagemVerso = (byte[])r.GetValue(ordV);
+                        return b;
+                    }
+                }
+            }
+        }
+
+        public static void MarcarBoletimDigitalizadoComoCapturado(long id)
+        {
+            if (id <= 0) return;
+            using (var conn = AbrirConexao())
+            {
+                GarantirTabelaBoletimDigitalizado(conn);
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = @"
+                        UPDATE sibinac.tbl_boletim_digitalizado
+                        SET status = 'Capturado', capturado_em = NOW(), atualizado_em = NOW()
+                        WHERE id = @id;";
+                    cmd.Parameters.AddWithValue("id", id);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        public static void EliminarBoletimDigitalizado(long id)
+        {
+            if (id <= 0) return;
+            using (var conn = AbrirConexao())
+            {
+                GarantirTabelaBoletimDigitalizado(conn);
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = "DELETE FROM sibinac.tbl_boletim_digitalizado WHERE id = @id;";
+                    cmd.Parameters.AddWithValue("id", id);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        private static BoletimDigitalizado LerBoletimDigitalizadoMetadados(NpgsqlDataReader r)
+        {
+            string Str(string col)
+            {
+                int o = r.GetOrdinal(col);
+                return r.IsDBNull(o) ? null : r.GetValue(o).ToString();
+            }
+            DateTime Dt(string col)
+            {
+                int o = r.GetOrdinal(col);
+                if (r.IsDBNull(o)) return DateTime.Now;
+                object v = r.GetValue(o);
+                if (v is DateTime d) return d;
+                if (v is DateTimeOffset dto) return dto.ToLocalTime().DateTime;
+                return DateTime.Now;
+            }
+            int oCap = r.GetOrdinal("capturado_em");
+            DateTime? capturado = null;
+            if (!r.IsDBNull(oCap))
+            {
+                object vc = r.GetValue(oCap);
+                if (vc is DateTime dc) capturado = dc;
+                else if (vc is DateTimeOffset dtoc) capturado = dtoc.ToLocalTime().DateTime;
+            }
+
+            bool capturadoBd = false;
+            try
+            {
+                int oCapBd = r.GetOrdinal("capturado_bd");
+                capturadoBd = !r.IsDBNull(oCapBd) && Convert.ToBoolean(r["capturado_bd"]);
+            }
+            catch { }
+
+            string statusBd = Str("status") ?? "Digitalizado";
+            bool jaCapturado = capturadoBd || string.Equals(statusBd, "Capturado", StringComparison.OrdinalIgnoreCase);
+
+            return new BoletimDigitalizado
+            {
+                Id = Convert.ToInt64(r["id"]),
+                NumeroRegisto = Str("numero_registo"),
+                TipoRegisto = Str("tipo_registo"),
+                Procurado = Str("procurado"),
+                NumeroProcesso = Str("numero_processo"),
+                NumeroAuto = Str("numero_auto"),
+                TipoBoletim = Str("tipo_boletim"),
+                TipoImpressoes = Str("tipo_impressoes"),
+                ResolucaoPpi = r.IsDBNull(r.GetOrdinal("resolucao_ppi")) ? 500 : Convert.ToInt32(r["resolucao_ppi"]),
+                UsarAdf = !r.IsDBNull(r.GetOrdinal("usar_adf")) && Convert.ToBoolean(r["usar_adf"]),
+                Fonte = Str("fonte"),
+                NomeCompleto = Str("nome_completo"),
+                Alcunha = Str("alcunha"),
+                NomePai = Str("nome_pai"),
+                NomeMae = Str("nome_mae"),
+                DataNascimento = Str("data_nascimento"),
+                NumeroBI = Str("numero_bi"),
+                Naturalidade = Str("naturalidade"),
+                Nacionalidade = Str("nacionalidade"),
+                Provincia = Str("provincia"),
+                Distrito = Str("distrito"),
+                PostoAdministrativo = Str("posto_administrativo"),
+                Localidade = Str("localidade"),
+                Residencia = Str("residencia"),
+                EstadoCivil = Str("estado_civil"),
+                Sexo = Str("sexo"),
+                Infracoes = Str("infracoes"),
+                FrenteDimensoes = Str("frente_dimensoes"),
+                VersoDimensoes = Str("verso_dimensoes"),
+                TemFrente = !r.IsDBNull(r.GetOrdinal("tem_frente")) && Convert.ToBoolean(r["tem_frente"]),
+                TemVerso = !r.IsDBNull(r.GetOrdinal("tem_verso")) && Convert.ToBoolean(r["tem_verso"]),
+                Status = jaCapturado ? "Capturado" : statusBd,
+                JaCapturadoNaBd = jaCapturado,
+                OperadorNome = Str("operador_nome"),
+                OperadorPerfil = Str("operador_perfil"),
+                CriadoEm = Dt("criado_em"),
+                AtualizadoEm = Dt("atualizado_em"),
+                CapturadoEm = capturado
+            };
+        }
     }
 }

@@ -38,6 +38,9 @@ internal static class Program
             {
                 BoletimOfflineSync.RegistarHandler();
                 OfflineSyncWorker.Iniciar(intervaloSegundos: 30);
+                FormBemVindo bemVindo = new FormBemVindo(authApi.UtilizadorWeb);
+                bemVindo.ConfigurarArea(AreaAplicacao.ObterAreaUtil(Screen.PrimaryScreen.WorkingArea));
+                bemVindo.Show(menuLateral);
                 Application.Run(menuLateral);
             }
         }

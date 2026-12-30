@@ -29,6 +29,7 @@ namespace SibinacDesktop.Forms.Gerenciador.VisualizadorCentral
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormVisualizadorCentral));
             this.pnlTopo = new System.Windows.Forms.Panel();
             this.lblIcone = new System.Windows.Forms.Label();
             this.lblTitulo = new System.Windows.Forms.Label();
@@ -56,121 +57,221 @@ namespace SibinacDesktop.Forms.Gerenciador.VisualizadorCentral
             this.grpDetalhe.SuspendLayout();
             this.statusStrip.SuspendLayout();
             this.SuspendLayout();
-
-            this.pnlTopo.BackColor = System.Drawing.Color.FromArgb(40, 25, 18);
-            this.pnlTopo.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlTopo.Height = 76;
+            // 
+            // pnlTopo
+            // 
+            this.pnlTopo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
             this.pnlTopo.Controls.Add(this.lblIcone);
             this.pnlTopo.Controls.Add(this.lblTitulo);
             this.pnlTopo.Controls.Add(this.lblSubtitulo);
-
+            this.pnlTopo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlTopo.Location = new System.Drawing.Point(0, 0);
+            this.pnlTopo.Name = "pnlTopo";
+            this.pnlTopo.Size = new System.Drawing.Size(1050, 70);
+            this.pnlTopo.TabIndex = 2;
+            // 
+            // lblIcone
+            // 
             this.lblIcone.Font = new System.Drawing.Font("Segoe MDL2 Assets", 24F);
-            this.lblIcone.ForeColor = System.Drawing.Color.FromArgb(233, 172, 0);
+            this.lblIcone.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(233)))), ((int)(((byte)(172)))), ((int)(((byte)(0)))));
             this.lblIcone.Location = new System.Drawing.Point(18, 18);
+            this.lblIcone.Name = "lblIcone";
             this.lblIcone.Size = new System.Drawing.Size(44, 40);
-            this.lblIcone.Text = "\uE8A1";
+            this.lblIcone.TabIndex = 0;
+            this.lblIcone.Text = "";
             this.lblIcone.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-
+            // 
+            // lblTitulo
+            // 
             this.lblTitulo.AutoSize = true;
             this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
             this.lblTitulo.ForeColor = System.Drawing.Color.White;
             this.lblTitulo.Location = new System.Drawing.Point(68, 14);
+            this.lblTitulo.Name = "lblTitulo";
+            this.lblTitulo.Size = new System.Drawing.Size(382, 30);
+            this.lblTitulo.TabIndex = 1;
             this.lblTitulo.Text = "Gerenciador — Visualizador Central";
-
+            // 
+            // lblSubtitulo
+            // 
             this.lblSubtitulo.AutoSize = true;
             this.lblSubtitulo.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(233, 172, 0);
+            this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(233)))), ((int)(((byte)(172)))), ((int)(((byte)(0)))));
             this.lblSubtitulo.Location = new System.Drawing.Point(70, 44);
-            this.lblSubtitulo.Text = "Pesquisa unificada sobre boletins, pessoas, análises periciais e aquisições ao vivo";
-
-            this.pnlFiltros.BackColor = System.Drawing.Color.FromArgb(255, 248, 235);
-            this.pnlFiltros.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlFiltros.Height = 52;
+            this.lblSubtitulo.Name = "lblSubtitulo";
+            this.lblSubtitulo.Size = new System.Drawing.Size(485, 17);
+            this.lblSubtitulo.TabIndex = 2;
+            this.lblSubtitulo.Text = "Pesquisa unificada sobre boletins, pessoas, análises periciais e aquisições ao vi" +
+    "vo";
+            // 
+            // pnlFiltros
+            // 
+            this.pnlFiltros.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
             this.pnlFiltros.Controls.Add(this.lblFonte);
             this.pnlFiltros.Controls.Add(this.cboFonte);
             this.pnlFiltros.Controls.Add(this.lblPesquisa);
             this.pnlFiltros.Controls.Add(this.txtPesquisa);
             this.pnlFiltros.Controls.Add(this.btnPesquisar);
             this.pnlFiltros.Controls.Add(this.btnExportar);
-
+            this.pnlFiltros.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlFiltros.Location = new System.Drawing.Point(0, 70);
+            this.pnlFiltros.Name = "pnlFiltros";
+            this.pnlFiltros.Size = new System.Drawing.Size(1050, 52);
+            this.pnlFiltros.TabIndex = 1;
+            // 
+            // lblFonte
+            // 
             this.lblFonte.AutoSize = true;
             this.lblFonte.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold);
             this.lblFonte.Location = new System.Drawing.Point(16, 16);
+            this.lblFonte.Name = "lblFonte";
+            this.lblFonte.Size = new System.Drawing.Size(40, 15);
+            this.lblFonte.TabIndex = 0;
             this.lblFonte.Text = "Fonte:";
-
+            // 
+            // cboFonte
+            // 
             this.cboFonte.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cboFonte.Items.AddRange(new object[] { "Boletins", "Pessoas", "Análises Periciais", "Aquisições ao Vivo" });
+            this.cboFonte.Items.AddRange(new object[] {
+            "Boletins",
+            "Pessoas",
+            "Análises Periciais",
+            "Aquisições ao Vivo"});
             this.cboFonte.Location = new System.Drawing.Point(64, 13);
+            this.cboFonte.Name = "cboFonte";
             this.cboFonte.Size = new System.Drawing.Size(165, 23);
-
+            this.cboFonte.TabIndex = 1;
+            // 
+            // lblPesquisa
+            // 
             this.lblPesquisa.AutoSize = true;
             this.lblPesquisa.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold);
             this.lblPesquisa.Location = new System.Drawing.Point(246, 16);
+            this.lblPesquisa.Name = "lblPesquisa";
+            this.lblPesquisa.Size = new System.Drawing.Size(37, 15);
+            this.lblPesquisa.TabIndex = 2;
             this.lblPesquisa.Text = "Filtro:";
-
+            // 
+            // txtPesquisa
+            // 
             this.txtPesquisa.Location = new System.Drawing.Point(292, 13);
+            this.txtPesquisa.Name = "txtPesquisa";
             this.txtPesquisa.Size = new System.Drawing.Size(300, 23);
-
-            this.btnPesquisar.BackColor = System.Drawing.Color.FromArgb(236, 61, 13);
+            this.txtPesquisa.TabIndex = 3;
+            // 
+            // btnPesquisar
+            // 
+            this.btnPesquisar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(61)))), ((int)(((byte)(13)))));
             this.btnPesquisar.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnPesquisar.FlatAppearance.BorderSize = 0;
             this.btnPesquisar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnPesquisar.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold);
             this.btnPesquisar.ForeColor = System.Drawing.Color.White;
             this.btnPesquisar.Location = new System.Drawing.Point(604, 10);
+            this.btnPesquisar.Name = "btnPesquisar";
             this.btnPesquisar.Size = new System.Drawing.Size(115, 30);
+            this.btnPesquisar.TabIndex = 4;
             this.btnPesquisar.Text = "Pesquisar";
             this.btnPesquisar.UseVisualStyleBackColor = false;
             this.btnPesquisar.Click += new System.EventHandler(this.btnPesquisar_Click);
-
-            this.btnExportar.BackColor = System.Drawing.Color.FromArgb(40, 25, 18);
+            // 
+            // btnExportar
+            // 
+            this.btnExportar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
             this.btnExportar.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnExportar.FlatAppearance.BorderSize = 0;
             this.btnExportar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnExportar.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold);
             this.btnExportar.ForeColor = System.Drawing.Color.White;
             this.btnExportar.Location = new System.Drawing.Point(729, 10);
+            this.btnExportar.Name = "btnExportar";
             this.btnExportar.Size = new System.Drawing.Size(130, 30);
+            this.btnExportar.TabIndex = 5;
             this.btnExportar.Text = "Exportar CSV";
             this.btnExportar.UseVisualStyleBackColor = false;
             this.btnExportar.Click += new System.EventHandler(this.btnExportar_Click);
-
+            // 
+            // splitPrincipal
+            // 
             this.splitPrincipal.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.splitPrincipal.SplitterDistance = 710;
-            this.splitPrincipal.Panel1.Padding = new System.Windows.Forms.Padding(12);
+            this.splitPrincipal.Location = new System.Drawing.Point(0, 122);
+            this.splitPrincipal.Name = "splitPrincipal";
+            // 
+            // splitPrincipal.Panel1
+            // 
             this.splitPrincipal.Panel1.Controls.Add(this.dgvRegistos);
-            this.splitPrincipal.Panel2.Padding = new System.Windows.Forms.Padding(6, 12, 12, 12);
+            this.splitPrincipal.Panel1.Padding = new System.Windows.Forms.Padding(12);
+            // 
+            // splitPrincipal.Panel2
+            // 
             this.splitPrincipal.Panel2.Controls.Add(this.grpDetalhe);
-
+            this.splitPrincipal.Panel2.Padding = new System.Windows.Forms.Padding(6, 12, 12, 12);
+            this.splitPrincipal.Size = new System.Drawing.Size(1050, 506);
+            this.splitPrincipal.SplitterDistance = 846;
+            this.splitPrincipal.TabIndex = 0;
+            // 
+            // dgvRegistos
+            // 
             this.dgvRegistos.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvRegistos.Location = new System.Drawing.Point(12, 12);
+            this.dgvRegistos.Name = "dgvRegistos";
+            this.dgvRegistos.Size = new System.Drawing.Size(822, 482);
+            this.dgvRegistos.TabIndex = 0;
             this.dgvRegistos.SelectionChanged += new System.EventHandler(this.dgvRegistos_SelectionChanged);
-
+            // 
+            // grpDetalhe
+            // 
+            this.grpDetalhe.Controls.Add(this.txtDetalhe);
             this.grpDetalhe.Dock = System.Windows.Forms.DockStyle.Fill;
             this.grpDetalhe.Font = new System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold);
+            this.grpDetalhe.Location = new System.Drawing.Point(6, 12);
+            this.grpDetalhe.Name = "grpDetalhe";
+            this.grpDetalhe.Size = new System.Drawing.Size(182, 482);
+            this.grpDetalhe.TabIndex = 0;
+            this.grpDetalhe.TabStop = false;
             this.grpDetalhe.Text = "Detalhes do Registo";
-            this.grpDetalhe.Controls.Add(this.txtDetalhe);
-
+            // 
+            // txtDetalhe
+            // 
             this.txtDetalhe.BackColor = System.Drawing.Color.White;
             this.txtDetalhe.Dock = System.Windows.Forms.DockStyle.Fill;
             this.txtDetalhe.Font = new System.Drawing.Font("Consolas", 9F);
+            this.txtDetalhe.Location = new System.Drawing.Point(3, 20);
             this.txtDetalhe.Multiline = true;
+            this.txtDetalhe.Name = "txtDetalhe";
             this.txtDetalhe.ReadOnly = true;
             this.txtDetalhe.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-
-            this.statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.lblStatus });
+            this.txtDetalhe.Size = new System.Drawing.Size(176, 459);
+            this.txtDetalhe.TabIndex = 0;
+            // 
+            // statusStrip
+            // 
+            this.statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.lblStatus});
+            this.statusStrip.Location = new System.Drawing.Point(0, 628);
+            this.statusStrip.Name = "statusStrip";
+            this.statusStrip.Size = new System.Drawing.Size(1050, 22);
+            this.statusStrip.TabIndex = 3;
+            // 
+            // lblStatus
+            // 
+            this.lblStatus.Name = "lblStatus";
+            this.lblStatus.Size = new System.Drawing.Size(46, 17);
             this.lblStatus.Text = "Pronto.";
-
-            this.BackColor = System.Drawing.Color.FromArgb(240, 244, 248);
+            // 
+            // FormVisualizadorCentral
+            // 
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(244)))), ((int)(((byte)(248)))));
             this.ClientSize = new System.Drawing.Size(1050, 650);
             this.Controls.Add(this.splitPrincipal);
             this.Controls.Add(this.pnlFiltros);
             this.Controls.Add(this.pnlTopo);
             this.Controls.Add(this.statusStrip);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "FormVisualizadorCentral";
             this.Text = "SIBINAC — Gerenciador | Visualizador Central";
             this.Load += new System.EventHandler(this.FormVisualizadorCentral_Load);
-
             this.pnlTopo.ResumeLayout(false);
             this.pnlTopo.PerformLayout();
             this.pnlFiltros.ResumeLayout(false);
@@ -186,6 +287,7 @@ namespace SibinacDesktop.Forms.Gerenciador.VisualizadorCentral
             this.statusStrip.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
+
         }
     }
 }

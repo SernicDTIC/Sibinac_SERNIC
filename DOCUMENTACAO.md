@@ -130,6 +130,33 @@ Contagem exacta efectuada em **19/12/2026**, excluindo pastas geradas e dependê
 
 ## Actualizações Recentes (Dezembro 2026)
 
+### 30 de Dezembro de 2026 — Boas-Vindas, Sobre o Sistema, CircularProgress e Designers
+- **Ecrã de Boas-Vindas (`Forms/Main/FormBemVindo.cs` + `.Designer.cs`):**
+  - Exibido automaticamente após o login web ter êxito e o navegador ser minimizado (`Program.cs`), de forma **não-modal** (`bemVindo.Show(menuLateral)`) para manter a AppBar acessível.
+  - Responsivo e alinhado à área útil à direita da AppBar (`AreaAplicacao.ObterAreaUtil`). Exibe logótipo, saudação dinâmica, nome e perfil do utilizador, 4 cartões de instruções ampliados e rodapé com ano e versão dinâmicos.
+  - O `SplashScreenModulo` abre **por cima** do `FormBemVindo`; o `FormBemVindo` só fecha depois que o formulário do módulo é exibido (`FormBemVindo.FecharTodos()`), e reaparece imediatamente quando qualquer módulo aberto pela AppBar é fechado (`FormBemVindo.Exibir(...)`).
+  - Fechar o `FormBemVindo` pelo botão `X` padrão da janela encerra completamente o sistema (incluindo a AppBar).
+- **Popup «Sobre o Sistema» (`Forms/Main/FormInfoSistema.cs` + `.Designer.cs`):**
+  - Aberto pelo botão **Sobre o Sistema** no `FormBemVindo` (que substituiu *Começar a Trabalhar*).
+  - Visual institucional SERNIC com faixa tricolor, resumo do sistema, versão dinâmica e três cartões com molduras circulares (sombra, anel em gradiente e recorte suave) para os desenvolvedores: **Lisboa Paulo Cossa**, **Vicente De Paulo Chauque** e **Soares Lino Xavier Soares** (suporta `Resources/dev_lisboa.*`, `dev_vicente.*` e `dev_soares.*`, com monogramas `LC`, `VC` e `SS` automáticos como alternativa).
+- **Confirmação de Fecho e Saída (`Services/ConfirmacaoFecho.cs` e `Forms/Main/FormPopupConfirmacao.cs` + `.Designer.cs`):**
+  - Visual renovado com faixa tricolor SERNIC, ícone circular de alerta, botões arredondados e dimensionamento dinâmico.
+  - Ao fechar qualquer janela aberta a partir da AppBar, o popup identifica automaticamente o nome da tela (*«Está prestes a sair de …»*, botões **Não** e **Sim, Fechar**).
+  - Ao fechar pela AppBar ou pelo `FormBemVindo`, pergunta se deseja sair completamente do sistema com os botões **Não** e **Sim, Sair do Sistema**.
+- **CircularProgress Transparente (`Forms/Main/FormProgressBar.cs`):**
+  - Indicador circular animado com fundo **realmente transparente** por pixel (`WS_EX_LAYERED` + `UpdateLayeredWindow`, zero dependências NuGet externas) e alternância automática entre as cores do SERNIC (`Vermelho` → `Dourado` → `CianoLogo`).
+  - Integrado na submissão de `FormCapturaBoletim`, carregamento em `FormCarregarBoletimDigitalizado`, gravação em `FormDigitalizacaoBoletim`, autenticação em `DesktopAutForm` e submissão em `FormVerificacaoSubmissao`.
+- **Boletins Digitalizados (`FormCarregarBoletimDigitalizado`):**
+  - Consulta à base de dados (`tbl_boletim`) para exibir o estado real de cada boletim (**Pendente** / **Capturado**) e avisar antes de recarregar um boletim já capturado.
+  - Tamanho ampliado (`1360 × 820`, `MinimumSize 1120 × 720`, painel de pré-visualização `410 px`) e botão **Eliminar Selecionado** restrito a `Administrador` / `SuperAdmin` (`Acesso.Administrador`).
+- **Menu Lateral (`MenuLateralForm.cs`) e Selecção de Workflow (`FormSelecaoWorkflow` + `CardButton`):**
+  - Sequência reorganizada para colocar **Página Principal** sempre em primeiro nos módulos **Latente** e **Pessoa**.
+  - Três cartões centralizados com cores SERNIC (**Captura de Boletim**, **Digitalização de Boletim** e **Acesso Legítimo**) e botão de acção dinâmico (`INICIAR CAPTURA`, `INICIAR DIGITALIZAÇÃO`, `INICIAR ACESSO LEGÍTIMO`).
+- **Mensagens de Erro do Scanner (`ScannerService.cs`, `FormDigitalizacaoBoletim.cs` e `FormCapturaBoletim.cs`):**
+  - Mensagens claras e perceptíveis para o utilizador final em falhas de conexão com o scanner (`FormatarMensagemErroAmigavel`).
+- **Correcção de Ficheiros `.Designer.cs` para o Visual Studio Designer:**
+  - Removida a chamada auxiliar `ConfigurarCardKpi(...)` de dentro de `InitializeComponent()` e expandidos todos os controlos KPI com propriedades padrão (`Name`, `Location`, `Size`, `TabIndex`, `#region`) nos 5 formulários afectados: `FormMonitorizacaoTempoReal`, `FormPaginaPrincipalGerenciador`, `FormPaginaPrincipalAoVivo`, `FormPaginaPrincipalLatente` e `FormPaginaPrincipalPessoa`. Verificados todos os 45 ficheiros `.Designer.cs` do projecto.
+
 ### Novos Ecrãs de Módulos (`DesktopApp/SibinacDesktop/Forms/`)
 Criados **11 novos ecrãs completos** (`.cs` + `.Designer.cs` visíveis no Visual Studio Designer), estilizados com a paleta SERNIC e ícones Segoe MDL2, mais o utilitário partilhado `Forms/Main/SernicUiHelper.cs`, todos encaminhados no `SplashScreenModulo.cs` e registados no `SibinacDesktop.csproj`:
 - **Gerenciador (`Forms/Gerenciador/`):** `PaginaPrincipal` (`FormPaginaPrincipalGerenciador`), `ManutencaoDados` (`FormManutencaoDadosGerenciador`), `VisualizadorCentral` (`FormVisualizadorCentral`) e `PreferenciasUsuario` (`FormPreferenciasUsuario`, persistido em JSON local e ligado ao `OfflineSyncWorker`).
@@ -172,8 +199,8 @@ Para suporte técnico ou dúvidas sobre a documentação, contacte a equipa de d
 
 ## Versão
 
-**Versão do Sistema**: 1.4  
-**Última Actualização**: 19 de Dezembro de 2026  
+**Versão do Sistema**: 1.5  
+**Última Actualização**: 30 de Dezembro de 2026  
 **Estado**: Em desenvolvimento activo
 
 ## Licença

@@ -124,7 +124,7 @@ namespace SibinacDesktop.Forms.AoVivo.FaceExpert
             this.pnlTopo.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlTopo.Location = new System.Drawing.Point(0, 0);
             this.pnlTopo.Name = "pnlTopo";
-            this.pnlTopo.Size = new System.Drawing.Size(1080, 86);
+            this.pnlTopo.Size = new System.Drawing.Size(1105, 80);
             this.pnlTopo.TabIndex = 0;
             // 
             // lblBadgeEstado
@@ -133,7 +133,7 @@ namespace SibinacDesktop.Forms.AoVivo.FaceExpert
             this.lblBadgeEstado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
             this.lblBadgeEstado.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.lblBadgeEstado.ForeColor = System.Drawing.Color.White;
-            this.lblBadgeEstado.Location = new System.Drawing.Point(892, 26);
+            this.lblBadgeEstado.Location = new System.Drawing.Point(917, 26);
             this.lblBadgeEstado.Name = "lblBadgeEstado";
             this.lblBadgeEstado.Size = new System.Drawing.Size(166, 28);
             this.lblBadgeEstado.TabIndex = 3;
@@ -166,9 +166,9 @@ namespace SibinacDesktop.Forms.AoVivo.FaceExpert
             // 
             this.pnlFilete.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(233)))), ((int)(((byte)(172)))), ((int)(((byte)(0)))));
             this.pnlFilete.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlFilete.Location = new System.Drawing.Point(0, 83);
+            this.pnlFilete.Location = new System.Drawing.Point(0, 77);
             this.pnlFilete.Name = "pnlFilete";
-            this.pnlFilete.Size = new System.Drawing.Size(1080, 3);
+            this.pnlFilete.Size = new System.Drawing.Size(1105, 3);
             this.pnlFilete.TabIndex = 0;
             // 
             // pnlAcoes
@@ -184,7 +184,7 @@ namespace SibinacDesktop.Forms.AoVivo.FaceExpert
             this.pnlAcoes.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.pnlAcoes.Location = new System.Drawing.Point(0, 676);
             this.pnlAcoes.Name = "pnlAcoes";
-            this.pnlAcoes.Size = new System.Drawing.Size(1080, 64);
+            this.pnlAcoes.Size = new System.Drawing.Size(1105, 64);
             this.pnlAcoes.TabIndex = 1;
             // 
             // btnFechar
@@ -196,7 +196,7 @@ namespace SibinacDesktop.Forms.AoVivo.FaceExpert
             this.btnFechar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnFechar.Font = new System.Drawing.Font("Segoe UI Semibold", 8.8F, System.Drawing.FontStyle.Bold);
             this.btnFechar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(42)))), ((int)(((byte)(27)))), ((int)(((byte)(20)))));
-            this.btnFechar.Location = new System.Drawing.Point(956, 15);
+            this.btnFechar.Location = new System.Drawing.Point(981, 15);
             this.btnFechar.Name = "btnFechar";
             this.btnFechar.Size = new System.Drawing.Size(102, 34);
             this.btnFechar.TabIndex = 6;
@@ -290,7 +290,7 @@ namespace SibinacDesktop.Forms.AoVivo.FaceExpert
             this.pnlLinhaAcoes.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlLinhaAcoes.Location = new System.Drawing.Point(0, 0);
             this.pnlLinhaAcoes.Name = "pnlLinhaAcoes";
-            this.pnlLinhaAcoes.Size = new System.Drawing.Size(1080, 1);
+            this.pnlLinhaAcoes.Size = new System.Drawing.Size(1105, 1);
             this.pnlLinhaAcoes.TabIndex = 0;
             // 
             // pnlCorpo
@@ -300,9 +300,9 @@ namespace SibinacDesktop.Forms.AoVivo.FaceExpert
             this.pnlCorpo.Controls.Add(this.pnlBiografia);
             this.pnlCorpo.Controls.Add(this.pnlFaciais);
             this.pnlCorpo.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlCorpo.Location = new System.Drawing.Point(0, 86);
+            this.pnlCorpo.Location = new System.Drawing.Point(0, 80);
             this.pnlCorpo.Name = "pnlCorpo";
-            this.pnlCorpo.Size = new System.Drawing.Size(1080, 590);
+            this.pnlCorpo.Size = new System.Drawing.Size(1105, 596);
             this.pnlCorpo.TabIndex = 2;
             // 
             // pnlBiografia
@@ -365,7 +365,7 @@ namespace SibinacDesktop.Forms.AoVivo.FaceExpert
             this.pnlBiografia.Controls.Add(this.lblCabecalhoBio);
             this.pnlBiografia.Location = new System.Drawing.Point(20, 358);
             this.pnlBiografia.Name = "pnlBiografia";
-            this.pnlBiografia.Size = new System.Drawing.Size(1005, 444);
+            this.pnlBiografia.Size = new System.Drawing.Size(1013, 444);
             this.pnlBiografia.TabIndex = 1;
             // 
             // txtEstadoSync
@@ -1015,7 +1015,7 @@ namespace SibinacDesktop.Forms.AoVivo.FaceExpert
             this.pnlFaciais.Controls.Add(this.lblCabecalhoFaciais);
             this.pnlFaciais.Location = new System.Drawing.Point(20, 16);
             this.pnlFaciais.Name = "pnlFaciais";
-            this.pnlFaciais.Size = new System.Drawing.Size(1005, 326);
+            this.pnlFaciais.Size = new System.Drawing.Size(1013, 326);
             this.pnlFaciais.TabIndex = 0;
             // 
             // pnlCardLateralDir
@@ -1211,7 +1211,7 @@ namespace SibinacDesktop.Forms.AoVivo.FaceExpert
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(244)))), ((int)(((byte)(248)))));
-            this.ClientSize = new System.Drawing.Size(1080, 740);
+            this.ClientSize = new System.Drawing.Size(1105, 740);
             this.Controls.Add(this.pnlCorpo);
             this.Controls.Add(this.pnlAcoes);
             this.Controls.Add(this.pnlTopo);

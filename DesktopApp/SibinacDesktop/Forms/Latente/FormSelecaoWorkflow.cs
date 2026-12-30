@@ -36,6 +36,8 @@ public partial class FormSelecaoWorkflow : Form
 
 	private CardButton _btnCaptura;
 
+	private CardButton _btnDigitalizacao;
+
 	private CardButton _btnAcessoLegitimo;
 
 	private Panel pnlRodape;
@@ -52,16 +54,57 @@ public partial class FormSelecaoWorkflow : Form
 	private void AplicarIdentidadeVisual()
 	{
 		pnlBarraTopo.BackColor = Paleta.CastanhoPetroleo;
+		pnlBarraTopo.Paint += (s, e) =>
+		{
+			int w = pnlBarraTopo.Width;
+			int y = pnlBarraTopo.Height - 4;
+			int w1 = (int)(w * 0.65f);
+			int w2 = (int)(w * 0.25f);
+			using var b1 = new SolidBrush(Paleta.Vermelho);
+			using var b2 = new SolidBrush(Paleta.Dourado);
+			using var b3 = new SolidBrush(Paleta.CianoLogo);
+			e.Graphics.FillRectangle(b1, 0, y, w1, 4);
+			e.Graphics.FillRectangle(b2, w1, y, w2, 4);
+			e.Graphics.FillRectangle(b3, w1 + w2, y, w - (w1 + w2), 4);
+		};
+
 		pnlConteudo.BackColor = Paleta.FundoAvinado;
+		pnlConteudo.Resize += (s, e) => CentralizarWorkflow();
+		pnlRodape.BackColor = Paleta.FundoAvinado;
+		pnlRodape.Paint += (s, e) =>
+		{
+			using var pen = new Pen(Paleta.Borda, 1f);
+			e.Graphics.DrawLine(pen, 24, 0, pnlRodape.Width - 24, 0);
+		};
+
 		lblTituloTopo.ForeColor = Color.White;
 		lblSubTituloTopo.ForeColor = Paleta.Dourado;
 		lblSessaoTopo.ForeColor = Paleta.CianoLogo;
 		lblInstrucao.ForeColor = Paleta.TextoSuave;
+
 		_btnRegisto.BackColor = Paleta.Vermelho;
 		_btnRegisto.ForeColor = Color.White;
 		_btnRegisto.FlatAppearance.BorderSize = 0;
 		_btnRegisto.Cursor = Cursors.Hand;
+		_btnRegisto.Width = 290;
+		_btnRegisto.Height = 48;
+		_btnRegisto.MouseEnter += (s, e) => _btnRegisto.BackColor = Paleta.VermelhoEscuro;
+		_btnRegisto.MouseLeave += (s, e) => _btnRegisto.BackColor = Paleta.Vermelho;
+
 		BackColor = Paleta.FundoAvinado;
+		CentralizarWorkflow();
+	}
+
+	private void CentralizarWorkflow()
+	{
+		if (tblWorkflow == null || pnlConteudo == null) return;
+		tblWorkflow.Dock = DockStyle.None;
+		int maxW = Math.Min(900, Math.Max(780, pnlConteudo.ClientSize.Width - 48));
+		int maxH = Math.Min(355, Math.Max(310, pnlConteudo.ClientSize.Height - 24));
+		tblWorkflow.Size = new Size(maxW, maxH);
+		tblWorkflow.Location = new Point(
+			Math.Max(0, (pnlConteudo.ClientSize.Width - tblWorkflow.Width) / 2),
+			Math.Max(0, (pnlConteudo.ClientSize.Height - tblWorkflow.Height) / 2));
 	}
 
 	public FormSelecaoWorkflow(ModuloSistema modulo, Usuario utilizador)
@@ -77,6 +120,7 @@ public partial class FormSelecaoWorkflow : Form
 		{
 			AtualizarTextos();
 			SelecionarWorkflow(_workflowSelecionado);
+			CentralizarWorkflow();
 		}
 	}
 
@@ -89,20 +133,51 @@ public partial class FormSelecaoWorkflow : Form
 		string text2 = _utilizador?.NomeExibicao ?? "—";
 		string text3 = _utilizador?.Perfil ?? "—";
 		lblSessaoTopo.Text = "Sessão: " + text2 + " • " + text3;
-		lblInstrucao.Text = "Seleccione o workflow de trabalho e confirme com «Registo».";
+		lblInstrucao.Text = "Seleccione o workflow desejado e clique no botão abaixo para começar.";
 	}
 
 	private void SelecionarWorkflow(string workflow)
 	{
 		_workflowSelecionado = workflow;
-		bool flag = string.Equals(workflow, "Captura de Boletim", StringComparison.OrdinalIgnoreCase);
-		_btnCaptura.SetSelecionado(flag);
-		_btnAcessoLegitimo.SetSelecionado(!flag);
+		bool ehCaptura = string.Equals(workflow, "Captura de Boletim", StringComparison.OrdinalIgnoreCase);
+		bool ehDigitalizacao = string.Equals(workflow, "Digitalização de Boletim", StringComparison.OrdinalIgnoreCase);
+		bool ehAcesso = string.Equals(workflow, "Acesso Legítimo", StringComparison.OrdinalIgnoreCase);
+
+		_btnCaptura.SetSelecionado(ehCaptura);
+		if (_btnDigitalizacao != null)
+		{
+			_btnDigitalizacao.SetSelecionado(ehDigitalizacao);
+		}
+		_btnAcessoLegitimo.SetSelecionado(ehAcesso);
+
+		if (ehCaptura)
+		{
+			_btnRegisto.Text = "INICIAR CAPTURA";
+		}
+		else if (ehDigitalizacao)
+		{
+			_btnRegisto.Text = "INICIAR DIGITALIZAÇÃO";
+		}
+		else if (ehAcesso)
+		{
+			_btnRegisto.Text = "INICIAR ACESSO LEGÍTIMO";
+		}
+		else
+		{
+			_btnRegisto.Text = "CONTINUAR";
+		}
+
+		lblInstrucao.Text = $"Workflow selecionado: «{_workflowSelecionado}» — clique em «{_btnRegisto.Text}» para continuar.";
 	}
 
 	private void BtnCaptura_Click(object sender, EventArgs e)
 	{
 		SelecionarWorkflow("Captura de Boletim");
+	}
+
+	private void BtnDigitalizacao_Click(object sender, EventArgs e)
+	{
+		SelecionarWorkflow("Digitalização de Boletim");
 	}
 
 	private void BtnAcessoLegitimo_Click(object sender, EventArgs e)
@@ -118,6 +193,15 @@ public partial class FormSelecaoWorkflow : Form
 			FormCapturaBoletim formCapturaBoletim = new FormCapturaBoletim(_utilizador);
 			formCapturaBoletim.ConfigurarArea(area);
 			formCapturaBoletim.Show();
+			ConfirmacaoFecho.IgnorarProximoFecho(this);
+			Close();
+		}
+		else if (string.Equals(_workflowSelecionado, "Digitalização de Boletim", StringComparison.OrdinalIgnoreCase))
+		{
+			Rectangle area = AreaAplicacao.ObterAreaUtil(Screen.PrimaryScreen.WorkingArea);
+			FormDigitalizacaoBoletim formDigitalizacao = new FormDigitalizacaoBoletim(_utilizador);
+			formDigitalizacao.ConfigurarArea(area);
+			formDigitalizacao.Show();
 			ConfirmacaoFecho.IgnorarProximoFecho(this);
 			Close();
 		}

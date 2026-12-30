@@ -113,27 +113,42 @@ namespace SibinacDesktop.Forms.AoVivo.AquisicaoAoVivo
             btnVoltar.Enabled = false;
             pbProcessamento.Visible = true;
             pbProcessamento.Value = 10;
-            lblStatusProc.Text = "A validar capturas biométricas e dados pessoais...";
-            await Task.Delay(350);
-
-            pbProcessamento.Value = 40;
-            lblStatusProc.Text = "A gerar assinatura de integridade SHA-256...";
-            await Task.Delay(400);
+            lblStatusProc.Text = "A submeter registo...";
 
             bool online = !_config.ModoOfflineForcado && !string.IsNullOrWhiteSpace(_config.UrlServidorCentral);
-            pbProcessamento.Value = 72;
-            lblStatusProc.Text = online
-                ? "A gravar localmente e sincronizar com servidor central..."
-                : "Modo offline: a gravar com segurança no SQLite local...";
-            await Task.Delay(450);
 
             try
             {
-                AquisicaoStorageService.GuardarRegisto(_registo, online);
-                pbProcessamento.Value = 100;
+                await SibinacDesktop.Forms.Main.FormProgressBar.ExecutarAsync(
+                    this,
+                    "A submeter aquisição ao vivo...",
+                    "A validar capturas biométricas e dados pessoais...",
+                    async dlg =>
+                    {
+                        pbProcessamento.Value = 15;
+                        dlg.AtualizarProgresso(15, "A validar capturas biométricas e dados pessoais...");
+                        await Task.Delay(200);
+
+                        pbProcessamento.Value = 45;
+                        dlg.AtualizarProgresso(45, "A gerar assinatura de integridade SHA-256...");
+                        await Task.Delay(200);
+
+                        string msgGravacao = online
+                            ? "A gravar localmente e sincronizar com o servidor central..."
+                            : "Modo offline: a gravar com segurança localmente...";
+                        pbProcessamento.Value = 75;
+                        dlg.AtualizarProgresso(75, msgGravacao);
+
+                        await Task.Run(() => AquisicaoStorageService.GuardarRegisto(_registo, online));
+
+                        pbProcessamento.Value = 100;
+                        dlg.AtualizarProgresso(100, "Submissão concluída com sucesso!");
+                        await Task.Delay(220);
+                    },
+                    indeterminado: false);
+
                 lblStatusProc.Text = "Submissão concluída com sucesso!";
                 SubmetidoComSucesso = true;
-                await Task.Delay(250);
 
                 using (var sucesso = new FormSucessoAquisicao(_registo))
                 {

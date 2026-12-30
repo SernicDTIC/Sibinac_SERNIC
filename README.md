@@ -40,19 +40,19 @@ O SIBINAC (Sistema Biométrico Nacional Criminal) é uma plataforma integrada de
 **Propósito**: Aplicação principal para captura de boletins, análise pericial e comparação biométrica.
 
 **Módulos**:
-- **Latente** (MLE): Captura de boletins, importação de estúdio (`FormImportarBoletimEstudio`), introdução de ID (`FormIntroduzirId`) e submissão (`FormSubmissaoBoletim`)
+- **Latente** (MLE): Selecção de workflow com 3 cartões centralizados (`FormSelecaoWorkflow`), captura de boletins (`FormCapturaBoletim`), digitalização (`FormDigitalizacaoBoletim`), gestão de boletins digitalizados com estado de captura (`FormCarregarBoletimDigitalizado`), importação de estúdio (`FormImportarBoletimEstudio`), introdução de ID (`FormIntroduzirId`) e submissão (`FormSubmissaoBoletim`)
 - **Perícia** (Reviewer): Fila de trabalho, análise, comparação biométrica, histórico de transações e gestão de pessoas
 - **Ao Vivo — Aquisição ao Vivo**: Dashboard, nova aquisição, registos, editor de imagem biométrica, boletim de registo policial, verificação e submissão
 - **Ao Vivo — Face Expert**: Painel, casos, criação, detalhes e identidades (`FormIdentidadeExpert`)
-- **Main e Dashboard**: Navegação lateral, splash screens, autenticação desktop e página principal
+- **Main e Dashboard**: Navegação lateral (`Página Principal` sempre em primeiro), ecrã de boas-vindas responsivo (`FormBemVindo`), popup **Sobre o Sistema** (`FormInfoSistema`), indicador circular transparente (`FormProgressBar`), popup de confirmação de fecho/saída (`FormPopupConfirmacao`) e autenticação desktop
 
 **Funcionalidades**:
-- Digitalização de boletins com scanner TWAIN e importação em estúdio
+- Digitalização de boletins com scanner TWAIN, mensagens amigáveis de erro e importação em estúdio
 - Aquisição ao vivo com processamento de imagem, impressão de boletim policial e armazenamento dedicado
 - Segmentação de zonas de interesse (delimitadores azuis/amarelos)
 - Extração e edição de minúcias de impressões digitais e comparação biométrica 1:1 e 1:N
 - Painel Face Expert com casos persistidos no PostgreSQL e sincronizados com a API central
-- Autenticação web e desktop com navegação organizada por nível de acesso
+- Autenticação web e desktop com navegação organizada por nível de acesso e retorno automático ao ecrã de boas-vindas ao fechar módulos
 
 Consulte [DesktopApp/README.md](DesktopApp/README.md) para a estrutura actual, os fluxos e o estado de implementação dos módulos.
 

@@ -49,51 +49,56 @@ DesktopApp/
 
 | Pasta | Conteúdo principal |
 |---|---|
-| `Forms/Main/` | Menu lateral, splash screens, autenticação desktop e popup de confirmação |
-| `Forms/Dashboard/` | Página principal dos módulos |
-| `Forms/Latente/` | Selecção de workflow, captura, importação de estúdio (`FormImportarBoletimEstudio`), introdução de ID (`FormIntroduzirId`) e submissão (`FormSubmissaoBoletim`) |
+| `Forms/Main/` | Menu lateral, ecrã de boas-vindas (`FormBemVindo`), informações do sistema (`FormInfoSistema`), indicador de progresso circular transparente (`FormProgressBar`), splash screens, autenticação desktop e popup de confirmação (`FormPopupConfirmacao`) |
+| `Forms/Dashboard/` | Página principal genérica |
+| `Forms/Gerenciador/` | `FormPaginaPrincipalGerenciador`, `FormManutencaoDadosGerenciador`, `FormVisualizadorCentral` e `FormPreferenciasUsuario` |
+| `Forms/Latente/` | Selecção de workflow (`FormSelecaoWorkflow` + `CardButton`), captura (`FormCapturaBoletim`), digitalização (`FormDigitalizacaoBoletim`), boletins digitalizados (`FormCarregarBoletimDigitalizado`), importação de estúdio (`FormImportarBoletimEstudio`), introdução de ID (`FormIntroduzirId`), submissão (`FormSubmissaoBoletim`), página principal, manutenção e comparação 1:1 |
+| `Forms/Pessoa/` | `FormPaginaPrincipalPessoa` e `FormCompararRegistoPessoa` |
 | `Forms/AoVivo/AquisicaoAoVivo/` | Dashboard (`FormDashboardAquisicao`), nova aquisição (`FormNovaAquisicao`), registos (`FormRegistosAquisicao`), editor de imagem biométrica (`FormEditorImagemBiometrica`), boletim de registo policial (`FormBoletimRegistoPolicial`), verificação (`FormVerificacaoSubmissao`) e sucesso (`FormSucessoAquisicao`) |
 | `Forms/AoVivo/FaceExpert/` | Painel Face Expert (`FormExpert`), criação de casos (`FormNovoCaso`), detalhes (`FormDetalhesCaso`) e identidades (`FormIdentidadeExpert`) |
+| `Forms/AoVivo/MonitorizacaoTempoReal/` | `FormMonitorizacaoTempoReal` (telemetria PostgreSQL, latência e fila offline a cada 5 s) |
 | `Forms/Pericia/` | Fila de trabalho, análise, edição, comparação biométrica, histórico de transações e gestão de pessoas (`GestaoPessoasForm`) |
 
-Os formulários WinForms mantêm os ficheiros `.cs`, `.Designer.cs` e, quando aplicável, `.resx` juntos na pasta do respectivo módulo.
+Os formulários WinForms mantêm os ficheiros `.cs`, `.Designer.cs` e, quando aplicável, `.resx` juntos na pasta do respectivo módulo. Todos os 45 ficheiros `.Designer.cs` do projecto abrem correctamente no Visual Studio Designer.
 
 ## Arranque, autenticação e navegação
 
 1. `Program.cs` inicia a aplicação e apresenta o ecrã de verificação inicial.
 2. O DesktopApp verifica os serviços necessários, inicia o serviço local de autenticação e abre o login no portal web.
-3. Após autenticação web, o menu lateral fica disponível. As opções são filtradas pelo nível de acesso do utilizador.
-4. Ao seleccionar uma opção, o DesktopApp apresenta o splash do módulo e pede autenticação desktop. Depois de validada, abre o formulário correspondente.
+3. Após autenticação web (e minimização automática do navegador), é aberto o ecrã de boas-vindas (`FormBemVindo`) de forma não-modal, mantendo o menu lateral acessível. O botão **Sobre o Sistema** abre o popup `FormInfoSistema` com resumo do sistema e fotografias circulares dos desenvolvedores.
+4. Ao seleccionar uma opção no menu lateral, o `SplashScreenModulo` abre **por cima** do `FormBemVindo` e pede autenticação desktop (`DesktopAutForm`). O `FormBemVindo` só fecha depois de o formulário do módulo abrir, e reaparece imediatamente quando o utilizador fecha o módulo.
 5. Os formulários principais usam a área de trabalho à direita do menu lateral. A largura reservada ao menu é de 150 px.
 
-O splash de módulo mantém o tamanho definido no Designer (620 × 340 px) e é centrado na área útil. O splash de arranque ocupa a área disponível ao lado do menu.
+O splash de módulo mantém o tamanho definido no Designer (620 × 340 px) e é centrado na área útil. O fecho de um módulo apresenta o popup `FormPopupConfirmacao` indicando o nome da tela (*Não* / *Sim, Fechar*); o fecho a partir da AppBar ou do botão `X` do `FormBemVindo` pergunta se deseja encerrar o sistema (*Não* / *Sim, Sair do Sistema*).
 
-Se já existir uma aba de login SIBINAC num navegador suportado, o DesktopApp tenta reutilizá-la e força um novo login. Os navegadores suportados nesta detecção incluem Edge, Chrome, Firefox, Brave e Opera. O fecho de janelas principais apresenta o popup de confirmação do sistema; transições internas autorizadas não interrompem o fluxo com uma confirmação.
+Se já existir uma aba de login SIBINAC num navegador suportado, o DesktopApp tenta reutilizá-la e força um novo login. Os navegadores suportados nesta detecção incluem Edge, Chrome, Firefox, Brave e Opera.
 
 ### Categorias do menu lateral
 
 | Categoria | Opções apresentadas |
 |---|---|
 | Gerenciador | Página Principal, Manutenção de Dados, Visualizador Central e Preferências do Usuário |
-| Latente | Aquisição de Boletim, Página Principal, Manutenção de Dados e Comparar Registo |
-| Pessoa | Perito Latentes, Página Principal e Comparar Registo |
+| Latente | Página Principal, Aquisição de Boletim, Comparar Registo e Manutenção de Dados |
+| Pessoa | Página Principal, Perito Latentes e Comparar Registo |
 | Ao Vivo | Página Principal, Aquisição ao Vivo, Face Expert e Monitorização em Tempo Real |
 
-As opções sem um formulário dedicado são encaminhadas para a página principal genérica do módulo. A existência da opção no menu não significa que o respectivo fluxo especializado já esteja implementado.
+Em **Latente** e **Pessoa**, **Página Principal** aparece sempre em primeiro lugar na barra lateral.
 
 ## Módulos e fluxos
 
-### Latente — captura e submissão de boletim
+### Latente — captura, digitalização e submissão de boletim
 
 O fluxo principal é:
 
 ```text
-FormSelecaoWorkflow → FormCapturaBoletim / FormImportarBoletimEstudio → FormIntroduzirId → FormSubmissaoBoletim
+FormSelecaoWorkflow → FormCapturaBoletim / FormDigitalizacaoBoletim / FormCarregarBoletimDigitalizado / FormImportarBoletimEstudio → FormIntroduzirId → FormSubmissaoBoletim
 ```
 
-`FormSelecaoWorkflow` apresenta as opções **Captura de Boletim** e **Acesso Legítimo**. A captura está disponível; o workflow Acesso Legítimo ainda apresenta uma mensagem de funcionalidade futura.
+`FormSelecaoWorkflow` apresenta três cartões centralizados com a paleta SERNIC (**Captura de Boletim**, **Digitalização de Boletim** e **Acesso Legítimo**), e o botão de acção adapta o seu texto à selecção (`INICIAR CAPTURA`, `INICIAR DIGITALIZAÇÃO`, `INICIAR ACESSO LEGÍTIMO`).
 
-`FormCapturaBoletim` reúne aquisição de imagens, controlo do scanner, parâmetros de resolução/ADF, imagens adquiridas e dados demográficos, complementado por `FormImportarBoletimEstudio`, `FormIntroduzirId` e `FormSubmissaoBoletim`. As zonas biométricas podem ser ajustadas no ecrã; a seta junto aos parâmetros recolhe ou expande somente o painel de parâmetros de aquisição.
+`FormCarregarBoletimDigitalizado` verifica na base de dados (`tbl_boletim`) se cada boletim já foi capturado (**Pendente** / **Capturado**), avisa antes de recarregar um boletim já capturado, e restringe o botão **Eliminar Selecionado** a `Administrador` / `SuperAdmin`.
+
+`FormCapturaBoletim` reúne aquisição de imagens, controlo do scanner, parâmetros de resolução/ADF, imagens adquiridas e dados demográficos, complementado por `FormImportarBoletimEstudio`, `FormIntroduzirId` e `FormSubmissaoBoletim`. As operações demoradas exibem o indicador circular transparente `FormProgressBar` (com alternância de cores SERNIC).
 
 ### Perícia biométrica
 

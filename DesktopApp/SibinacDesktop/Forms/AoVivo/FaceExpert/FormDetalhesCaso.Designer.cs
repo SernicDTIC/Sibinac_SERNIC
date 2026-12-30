@@ -46,24 +46,25 @@ namespace SibinacDesktop.Forms.AoVivo.FaceExpert
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormDetalhesCaso));
             this.pnlFaixa = new System.Windows.Forms.Panel();
             this.lblTitulo = new System.Windows.Forms.Label();
             this.tblDetalhes = new System.Windows.Forms.TableLayoutPanel();
-            this.btnFechar = new System.Windows.Forms.Button();
-            this.lblValorCodigo = new System.Windows.Forms.Label();
-            this.lblValorTipo = new System.Windows.Forms.Label();
-            this.lblValorEstado = new System.Windows.Forms.Label();
-            this.lblValorPrioridade = new System.Windows.Forms.Label();
-            this.lblValorResponsavel = new System.Windows.Forms.Label();
-            this.lblValorOrigem = new System.Windows.Forms.Label();
-            this.lblValorCriadoEm = new System.Windows.Forms.Label();
             this.lblEtiquetaCodigo = new System.Windows.Forms.Label();
+            this.lblValorCodigo = new System.Windows.Forms.Label();
             this.lblEtiquetaTipo = new System.Windows.Forms.Label();
+            this.lblValorTipo = new System.Windows.Forms.Label();
             this.lblEtiquetaEstado = new System.Windows.Forms.Label();
+            this.lblValorEstado = new System.Windows.Forms.Label();
             this.lblEtiquetaPrioridade = new System.Windows.Forms.Label();
+            this.lblValorPrioridade = new System.Windows.Forms.Label();
             this.lblEtiquetaResponsavel = new System.Windows.Forms.Label();
+            this.lblValorResponsavel = new System.Windows.Forms.Label();
             this.lblEtiquetaOrigem = new System.Windows.Forms.Label();
+            this.lblValorOrigem = new System.Windows.Forms.Label();
             this.lblEtiquetaCriadoEm = new System.Windows.Forms.Label();
+            this.lblValorCriadoEm = new System.Windows.Forms.Label();
+            this.btnFechar = new System.Windows.Forms.Button();
             this.pnlFaixa.SuspendLayout();
             this.tblDetalhes.SuspendLayout();
             this.SuspendLayout();
@@ -308,7 +309,6 @@ namespace SibinacDesktop.Forms.AoVivo.FaceExpert
             // FormDetalhesCaso
             // 
             this.AcceptButton = this.btnFechar;
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(235)))));
             this.CancelButton = this.btnFechar;
@@ -318,6 +318,7 @@ namespace SibinacDesktop.Forms.AoVivo.FaceExpert
             this.Controls.Add(this.pnlFaixa);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "FormDetalhesCaso";
@@ -327,6 +328,7 @@ namespace SibinacDesktop.Forms.AoVivo.FaceExpert
             this.pnlFaixa.PerformLayout();
             this.tblDetalhes.ResumeLayout(false);
             this.ResumeLayout(false);
+
         }
 
         #endregion

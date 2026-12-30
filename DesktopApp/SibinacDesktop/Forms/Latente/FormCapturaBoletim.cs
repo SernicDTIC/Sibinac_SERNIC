@@ -10,6 +10,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 using SibinacDesktop.Controls;
+using SibinacDesktop.Forms.Main;
 using SibinacDesktop.Models;
 using SibinacDesktop.Services;
 
@@ -70,6 +71,7 @@ public partial class FormCapturaBoletim : Form
 	private readonly ScannerService _scanner = new ScannerService();
 
 	private string _fonteScannerNome;
+	private long? _boletimDigitalizadoId;
 	private EtapaFluxo _etapaAtual;
 	private string _idRegisto = "1101-00-1332-04-00-2026";
 	private string _fonteAtual = "IQS Scanner (CTRL+1)";
@@ -469,7 +471,143 @@ public partial class FormCapturaBoletim : Form
 		{
 			ImportarFicheiroNist();
 		});
+		contextMenuStrip.Items.Add(new ToolStripSeparator());
+		contextMenuStrip.Items.Add("🗄️ Carregar Boletins Digitalizados (CTRL+D)", null, (object s, EventArgs e) =>
+		{
+			CarregarBoletimDigitalizado();
+		});
 		return contextMenuStrip;
+	}
+
+	private async void CarregarBoletimDigitalizado()
+	{
+		using var popup = new FormCarregarBoletimDigitalizado(_utilizador);
+		if (popup.ShowDialog(this) != DialogResult.OK || popup.BoletimSelecionado == null)
+		{
+			return;
+		}
+
+		BoletimDigitalizado bol = popup.BoletimSelecionado;
+		_boletimDigitalizadoId = bol.Id;
+
+		using var progresso = FormProgressBar.Mostrar(
+			this,
+			"A carregar boletim para captura...",
+			"A preparar dados demográficos...",
+			indeterminado: false);
+
+		try
+		{
+			progresso.AtualizarProgresso(15, "A aplicar parâmetros e dados demográficos...");
+
+			// Atualizar parâmetros de aquisição
+			SelecionarItemCombo(cmbBoletim, bol.TipoBoletim);
+			SelecionarItemCombo(cmbImpressoes, bol.TipoImpressoes);
+			if (bol.ResolucaoPpi >= 1000) rdoResolucao1000.Checked = true;
+			else rdoResolucao500.Checked = true;
+			chkUsarAdf.Checked = bol.UsarAdf;
+			_resolucaoPpi = bol.ResolucaoPpi > 0 ? bol.ResolucaoPpi : 500;
+			_usarAdf = bol.UsarAdf;
+
+			// Carregar dados demográficos
+			if (!string.IsNullOrWhiteSpace(bol.NumeroRegisto))
+			{
+				_idRegisto = bol.NumeroRegisto.Trim();
+				txtNumeroRegisto.Text = _idRegisto;
+			}
+			SelecionarItemCombo(cmbTipoRegisto, bol.TipoRegisto);
+			SelecionarItemCombo(cmbProcurado, bol.Procurado);
+			txtNumeroProcesso.Text = bol.NumeroProcesso ?? "";
+			txtNumeroAuto.Text = bol.NumeroAuto ?? "";
+			txtNomeCompleto.Text = bol.NomeCompleto ?? "";
+			txtAlcunha.Text = bol.Alcunha ?? "";
+			txtNomePai.Text = bol.NomePai ?? "";
+			txtNomeMae.Text = bol.NomeMae ?? "";
+			txtDataNascimento.Text = bol.DataNascimento ?? "";
+			txtNumeroBi.Text = bol.NumeroBI ?? "";
+			SelecionarItemCombo(cmbNacionalidade, bol.Nacionalidade);
+			txtNaturalidade.Text = bol.Naturalidade ?? "";
+			txtProvincia.Text = bol.Provincia ?? "";
+			txtDistrito.Text = bol.Distrito ?? "";
+			txtPostoAdm.Text = bol.PostoAdministrativo ?? "";
+			txtLocalidade.Text = bol.Localidade ?? "";
+			txtResidencia.Text = bol.Residencia ?? "";
+			SelecionarItemCombo(cmbEstadoCivil, bol.EstadoCivil);
+			SelecionarItemCombo(cmbSexo, bol.Sexo);
+
+			// Marcar infrações
+			var infrs = bol.ObterListaInfracoes();
+			for (int i = 0; i < clbInfracoes.Items.Count; i++)
+			{
+				string itemTexto = clbInfracoes.Items[i]?.ToString() ?? "";
+				bool marcar = infrs.Any(x => string.Equals(x, itemTexto, StringComparison.OrdinalIgnoreCase));
+				clbInfracoes.SetItemChecked(i, marcar);
+			}
+
+			// Limpar ROIs anteriores para recalcular na nova imagem
+			_rois.Clear();
+			_zonasAmarelas.Clear();
+			_zonasDetetadasDetalhe = null;
+			_roisAjustados = false;
+			_zonasInvalidas = true;
+
+			progresso.AtualizarProgresso(45, "A descodificar imagens frente e verso...");
+			var imagens = await System.Threading.Tasks.Task.Run(() =>
+			{
+				Image frente = BoletimDigitalizado.BytesParaImagem(bol.ImagemFrente);
+				Image verso = BoletimDigitalizado.BytesParaImagem(bol.ImagemVerso);
+				return (frente, verso);
+			});
+
+			Image imgFrente = imagens.frente;
+			Image imgVerso = imagens.verso;
+
+			progresso.AtualizarProgresso(75, "A carregar imagens no ecrã de captura...");
+			if (imgVerso != null)
+			{
+				string tamVerso = $"{imgVerso.Width} x {imgVerso.Height}";
+				ConcluirAquisicaoSlot("Foto", imgVerso, tamVerso, $"{_resolucaoPpi} ppi");
+				lblItemFoto.Text = "Formulário MZ - Verso\r\nAdquirido\r\nResolução: " + _resolucaoPpi + " ppi\r\nTamanho: " + tamVerso;
+			}
+			if (imgFrente != null)
+			{
+				string tamFrente = $"{imgFrente.Width} x {imgFrente.Height}";
+				ConcluirAquisicaoSlot("FormMz", imgFrente, tamFrente, $"{_resolucaoPpi} ppi");
+			}
+			else if (imgVerso != null)
+			{
+				MostrarImagemSlot("Foto");
+			}
+
+			_fonteAtual = "Boletim Digitalizado (" + bol.NumeroRegisto + ")";
+			btnFonteScanner.Text = "🗄️ Boletim digitalizado ▾";
+			lblFonteDesc.Text = "▾ Fonte (Boletins Digitalizados)\r\nCarregado: " + bol.NumeroRegisto + ".";
+			AtualizarResumoParametros();
+			AtualizarCabecalho();
+			AtualizarContadorImagens();
+			RegistarAcaoHistorico("Carregar boletim digitalizado " + bol.NumeroRegisto);
+
+			progresso.AtualizarProgresso(100, "Boletim carregado com sucesso!");
+			await System.Threading.Tasks.Task.Delay(160);
+		}
+		finally
+		{
+			if (!progresso.IsDisposed)
+				progresso.Close();
+		}
+	}
+
+	private static void SelecionarItemCombo(ComboBox combo, string valor)
+	{
+		if (combo == null || string.IsNullOrWhiteSpace(valor)) return;
+		for (int i = 0; i < combo.Items.Count; i++)
+		{
+			if (string.Equals(combo.Items[i]?.ToString(), valor.Trim(), StringComparison.OrdinalIgnoreCase))
+			{
+				combo.SelectedIndex = i;
+				return;
+			}
+		}
 	}
 
 	private void PopularFontesScanner(ToolStripItemCollection itens)
@@ -902,9 +1040,15 @@ public partial class FormCapturaBoletim : Form
 				"Verifique se o scanner está ligado e conectado corretamente e tente novamente (F5).";
 		}
 
-		if (!string.IsNullOrWhiteSpace(detalhe))
+		bool jaFormatada =
+			detalhe.IndexOf("O que pode fazer", StringComparison.OrdinalIgnoreCase) >= 0 ||
+			detalhe.IndexOf("Por favor, verifique", StringComparison.OrdinalIgnoreCase) >= 0;
+
+		if (jaFormatada)
 		{
-			mensagem += "\r\n\r\nDetalhe técnico: " + detalhe;
+			lblControloSub.Text = statusCurto;
+			MessageBox.Show(this, detalhe, titulo, MessageBoxButtons.OK, icone);
+			return;
 		}
 
 		lblControloSub.Text = statusCurto;
@@ -2080,72 +2224,18 @@ public partial class FormCapturaBoletim : Form
 		int qtdAzuis = _rois.Count;
 		int qtdDocs = _imagensPorSlot.Count;
 
-		using Form progresso = new Form
-		{
-			Text = "A submeter boletim…",
-			FormBorderStyle = FormBorderStyle.FixedDialog,
-			ControlBox = false,
-			MaximizeBox = false,
-			MinimizeBox = false,
-			ShowInTaskbar = false,
-			StartPosition = FormStartPosition.Manual,
-			ClientSize = new Size(420, 130),
-			BackColor = Color.FromArgb(248, 250, 252)
-		};
-
-		Label lblTitulo = new Label
-		{
-			Text = "⏳ A processar submissão do boletim",
-			Font = new Font("Segoe UI", 10f, FontStyle.Bold),
-			ForeColor = Color.FromArgb(30, 41, 59),
-			Location = new Point(20, 18),
-			AutoSize = true
-		};
-
-		Label lblEtapa = new Label
-		{
-			Text = "A validar unicidade dos dados…",
-			Font = new Font("Segoe UI", 8.5f),
-			ForeColor = Color.FromArgb(71, 85, 105),
-			Location = new Point(20, 44),
-			Size = new Size(380, 18)
-		};
-
-		ProgressBar bar = new ProgressBar
-		{
-			Location = new Point(20, 72),
-			Size = new Size(380, 22),
-			Minimum = 0,
-			Maximum = 100,
-			Value = 10,
-			Style = ProgressBarStyle.Continuous
-		};
-
-		Label lblPercent = new Label
-		{
-			Text = "10%",
-			Font = new Font("Segoe UI", 8.25f, FontStyle.Bold),
-			ForeColor = Color.FromArgb(30, 64, 175),
-			Location = new Point(350, 98),
-			Size = new Size(50, 18),
-			TextAlign = ContentAlignment.MiddleRight
-		};
-
-		progresso.Controls.AddRange(new Control[] { lblTitulo, lblEtapa, bar, lblPercent });
+		using FormProgressBar progresso = FormProgressBar.Mostrar(
+			this,
+			"A submeter boletim...",
+			"A validar unicidade dos dados...",
+			indeterminado: false);
 
 		void AtualizarProgresso(int valor, string texto)
 		{
-			bar.Value = Math.Max(0, Math.Min(100, valor));
-			lblEtapa.Text = texto;
-			lblPercent.Text = valor + "%";
-			progresso.Refresh();
+			progresso.AtualizarProgresso(valor, texto);
 		}
 
-		Rectangle areaEcra = Screen.FromControl(this).WorkingArea;
-		progresso.Location = new Point(
-			areaEcra.Left + Math.Max(0, (areaEcra.Width - progresso.Width) / 2),
-			areaEcra.Top + Math.Max(0, (areaEcra.Height - progresso.Height) / 2));
-		progresso.Show(this);
+		AtualizarProgresso(10, "A validar unicidade dos dados...");
 
 		BoletimCaptura boletimCaptura = null;
 		int? operadorId = _utilizador?.Id;
@@ -2163,6 +2253,18 @@ public partial class FormCapturaBoletim : Form
 			await System.Threading.Tasks.Task.Run(() =>
 			{
 				DatabaseService.RegistarBoletim(boletimCaptura, operadorId, permitirAtualizarExistente: false);
+				if (_boletimDigitalizadoId.HasValue && _boletimDigitalizadoId.Value > 0)
+				{
+					try
+					{
+						DatabaseService.MarcarBoletimDigitalizadoComoCapturado(_boletimDigitalizadoId.Value);
+					}
+					catch
+					{
+						// Não impede a conclusão da captura se a atualização de estado falhar
+					}
+					_boletimDigitalizadoId = null;
+				}
 			});
 
 			AtualizarProgresso(95, "A encaminhar para fila de perícia…");

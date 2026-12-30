@@ -46,15 +46,15 @@ public partial class MenuLateralForm : Form
         },
         ["Latente"] = new List<ModuloSistema>
         {
-            new ModuloSistema("LAT-AQUIS-BOL", "Aquisição de Boletim", "Aquisição e registo de boletim de latentes.", "\ue896"),
             new ModuloSistema("LAT-PAG-PRIN", "Página Principal", "Acesso à página principal de latentes.", "\ue80f"),
-            new ModuloSistema("LAT-MAN-DADOS", "Manutenção de Dados", "Manutenção de dados de impressões latentes.", "\ue90f"),
-            new ModuloSistema("LAT-COMP-REG", "Comparar Registo", "Comparação de registos biométricos/latentes.", "\ue8c8")
+            new ModuloSistema("LAT-AQUIS-BOL", "Aquisição de Boletim", "Aquisição e registo de boletim de latentes.", "\ue896"),
+            new ModuloSistema("LAT-COMP-REG", "Comparar Registo", "Comparação de registos biométricos/latentes.", "\ue8c8"),
+            new ModuloSistema("LAT-MAN-DADOS", "Manutenção de Dados", "Manutenção de dados de impressões latentes.", "\ue90f")
         },
         ["Pessoa"] = new List<ModuloSistema>
         {
-            new ModuloSistema("PES-PER-LAT", "Perito Latentes", "Módulo de análise de perito em latentes.", "\ue77b"),
             new ModuloSistema("PES-PAG-PRIN", "Página Principal", "Acesso à página principal de pessoa.", "\ue80f"),
+            new ModuloSistema("PES-PER-LAT", "Perito Latentes", "Módulo de análise de perito em latentes.", "\ue77b"),
             new ModuloSistema("PES-COMP-REG", "Comparar Registo", "Comparação de registos de pessoa.", "\ue8c8")
         },
         ["Ao Vivo"] = new List<ModuloSistema>
@@ -423,6 +423,7 @@ public partial class MenuLateralForm : Form
             _splashModulo = null;
         };
         _splashModulo.Show(this);
+        _splashModulo.BringToFront();
     }
 
     private void MarcarOpcaoAtiva(string codigo)
@@ -461,10 +462,7 @@ public partial class MenuLateralForm : Form
 
     private void ConfirmarSaida()
     {
-        if (ConfirmacaoFecho.Perguntar(
-            this,
-            "Terminar sessão",
-            "Deseja terminar a sessão e fechar o SIBINAC?") != DialogResult.Yes)
+        if (ConfirmacaoFecho.PerguntarSaidaSistema(this) != DialogResult.Yes)
             return;
         try
         {

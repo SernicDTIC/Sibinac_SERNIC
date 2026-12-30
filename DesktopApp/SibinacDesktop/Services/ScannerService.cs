@@ -100,15 +100,12 @@ namespace SibinacDesktop.Services
                 {
                     Finalizar(new ResultadoDigitalizacao
                     {
-                        Erro = "Não foi possível iniciar a digitalização com o scanner" +
-                               NomeFonteAmigavel(nomeFonte) +
-                               ". Verifique se o scanner está ligado, livre (feche o Epson Scan " +
-                               "ou outra aplicação que o esteja a utilizar) e com drivers instalados."
+                        Erro = FormatarMensagemErroAmigavel(nomeFonte, null)
                     });
                     return;
                 }
 
-                NotificarEstado("Scanner ativo. Conclua a digitalização no equipamento.");
+                NotificarEstado("Scanner pronto. Coloque o documento e aguarde a digitalização.");
             }
             catch (Exception ex)
             {
@@ -118,7 +115,7 @@ namespace SibinacDesktop.Services
                 {
                     if (IniciarAquisicaoWia(ResolverNomeFonte(nomeFonte)))
                     {
-                        NotificarEstado("A digitalizar em modo silencioso (WIA)...");
+                        NotificarEstado("A digitalizar através do scanner do sistema...");
                         return;
                     }
                 }
@@ -126,17 +123,72 @@ namespace SibinacDesktop.Services
 
                 Finalizar(new ResultadoDigitalizacao
                 {
-                    Erro = "Ocorreu um erro ao iniciar a digitalização com o scanner" +
-                           NomeFonteAmigavel(nomeFonte) + ". " +
-                           "Verifique a ligação do equipamento e tente novamente. " +
-                           "Detalhe técnico: " + ex.Message
+                    Erro = FormatarMensagemErroAmigavel(nomeFonte, ex.Message)
                 });
             }
         }
 
+        public static string FormatarMensagemErroAmigavel(string nomeFonte, string erroTecnico)
+        {
+            string fonte = NomeFonteAmigavel(nomeFonte);
+            string lower = (erroTecnico ?? "").ToLowerInvariant();
+
+            if (lower.Contains("nenhum scanner") ||
+                lower.Contains("nenhuma fonte") ||
+                lower.Contains("not found") ||
+                lower.Contains("não encontrado") ||
+                lower.Contains("nao encontrado") ||
+                lower.Contains("no scanner") ||
+                lower.Contains("offline") ||
+                lower.Contains("desconect"))
+            {
+                return $"Não foi possível detetar o scanner{fonte}.\r\n\r\n" +
+                       "O que pode fazer:\r\n" +
+                       "  • Confirme se o scanner está ligado à corrente elétrica;\r\n" +
+                       "  • Verifique se o cabo USB ou de rede está bem ligado ao computador;\r\n" +
+                       "  • Certifique-se de que o controlador (driver) do scanner está instalado.\r\n\r\n" +
+                       "Se preferir, pode importar a imagem do boletim já digitalizado.";
+            }
+
+            if (lower.Contains("ocupado") ||
+                lower.Contains("busy") ||
+                lower.Contains("em uso") ||
+                lower.Contains("in use") ||
+                lower.Contains("já aberto") ||
+                lower.Contains("already open"))
+            {
+                return $"O scanner{fonte} está ocupado neste momento.\r\n\r\n" +
+                       "O que pode fazer:\r\n" +
+                       "  • Feche outros programas que possam estar a usar o scanner (como o Epson Scan);\r\n" +
+                       "  • Aguarde alguns segundos e tente novamente.";
+            }
+
+            if (lower.Contains("no paper") ||
+                lower.Contains("alimentador vazio") ||
+                lower.Contains("nenhuma página") ||
+                lower.Contains("não devolveu nenhuma imagem"))
+            {
+                return $"O scanner{fonte} não detetou nenhum documento.\r\n\r\n" +
+                       "Verifique se o boletim está bem posicionado no vidro ou no alimentador (ADF) e tente novamente.";
+            }
+
+            if (lower.Contains("timeout") || lower.Contains("tempo limite"))
+            {
+                return $"O scanner{fonte} demorou demasiado tempo a responder.\r\n\r\n" +
+                       "Verifique se o equipamento está pronto (sem luzes de erro), desligue e volte a ligar o cabo se necessário, e tente novamente.";
+            }
+
+            return $"Não foi possível estabelecer ligação com o scanner{fonte}.\r\n\r\n" +
+                   "Por favor, verifique:\r\n" +
+                   "  • Se o scanner está ligado e conectado ao computador;\r\n" +
+                   "  • Se não existe outro programa a utilizar o scanner (ex.: Epson Scan);\r\n" +
+                   "  • Se os cabos estão bem encaixados.\r\n\r\n" +
+                   "Se o problema continuar, reinicie o scanner ou importe a imagem diretamente.";
+        }
+
         private static string NomeFonteAmigavel(string nomeFonte)
         {
-            return string.IsNullOrWhiteSpace(nomeFonte) ? " selecionado" : " '" + nomeFonte + "'";
+            return string.IsNullOrWhiteSpace(nomeFonte) ? "" : " «" + nomeFonte.Trim() + "»";
         }
 
         private string ResolverNomeFonte(string nomeFonte)
@@ -568,11 +620,7 @@ namespace SibinacDesktop.Services
             if (transferencia == null)
             {
                 throw new InvalidOperationException(
-                    "O scanner '" + nomeEncontrado + "' não conseguiu transferir a imagem. " +
-                    "Verifique se tem papel colocado na mesa de digitalização (flatbed), " +
-                    "se o scanner está livre (feche o Epson Scan ou outras aplicações que o " +
-                    "possam estar a utilizar) e tente novamente." +
-                    (ultimoErro != null ? " Detalhe técnico: " + ultimoErro.Message : ""), ultimoErro);
+                    FormatarMensagemErroAmigavel(nomeEncontrado, ultimoErro?.Message));
             }
 
             string caminho = ExtrairCaminhoTransferencia(transferencia) ?? arquivo;

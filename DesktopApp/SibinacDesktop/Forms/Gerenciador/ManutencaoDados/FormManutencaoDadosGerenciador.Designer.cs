@@ -266,6 +266,7 @@ namespace SibinacDesktop.Forms.Gerenciador.ManutencaoDados
             this.dgvTabelas.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvTabelas.Location = new System.Drawing.Point(10, 10);
             this.dgvTabelas.Name = "dgvTabelas";
+            this.dgvTabelas.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
             this.dgvTabelas.Size = new System.Drawing.Size(1022, 502);
             this.dgvTabelas.TabIndex = 0;
             // 

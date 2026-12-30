@@ -166,7 +166,44 @@ public partial class SplashScreenModulo : Form
 			form.MinimumSize = new Size(Math.Min(720, _areaModulo.Width), Math.Min(480, _areaModulo.Height));
 			form.MaximumSize = _areaModulo.Size;
 			ConfirmacaoFecho.Registar(form);
+			form.FormClosed += (object s, FormClosedEventArgs e) =>
+			{
+				if (e.CloseReason == CloseReason.ApplicationExitCall ||
+				    e.CloseReason == CloseReason.WindowsShutDown ||
+				    e.CloseReason == CloseReason.FormOwnerClosing)
+				{
+					return;
+				}
+
+				MenuLateralForm menu = null;
+				foreach (Form aberto in Application.OpenForms)
+				{
+					if (aberto is MenuLateralForm m && !m.IsDisposed)
+					{
+						menu = m;
+						continue;
+					}
+					if (aberto == form || aberto.IsDisposed || !aberto.Visible)
+					{
+						continue;
+					}
+					if (aberto is FormBemVindo || aberto is FormProgressBar)
+					{
+						continue;
+					}
+					// Ainda existe outro formulário de módulo/splash aberto
+					return;
+				}
+
+				if (menu != null && !menu.IsDisposed && menu.Visible)
+				{
+					FormBemVindo.Exibir(menu, _utilizador);
+				}
+			};
 			form.Show();
+			form.BringToFront();
+			form.Activate();
+			FormBemVindo.FecharTodos();
 			FecharSemConfirmacao();
 		}
 		catch

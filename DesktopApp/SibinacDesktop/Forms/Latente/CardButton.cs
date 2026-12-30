@@ -3,26 +3,33 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
+using SibinacDesktop.Controls;
 
 namespace SibinacDesktop.Forms.Latente;
 
 internal class CardButton : Button
 {
-	private static readonly Color CorBordaNormal = Color.FromArgb(203, 213, 225);
+	private static readonly Color CorBordaNormal = Paleta.Borda;
 
-	private static readonly Color CorBordaSelecionada = Color.FromArgb(2, 132, 199);
+	private static readonly Color CorBordaHover = Paleta.Dourado;
 
-	private static readonly Color CorFundoNormal = Color.White;
+	private static readonly Color CorBordaSelecionada = Paleta.Vermelho;
 
-	private static readonly Color CorFundoHover = Color.FromArgb(255, 255, 255);
+	private static readonly Color CorFundoNormal = Paleta.Cartao;
 
-	private static readonly Color CorFundoSelecionado = Color.FromArgb(223, 239, 249);
+	private static readonly Color CorFundoHover = Color.FromArgb(255, 251, 244);
 
-	private static readonly Color CorIcone = Color.FromArgb(29, 91, 140);
+	private static readonly Color CorFundoSelecionado = Color.FromArgb(255, 243, 228);
 
-	private static readonly Color CorTextoTitulo = Color.FromArgb(30, 41, 59);
+	private static readonly Color CorIconeNormal = Paleta.CastanhoPetroleo;
 
-	private static readonly Color CorTextoDescricao = Color.FromArgb(100, 116, 139);
+	private static readonly Color CorIconeSelecionado = Paleta.Vermelho;
+
+	private static readonly Color CorTextoTitulo = Paleta.CastanhoNoite;
+
+	private static readonly Color CorTextoTituloSelecionado = Paleta.VermelhoEscuro;
+
+	private static readonly Color CorTextoDescricao = Paleta.TextoSuave;
 
 	private bool _selecionado;
 
@@ -71,77 +78,123 @@ internal class CardButton : Button
 
 	protected override void OnPaint(PaintEventArgs e)
 	{
-		Graphics graphics = e.Graphics;
-		graphics.SmoothingMode = SmoothingMode.AntiAlias;
-		graphics.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-		Rectangle bounds = new Rectangle(0, 0, Width - 1, Height - 1);
-		int radius = 12;
-		Color color;
-		if (_selecionado)
+		Graphics g = e.Graphics;
+		g.SmoothingMode = SmoothingMode.AntiAlias;
+		g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+
+		// Sombra suave inferior
+		Rectangle shadowRect = new Rectangle(2, 4, Width - 5, Height - 6);
+		using (GraphicsPath shadowPath = RoundedRect(shadowRect, 14))
+		using (SolidBrush shadowBrush = new SolidBrush(Color.FromArgb(_selecionado ? 34 : (_hover ? 26 : 16), 40, 25, 18)))
 		{
-			color = CorFundoSelecionado;
+			g.FillPath(shadowBrush, shadowPath);
 		}
-		else
-		{
-			color = (_hover ? CorFundoHover : CorFundoNormal);
-		}
+
+		Rectangle bounds = new Rectangle(1, 1, Width - 4, Height - 6);
+		int radius = 14;
+		Color corFundo = _selecionado ? CorFundoSelecionado : (_hover ? CorFundoHover : CorFundoNormal);
+		Color corBorda = _selecionado ? CorBordaSelecionada : (_hover ? CorBordaHover : CorBordaNormal);
+
 		using (GraphicsPath path = RoundedRect(bounds, radius))
 		{
-			using SolidBrush brush = new SolidBrush(color);
-			graphics.FillPath(brush, path);
-		}
-		using (GraphicsPath path2 = RoundedRect(bounds, radius))
-		{
-			using Pen pen = new Pen(_selecionado ? CorBordaSelecionada : CorBordaNormal, _selecionado ? 2.5f : 1.5f);
-			graphics.DrawPath(pen, path2);
-		}
-		int num = Math.Min(64, Height / 3);
-		Rectangle rectangle = new Rectangle((Width - num) / 2, 26, num, num);
-		using (GraphicsPath path3 = RoundedRect(rectangle, 12))
-		{
-			using SolidBrush brush2 = new SolidBrush(CorIcone);
-			graphics.FillPath(brush2, path3);
-		}
-		string s = (string.IsNullOrWhiteSpace(Simbolo) ? "◆" : Simbolo.Trim());
-		using (Font font = new Font("Segoe MDL2 Assets", (float)num * 0.42f))
-		{
-			using SolidBrush brush3 = new SolidBrush(Color.White);
-			using StringFormat format = new StringFormat
+			using SolidBrush brush = new SolidBrush(corFundo);
+			g.FillPath(brush, path);
+
+			// Barra superior institucional (Vermelho -> Dourado quando selecionado)
+			g.SetClip(path);
+			if (_selecionado)
 			{
-				Alignment = StringAlignment.Center,
-				LineAlignment = StringAlignment.Center
-			};
-			graphics.DrawString(s, font, brush3, rectangle, format);
-		}
-		float num2 = rectangle.Bottom + 16;
-		using (Font font2 = new Font("Segoe UI Semibold", 14f, FontStyle.Bold))
-		{
-			using SolidBrush brush4 = new SolidBrush(CorTextoTitulo);
-			using StringFormat format2 = new StringFormat
+				using var grad = new LinearGradientBrush(
+					new Rectangle(bounds.X, bounds.Y, bounds.Width, 6),
+					Paleta.Vermelho,
+					Paleta.Dourado,
+					LinearGradientMode.Horizontal);
+				g.FillRectangle(grad, bounds.X, bounds.Y, bounds.Width, 6);
+			}
+			else if (_hover)
 			{
-				Alignment = StringAlignment.Center
-			};
-			graphics.DrawString(Titulo ?? "", font2, brush4, new RectangleF(8f, num2, Width - 16, 24f), format2);
+				using var bTop = new SolidBrush(Paleta.Dourado);
+				g.FillRectangle(bTop, bounds.X, bounds.Y, bounds.Width, 4);
+			}
+			g.ResetClip();
+
+			using Pen pen = new Pen(corBorda, _selecionado ? 2.4f : (_hover ? 1.8f : 1.2f));
+			g.DrawPath(pen, path);
 		}
-		using Font font3 = new Font("Segoe UI", 9f);
-		using SolidBrush brush5 = new SolidBrush(CorTextoDescricao);
-		using StringFormat format3 = new StringFormat
+
+		// Badge de seleção (✓) no canto superior direito
+		if (_selecionado)
 		{
-			Alignment = StringAlignment.Center,
-			LineAlignment = StringAlignment.Near
-		};
-		graphics.DrawString(Descricao ?? "", font3, brush5, new RectangleF(16f, num2 + 28f, Width - 32, (float)Height - num2 - 40f), format3);
+			int badgeSize = 24;
+			Rectangle rBadge = new Rectangle(bounds.Right - badgeSize - 12, bounds.Top + 14, badgeSize, badgeSize);
+			using var bBadge = new SolidBrush(Paleta.Vermelho);
+			g.FillEllipse(bBadge, rBadge);
+			using var sfCheck = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+			using var fCheck = new Font("Segoe UI", 10f, FontStyle.Bold);
+			using var bWhite = new SolidBrush(Color.White);
+			g.DrawString("✓", fCheck, bWhite, rBadge, sfCheck);
+		}
+
+		// Ícone centralizado com identidade SERNIC
+		int iconSize = 62;
+		Rectangle rectIcon = new Rectangle((bounds.Width - iconSize) / 2 + bounds.X, bounds.Y + 34, iconSize, iconSize);
+		using (GraphicsPath pathIcon = RoundedRect(rectIcon, 16))
+		using (SolidBrush brushIcon = new SolidBrush(_selecionado ? CorIconeSelecionado : CorIconeNormal))
+		{
+			g.FillPath(brushIcon, pathIcon);
+		}
+
+		if (!_selecionado)
+		{
+			using GraphicsPath pathIconBorder = RoundedRect(rectIcon, 16);
+			using Pen penIcon = new Pen(Paleta.Dourado, 1.4f);
+			g.DrawPath(penIcon, pathIconBorder);
+		}
+
+		string s = string.IsNullOrWhiteSpace(Simbolo) ? "◆" : Simbolo.Trim();
+		using (Font fontIcon = new Font("Segoe MDL2 Assets", iconSize * 0.42f))
+		using (SolidBrush brushGlyph = new SolidBrush(_selecionado ? Color.White : Paleta.Dourado))
+		using (StringFormat sfIcon = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+		{
+			g.DrawString(s, fontIcon, brushGlyph, rectIcon, sfIcon);
+		}
+
+		// Título
+		float yTitulo = rectIcon.Bottom + 18;
+		using (Font fontTitulo = new Font("Segoe UI Semibold", 12.2f, FontStyle.Bold))
+		using (SolidBrush brushTitulo = new SolidBrush(_selecionado ? CorTextoTituloSelecionado : CorTextoTitulo))
+		using (StringFormat sfTitulo = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Near })
+		{
+			g.DrawString(Titulo ?? "", fontTitulo, brushTitulo, new RectangleF(bounds.X + 12, yTitulo, bounds.Width - 24, 34f), sfTitulo);
+		}
+
+		// Linha separadora discreta
+		int lineY = (int)(yTitulo + 34);
+		int lineW = _selecionado ? 54 : 34;
+		int lineX = bounds.X + (bounds.Width - lineW) / 2;
+		using (var penLine = new Pen(_selecionado ? Paleta.Vermelho : Paleta.Dourado, 2f))
+		{
+			g.DrawLine(penLine, lineX, lineY, lineX + lineW, lineY);
+		}
+
+		// Descrição
+		using (Font fontDesc = new Font("Segoe UI", 8.8f))
+		using (SolidBrush brushDesc = new SolidBrush(CorTextoDescricao))
+		using (StringFormat sfDesc = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Near })
+		{
+			g.DrawString(Descricao ?? "", fontDesc, brushDesc, new RectangleF(bounds.X + 18, lineY + 12, bounds.Width - 36, bounds.Bottom - lineY - 24), sfDesc);
+		}
 	}
 
 	private static GraphicsPath RoundedRect(Rectangle bounds, int radius)
 	{
-		GraphicsPath graphicsPath = new GraphicsPath();
-		int num = radius * 2;
-		graphicsPath.AddArc(bounds.X, bounds.Y, num, num, 180f, 90f);
-		graphicsPath.AddArc(bounds.Right - num, bounds.Y, num, num, 270f, 90f);
-		graphicsPath.AddArc(bounds.Right - num, bounds.Bottom - num, num, num, 0f, 90f);
-		graphicsPath.AddArc(bounds.X, bounds.Bottom - num, num, num, 90f, 90f);
-		graphicsPath.CloseFigure();
-		return graphicsPath;
+		GraphicsPath path = new GraphicsPath();
+		int d = radius * 2;
+		path.AddArc(bounds.X, bounds.Y, d, d, 180f, 90f);
+		path.AddArc(bounds.Right - d, bounds.Y, d, d, 270f, 90f);
+		path.AddArc(bounds.Right - d, bounds.Bottom - d, d, d, 0f, 90f);
+		path.AddArc(bounds.X, bounds.Bottom - d, d, d, 90f, 90f);
+		path.CloseFigure();
+		return path;
 	}
 }

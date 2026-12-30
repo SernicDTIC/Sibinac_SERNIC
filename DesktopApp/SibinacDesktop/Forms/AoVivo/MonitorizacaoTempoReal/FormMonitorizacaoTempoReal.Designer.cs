@@ -28,13 +28,19 @@ namespace SibinacDesktop.Forms.AoVivo.MonitorizacaoTempoReal
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && components != null) components.Dispose();
+            if (disposing && components != null)
+            {
+                components.Dispose();
+            }
             base.Dispose(disposing);
         }
+
+        #region Windows Form Designer generated code
 
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormMonitorizacaoTempoReal));
             this.pnlTopo = new System.Windows.Forms.Panel();
             this.lblIcone = new System.Windows.Forms.Label();
             this.lblTitulo = new System.Windows.Forms.Label();
@@ -65,99 +71,273 @@ namespace SibinacDesktop.Forms.AoVivo.MonitorizacaoTempoReal
             this.pnlErros.SuspendLayout();
             this.grpLog.SuspendLayout();
             this.SuspendLayout();
-
-            this.pnlTopo.BackColor = System.Drawing.Color.FromArgb(40, 25, 18);
-            this.pnlTopo.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlTopo.Height = 76;
+            // 
+            // pnlTopo
+            // 
+            this.pnlTopo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
             this.pnlTopo.Controls.Add(this.lblIcone);
             this.pnlTopo.Controls.Add(this.lblTitulo);
             this.pnlTopo.Controls.Add(this.lblSubtitulo);
             this.pnlTopo.Controls.Add(this.btnPausar);
             this.pnlTopo.Controls.Add(this.btnSincronizar);
-
+            this.pnlTopo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlTopo.Location = new System.Drawing.Point(0, 0);
+            this.pnlTopo.Name = "pnlTopo";
+            this.pnlTopo.Size = new System.Drawing.Size(1050, 76);
+            this.pnlTopo.TabIndex = 0;
+            // 
+            // lblIcone
+            // 
             this.lblIcone.Font = new System.Drawing.Font("Segoe MDL2 Assets", 24F);
-            this.lblIcone.ForeColor = System.Drawing.Color.FromArgb(233, 172, 0);
+            this.lblIcone.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(233)))), ((int)(((byte)(172)))), ((int)(((byte)(0)))));
             this.lblIcone.Location = new System.Drawing.Point(18, 18);
+            this.lblIcone.Name = "lblIcone";
             this.lblIcone.Size = new System.Drawing.Size(44, 40);
-            this.lblIcone.Text = "\uE9D9";
+            this.lblIcone.TabIndex = 0;
+            this.lblIcone.Text = "";
             this.lblIcone.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-
+            // 
+            // lblTitulo
+            // 
             this.lblTitulo.AutoSize = true;
             this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
             this.lblTitulo.ForeColor = System.Drawing.Color.White;
             this.lblTitulo.Location = new System.Drawing.Point(68, 14);
+            this.lblTitulo.Name = "lblTitulo";
+            this.lblTitulo.Size = new System.Drawing.Size(439, 30);
+            this.lblTitulo.TabIndex = 1;
             this.lblTitulo.Text = "Ao Vivo — Monitorização em Tempo Real";
-
+            // 
+            // lblSubtitulo
+            // 
             this.lblSubtitulo.AutoSize = true;
             this.lblSubtitulo.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(233, 172, 0);
+            this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(233)))), ((int)(((byte)(172)))), ((int)(((byte)(0)))));
             this.lblSubtitulo.Location = new System.Drawing.Point(70, 44);
-            this.lblSubtitulo.Text = "Telemetria de PostgreSQL, latência de rede, fila offline e eventos da estação (ciclo 5s)";
-
-            this.btnSincronizar.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            this.btnSincronizar.BackColor = System.Drawing.Color.FromArgb(5, 150, 105);
-            this.btnSincronizar.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnSincronizar.FlatAppearance.BorderSize = 0;
-            this.btnSincronizar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSincronizar.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold);
-            this.btnSincronizar.ForeColor = System.Drawing.Color.White;
-            this.btnSincronizar.Location = new System.Drawing.Point(740, 22);
-            this.btnSincronizar.Size = new System.Drawing.Size(155, 34);
-            this.btnSincronizar.Text = "↻  Sincronizar Agora";
-            this.btnSincronizar.UseVisualStyleBackColor = false;
-            this.btnSincronizar.Click += new System.EventHandler(this.btnSincronizar_Click);
-
-            this.btnPausar.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            this.btnPausar.BackColor = System.Drawing.Color.FromArgb(236, 61, 13);
+            this.lblSubtitulo.Name = "lblSubtitulo";
+            this.lblSubtitulo.Size = new System.Drawing.Size(507, 17);
+            this.lblSubtitulo.TabIndex = 2;
+            this.lblSubtitulo.Text = "Telemetria de PostgreSQL, latência de rede, fila offline e eventos da estação (ci" +
+    "clo 5s)";
+            // 
+            // btnPausar
+            // 
+            this.btnPausar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnPausar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(61)))), ((int)(((byte)(13)))));
             this.btnPausar.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnPausar.FlatAppearance.BorderSize = 0;
             this.btnPausar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnPausar.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold);
             this.btnPausar.ForeColor = System.Drawing.Color.White;
             this.btnPausar.Location = new System.Drawing.Point(905, 22);
+            this.btnPausar.Name = "btnPausar";
             this.btnPausar.Size = new System.Drawing.Size(125, 34);
+            this.btnPausar.TabIndex = 4;
             this.btnPausar.Text = "⏸  Pausar";
             this.btnPausar.UseVisualStyleBackColor = false;
             this.btnPausar.Click += new System.EventHandler(this.btnPausar_Click);
-
-            this.flpKpis.Dock = System.Windows.Forms.DockStyle.Top;
-            this.flpKpis.Height = 118;
-            this.flpKpis.Padding = new System.Windows.Forms.Padding(18, 16, 18, 8);
+            // 
+            // btnSincronizar
+            // 
+            this.btnSincronizar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnSincronizar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.btnSincronizar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnSincronizar.FlatAppearance.BorderSize = 0;
+            this.btnSincronizar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSincronizar.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold);
+            this.btnSincronizar.ForeColor = System.Drawing.Color.White;
+            this.btnSincronizar.Location = new System.Drawing.Point(740, 22);
+            this.btnSincronizar.Name = "btnSincronizar";
+            this.btnSincronizar.Size = new System.Drawing.Size(155, 34);
+            this.btnSincronizar.TabIndex = 3;
+            this.btnSincronizar.Text = "↻  Sincronizar Agora";
+            this.btnSincronizar.UseVisualStyleBackColor = false;
+            this.btnSincronizar.Click += new System.EventHandler(this.btnSincronizar_Click);
+            // 
+            // flpKpis
+            // 
             this.flpKpis.Controls.Add(this.pnlEstadoDb);
             this.flpKpis.Controls.Add(this.pnlLatencia);
             this.flpKpis.Controls.Add(this.pnlFila);
             this.flpKpis.Controls.Add(this.pnlErros);
-
-            ConfigurarCardKpi(this.pnlEstadoDb, this.lblEstadoDbTitulo, this.lblEstadoDbValor, "POSTGRESQL CENTRAL", "—", System.Drawing.Color.FromArgb(5, 150, 105));
-            ConfigurarCardKpi(this.pnlLatencia, this.lblLatenciaTitulo, this.lblLatenciaValor, "LATÊNCIA DE RESPOSTA", "— ms", System.Drawing.Color.FromArgb(40, 25, 18));
-            ConfigurarCardKpi(this.pnlFila, this.lblFilaTitulo, this.lblFilaValor, "ITENS NA FILA OFFLINE", "0", System.Drawing.Color.FromArgb(217, 119, 6));
-            ConfigurarCardKpi(this.pnlErros, this.lblErrosTitulo, this.lblErrosValor, "CONFLITOS / ERROS", "0", System.Drawing.Color.FromArgb(200, 60, 60));
-
+            this.flpKpis.Dock = System.Windows.Forms.DockStyle.Top;
+            this.flpKpis.Location = new System.Drawing.Point(0, 76);
+            this.flpKpis.Name = "flpKpis";
+            this.flpKpis.Padding = new System.Windows.Forms.Padding(18, 16, 18, 8);
+            this.flpKpis.Size = new System.Drawing.Size(1050, 118);
+            this.flpKpis.TabIndex = 1;
+            // 
+            // pnlEstadoDb
+            // 
+            this.pnlEstadoDb.BackColor = System.Drawing.Color.White;
+            this.pnlEstadoDb.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlEstadoDb.Controls.Add(this.lblEstadoDbTitulo);
+            this.pnlEstadoDb.Controls.Add(this.lblEstadoDbValor);
+            this.pnlEstadoDb.Location = new System.Drawing.Point(18, 16);
+            this.pnlEstadoDb.Margin = new System.Windows.Forms.Padding(0, 0, 14, 0);
+            this.pnlEstadoDb.Name = "pnlEstadoDb";
+            this.pnlEstadoDb.Size = new System.Drawing.Size(235, 86);
+            this.pnlEstadoDb.TabIndex = 0;
+            // 
+            // lblEstadoDbTitulo
+            // 
+            this.lblEstadoDbTitulo.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold);
+            this.lblEstadoDbTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.lblEstadoDbTitulo.Location = new System.Drawing.Point(14, 12);
+            this.lblEstadoDbTitulo.Name = "lblEstadoDbTitulo";
+            this.lblEstadoDbTitulo.Size = new System.Drawing.Size(208, 18);
+            this.lblEstadoDbTitulo.TabIndex = 0;
+            this.lblEstadoDbTitulo.Text = "POSTGRESQL CENTRAL";
+            // 
+            // lblEstadoDbValor
+            // 
+            this.lblEstadoDbValor.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
+            this.lblEstadoDbValor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.lblEstadoDbValor.Location = new System.Drawing.Point(12, 34);
+            this.lblEstadoDbValor.Name = "lblEstadoDbValor";
+            this.lblEstadoDbValor.Size = new System.Drawing.Size(210, 40);
+            this.lblEstadoDbValor.TabIndex = 1;
+            this.lblEstadoDbValor.Text = "—";
+            // 
+            // pnlLatencia
+            // 
+            this.pnlLatencia.BackColor = System.Drawing.Color.White;
+            this.pnlLatencia.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlLatencia.Controls.Add(this.lblLatenciaTitulo);
+            this.pnlLatencia.Controls.Add(this.lblLatenciaValor);
+            this.pnlLatencia.Location = new System.Drawing.Point(267, 16);
+            this.pnlLatencia.Margin = new System.Windows.Forms.Padding(0, 0, 14, 0);
+            this.pnlLatencia.Name = "pnlLatencia";
+            this.pnlLatencia.Size = new System.Drawing.Size(235, 86);
+            this.pnlLatencia.TabIndex = 1;
+            // 
+            // lblLatenciaTitulo
+            // 
+            this.lblLatenciaTitulo.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold);
+            this.lblLatenciaTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.lblLatenciaTitulo.Location = new System.Drawing.Point(14, 12);
+            this.lblLatenciaTitulo.Name = "lblLatenciaTitulo";
+            this.lblLatenciaTitulo.Size = new System.Drawing.Size(208, 18);
+            this.lblLatenciaTitulo.TabIndex = 0;
+            this.lblLatenciaTitulo.Text = "LATÊNCIA DE RESPOSTA";
+            // 
+            // lblLatenciaValor
+            // 
+            this.lblLatenciaValor.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
+            this.lblLatenciaValor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.lblLatenciaValor.Location = new System.Drawing.Point(12, 34);
+            this.lblLatenciaValor.Name = "lblLatenciaValor";
+            this.lblLatenciaValor.Size = new System.Drawing.Size(210, 40);
+            this.lblLatenciaValor.TabIndex = 1;
+            this.lblLatenciaValor.Text = "— ms";
+            // 
+            // pnlFila
+            // 
+            this.pnlFila.BackColor = System.Drawing.Color.White;
+            this.pnlFila.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlFila.Controls.Add(this.lblFilaTitulo);
+            this.pnlFila.Controls.Add(this.lblFilaValor);
+            this.pnlFila.Location = new System.Drawing.Point(516, 16);
+            this.pnlFila.Margin = new System.Windows.Forms.Padding(0, 0, 14, 0);
+            this.pnlFila.Name = "pnlFila";
+            this.pnlFila.Size = new System.Drawing.Size(235, 86);
+            this.pnlFila.TabIndex = 2;
+            // 
+            // lblFilaTitulo
+            // 
+            this.lblFilaTitulo.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold);
+            this.lblFilaTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.lblFilaTitulo.Location = new System.Drawing.Point(14, 12);
+            this.lblFilaTitulo.Name = "lblFilaTitulo";
+            this.lblFilaTitulo.Size = new System.Drawing.Size(208, 18);
+            this.lblFilaTitulo.TabIndex = 0;
+            this.lblFilaTitulo.Text = "ITENS NA FILA OFFLINE";
+            // 
+            // lblFilaValor
+            // 
+            this.lblFilaValor.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
+            this.lblFilaValor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(217)))), ((int)(((byte)(119)))), ((int)(((byte)(6)))));
+            this.lblFilaValor.Location = new System.Drawing.Point(12, 34);
+            this.lblFilaValor.Name = "lblFilaValor";
+            this.lblFilaValor.Size = new System.Drawing.Size(210, 40);
+            this.lblFilaValor.TabIndex = 1;
+            this.lblFilaValor.Text = "0";
+            // 
+            // pnlErros
+            // 
+            this.pnlErros.BackColor = System.Drawing.Color.White;
+            this.pnlErros.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlErros.Controls.Add(this.lblErrosTitulo);
+            this.pnlErros.Controls.Add(this.lblErrosValor);
+            this.pnlErros.Location = new System.Drawing.Point(765, 16);
+            this.pnlErros.Margin = new System.Windows.Forms.Padding(0, 0, 14, 0);
+            this.pnlErros.Name = "pnlErros";
+            this.pnlErros.Size = new System.Drawing.Size(235, 86);
+            this.pnlErros.TabIndex = 3;
+            // 
+            // lblErrosTitulo
+            // 
+            this.lblErrosTitulo.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold);
+            this.lblErrosTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(90)))), ((int)(((byte)(70)))));
+            this.lblErrosTitulo.Location = new System.Drawing.Point(14, 12);
+            this.lblErrosTitulo.Name = "lblErrosTitulo";
+            this.lblErrosTitulo.Size = new System.Drawing.Size(208, 18);
+            this.lblErrosTitulo.TabIndex = 0;
+            this.lblErrosTitulo.Text = "CONFLITOS / ERROS";
+            // 
+            // lblErrosValor
+            // 
+            this.lblErrosValor.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
+            this.lblErrosValor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
+            this.lblErrosValor.Location = new System.Drawing.Point(12, 34);
+            this.lblErrosValor.Name = "lblErrosValor";
+            this.lblErrosValor.Size = new System.Drawing.Size(210, 40);
+            this.lblErrosValor.TabIndex = 1;
+            this.lblErrosValor.Text = "0";
+            // 
+            // grpLog
+            // 
+            this.grpLog.Controls.Add(this.lstEventos);
             this.grpLog.Dock = System.Windows.Forms.DockStyle.Fill;
             this.grpLog.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
-            this.grpLog.ForeColor = System.Drawing.Color.FromArgb(40, 25, 18);
+            this.grpLog.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(25)))), ((int)(((byte)(18)))));
+            this.grpLog.Location = new System.Drawing.Point(0, 194);
+            this.grpLog.Name = "grpLog";
             this.grpLog.Padding = new System.Windows.Forms.Padding(12);
+            this.grpLog.Size = new System.Drawing.Size(1050, 456);
+            this.grpLog.TabIndex = 2;
+            this.grpLog.TabStop = false;
             this.grpLog.Text = "Eventos de Monitorização em Tempo Real";
-            this.grpLog.Controls.Add(this.lstEventos);
-
-            this.lstEventos.BackColor = System.Drawing.Color.FromArgb(24, 15, 11);
+            // 
+            // lstEventos
+            // 
+            this.lstEventos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(15)))), ((int)(((byte)(11)))));
             this.lstEventos.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lstEventos.Font = new System.Drawing.Font("Consolas", 9.5F);
-            this.lstEventos.ForeColor = System.Drawing.Color.FromArgb(233, 172, 0);
-
+            this.lstEventos.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(233)))), ((int)(((byte)(172)))), ((int)(((byte)(0)))));
+            this.lstEventos.ItemHeight = 15;
+            this.lstEventos.Location = new System.Drawing.Point(12, 30);
+            this.lstEventos.Name = "lstEventos";
+            this.lstEventos.Size = new System.Drawing.Size(1026, 414);
+            this.lstEventos.TabIndex = 0;
+            // 
+            // timerMonitor
+            // 
             this.timerMonitor.Interval = 5000;
             this.timerMonitor.Tick += new System.EventHandler(this.timerMonitor_Tick);
-
-            this.BackColor = System.Drawing.Color.FromArgb(240, 244, 248);
+            // 
+            // FormMonitorizacaoTempoReal
+            // 
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(244)))), ((int)(((byte)(248)))));
             this.ClientSize = new System.Drawing.Size(1050, 650);
             this.Controls.Add(this.grpLog);
             this.Controls.Add(this.flpKpis);
             this.Controls.Add(this.pnlTopo);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "FormMonitorizacaoTempoReal";
             this.Text = "SIBINAC — Ao Vivo | Monitorização em Tempo Real";
             this.Load += new System.EventHandler(this.FormMonitorizacaoTempoReal_Load);
-
             this.pnlTopo.ResumeLayout(false);
             this.pnlTopo.PerformLayout();
             this.flpKpis.ResumeLayout(false);
@@ -167,26 +347,9 @@ namespace SibinacDesktop.Forms.AoVivo.MonitorizacaoTempoReal
             this.pnlErros.ResumeLayout(false);
             this.grpLog.ResumeLayout(false);
             this.ResumeLayout(false);
+
         }
 
-        private static void ConfigurarCardKpi(System.Windows.Forms.Panel card, System.Windows.Forms.Label titulo, System.Windows.Forms.Label valor, string textoTitulo, string textoValor, System.Drawing.Color corValor)
-        {
-            card.BackColor = System.Drawing.Color.White;
-            card.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            card.Margin = new System.Windows.Forms.Padding(0, 0, 14, 0);
-            card.Size = new System.Drawing.Size(235, 86);
-            titulo.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold);
-            titulo.ForeColor = System.Drawing.Color.FromArgb(118, 90, 70);
-            titulo.Location = new System.Drawing.Point(14, 12);
-            titulo.Size = new System.Drawing.Size(208, 18);
-            titulo.Text = textoTitulo;
-            valor.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
-            valor.ForeColor = corValor;
-            valor.Location = new System.Drawing.Point(12, 34);
-            valor.Size = new System.Drawing.Size(210, 40);
-            valor.Text = textoValor;
-            card.Controls.Add(titulo);
-            card.Controls.Add(valor);
-        }
+        #endregion
     }
 }

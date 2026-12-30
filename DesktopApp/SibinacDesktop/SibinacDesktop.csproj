@@ -137,6 +137,21 @@
     <Compile Include="Forms\Main\FormPopupConfirmacao.Designer.cs">
       <DependentUpon>FormPopupConfirmacao.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\Main\FormProgressBar.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Main\FormBemVindo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Main\FormBemVindo.Designer.cs">
+      <DependentUpon>FormBemVindo.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Main\FormInfoSistema.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Main\FormInfoSistema.Designer.cs">
+      <DependentUpon>FormInfoSistema.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\Latente\FormIntroduzirId.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -152,7 +167,6 @@
     <Compile Include="Forms\Main\BotaoMenuLateral.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="Forms\Main\FormGestaoApi.cs" />
     <Compile Include="Forms\Main\MenuLateralForm.Designer.cs">
       <DependentUpon>MenuLateralForm.cs</DependentUpon>
     </Compile>
@@ -269,8 +283,21 @@
     <Compile Include="Forms\Latente\FormSelecaoWorkflow.Designer.cs">
       <DependentUpon>FormSelecaoWorkflow.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\Latente\FormDigitalizacaoBoletim.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Latente\FormDigitalizacaoBoletim.Designer.cs">
+      <DependentUpon>FormDigitalizacaoBoletim.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Latente\FormCarregarBoletimDigitalizado.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Latente\FormCarregarBoletimDigitalizado.Designer.cs">
+      <DependentUpon>FormCarregarBoletimDigitalizado.cs</DependentUpon>
+    </Compile>
     <Compile Include="Models\Acesso.cs" />
     <Compile Include="Models\BoletimCaptura.cs" />
+    <Compile Include="Models\BoletimDigitalizado.cs" />
     <Compile Include="Models\CasoFaceExpert.cs" />
     <Compile Include="Models\ModuloSistema.cs" />
     <Compile Include="Models\Usuario.cs" />
@@ -384,17 +411,50 @@
     <EmbeddedResource Include="Forms\AoVivo\AquisicaoAoVivo\FormVerificacaoSubmissao.resx">
       <DependentUpon>FormVerificacaoSubmissao.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Forms\AoVivo\FaceExpert\FormDetalhesCaso.resx">
+      <DependentUpon>FormDetalhesCaso.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\AoVivo\FaceExpert\FormExpert.resx">
       <DependentUpon>FormExpert.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\AoVivo\FaceExpert\FormIdentidadeExpert.resx">
       <DependentUpon>FormIdentidadeExpert.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Forms\AoVivo\FaceExpert\FormNovoCaso.resx">
+      <DependentUpon>FormNovoCaso.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\AoVivo\MonitorizacaoTempoReal\FormMonitorizacaoTempoReal.resx">
+      <DependentUpon>FormMonitorizacaoTempoReal.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Dashboard\FormPaginaPrincipal.resx">
+      <DependentUpon>FormPaginaPrincipal.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\Gerenciador\ManutencaoDados\FormManutencaoDadosGerenciador.resx">
       <DependentUpon>FormManutencaoDadosGerenciador.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Gerenciador\PaginaPrincipal\FormPaginaPrincipalGerenciador.resx">
+      <DependentUpon>FormPaginaPrincipalGerenciador.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Gerenciador\PreferenciasUsuario\FormPreferenciasUsuario.resx">
+      <DependentUpon>FormPreferenciasUsuario.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Gerenciador\VisualizadorCentral\FormVisualizadorCentral.resx">
+      <DependentUpon>FormVisualizadorCentral.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Latente\FormCarregarBoletimDigitalizado.resx">
+      <DependentUpon>FormCarregarBoletimDigitalizado.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Latente\FormDigitalizacaoBoletim.resx">
+      <DependentUpon>FormDigitalizacaoBoletim.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\Latente\FormImportarBoletimEstudio.resx">
       <DependentUpon>FormImportarBoletimEstudio.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Main\FormBemVindo.resx">
+      <DependentUpon>FormBemVindo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Main\FormInfoSistema.resx">
+      <DependentUpon>FormInfoSistema.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Main\FormPopupConfirmacao.resx">
       <DependentUpon>FormPopupConfirmacao.cs</DependentUpon>

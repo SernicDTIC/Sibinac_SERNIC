@@ -250,7 +250,7 @@ public partial class DesktopAutForm : Form
 		txtPassword.SelectionStart = txtPassword.Text.Length;
 	}
 
-	private void btnAutenticar_Click(object sender, EventArgs e)
+	private async void btnAutenticar_Click(object sender, EventArgs e)
 	{
 		lblErro.Text = "";
 		string username = _utilizadorWeb?.Username ?? txtUsername.Text.Trim();
@@ -265,10 +265,24 @@ public partial class DesktopAutForm : Form
 		btnCancelar.Enabled = false;
 		lblErro.ForeColor = CorAzulDestaque;
 		lblErro.Text = "A validar credenciais locais...";
-		Application.DoEvents();
 		try
 		{
-			if (DatabaseService.ValidarSegundaAutenticacao(username, text))
+			bool ok = await FormProgressBar.ExecutarAsync(
+				this,
+				"A iniciar sessão...",
+				"A validar credenciais de acesso...",
+				async dlg =>
+				{
+					dlg.AtualizarProgresso(35, "A verificar utilizador na base de dados...");
+					bool valido = await System.Threading.Tasks.Task.Run(() =>
+						DatabaseService.ValidarSegundaAutenticacao(username, text));
+					dlg.AtualizarProgresso(100, valido ? "Autenticação confirmada!" : "Credenciais inválidas.");
+					await System.Threading.Tasks.Task.Delay(valido ? 150 : 80);
+					return valido;
+				},
+				indeterminado: true);
+
+			if (ok)
 			{
 				DialogResult = DialogResult.OK;
 				ConfirmacaoFecho.IgnorarProximoFecho(this);

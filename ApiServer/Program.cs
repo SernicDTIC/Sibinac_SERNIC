@@ -800,7 +800,7 @@ app.MapGet("/api/admin/permissoes", (HttpContext ctx) =>
 
 app.MapPost("/api/admin/grupos", async (HttpContext ctx) =>
 {
-    var negado = ExigirNivel(ctx, 4, "ADMIN_CRIAR_GRUPO");
+    var negado = ExigirNivel(ctx, 5, "ADMIN_CRIAR_GRUPO");
     if (negado != null) return negado;
 
     var dados = await LerCorpo(ctx);

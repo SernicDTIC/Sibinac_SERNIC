@@ -489,6 +489,155 @@ button:disabled {
   box-shadow: 0 24px 64px rgba(23, 32, 51, 0.24);
 }
 
+.modal-grupos-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(23, 32, 51, 0.46);
+  backdrop-filter: blur(2px);
+}
+
+.modal-grupos {
+  display: flex;
+  flex-direction: column;
+  width: min(900px, calc(100vw - 48px));
+  max-height: calc(100vh - 48px);
+  overflow: hidden;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow: 0 24px 64px rgba(23, 32, 51, 0.24);
+}
+
+.modal-grupos-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--borda-suave);
+}
+
+.modal-grupos-cabecalho h2 {
+  margin-top: 3px;
+  color: var(--texto);
+  font-size: 20px;
+}
+
+.modal-grupos-cabecalho p,
+.grupo-permissoes-cabecalho p {
+  margin-top: 7px;
+  color: var(--texto-fraco);
+  font-size: 12px;
+}
+
+.modal-grupos-conteudo {
+  overflow: auto;
+  padding: 20px 24px 24px;
+}
+
+.grupo-formulario {
+  display: grid;
+  gap: 18px;
+}
+
+.grupo-permissoes-cabecalho {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.grupo-permissoes-cabecalho h3,
+.grupos-existentes h3 {
+  color: var(--texto);
+  font-size: 14px;
+}
+
+.grupo-permissoes-cabecalho > span {
+  color: var(--texto-fraco);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.grupo-permissoes-lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.grupo-permissao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--borda-suave);
+  border-radius: 8px;
+  color: var(--texto-2);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.grupo-permissao-selecionada {
+  border-color: var(--acento);
+  background: #F3F7FB;
+}
+
+.grupo-permissao input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--acento);
+}
+
+.modal-grupos-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.grupos-existentes {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--borda-suave);
+}
+
+.grupos-existentes ul {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.grupos-existentes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: #F6F8FA;
+  color: var(--texto-2);
+  font-size: 12px;
+}
+
+.grupos-existentes li span,
+.vazio-inline {
+  color: var(--texto-fraco);
+  font-size: 11px;
+}
+
+.vazio-inline {
+  padding: 12px 0;
+}
+
 .modal-senhas-cabecalho {
   display: flex;
   align-items: flex-start;
@@ -568,6 +717,37 @@ button:disabled {
 
   .modal-senhas-cabecalho h2 {
     font-size: 17px;
+  }
+
+  .modal-grupos-overlay {
+    padding: 12px;
+  }
+
+  .modal-grupos {
+    width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+  }
+
+  .modal-grupos-cabecalho,
+  .modal-grupos-conteudo {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .modal-grupos-cabecalho h2 {
+    font-size: 17px;
+  }
+
+  .grupo-permissoes-lista {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-grupos-acoes {
+    flex-direction: column-reverse;
+  }
+
+  .modal-grupos-acoes button {
+    width: 100%;
   }
 }
 
@@ -1371,9 +1551,54 @@ button:disabled {
   letter-spacing: 0.4px;
 }
 
+.portal-topo-acoes {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.portal-botao-grupos {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--navy);
+  border-radius: 7px;
+  background: var(--navy);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.portal-botao-grupos:hover {
+  background: #274E76;
+}
+
 .portal-sessao {
   font-size: 11.5px;
   color: var(--texto-fraco);
+}
+
+@media (max-width: 560px) {
+  .portal-topo {
+    padding: 0 12px;
+  }
+
+  .portal-topo-acoes {
+    gap: 8px;
+  }
+
+  .portal-botao-grupos {
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  .portal-sessao {
+    max-width: 34vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10px;
+  }
 }
 
 .portal-conteudo {

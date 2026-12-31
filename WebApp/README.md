@@ -42,6 +42,7 @@ WebApp/
         ├── Fila.jsx           # Fila operacional
         ├── Relatorios.jsx     # Relatórios
         ├── Administracao.jsx  # Administração
+        ├── PainelGrupos.jsx   # Criação de grupos e atribuição de permissões (SuperAdmin)
         ├── TabelasApoio.jsx   # Tabelas de apoio
         └── Perfil.jsx         # Perfil do utilizador
 ```
@@ -97,6 +98,7 @@ WebApp/
 ### 7. Administração
 - Gestão de utilizadores
 - Painel de validade de senhas (expiração em 30 dias, dias restantes e redefinição administrativa)
+- Criação de grupos com várias permissões, exclusiva para SuperAdmin
 - Perfis e níveis de acesso
 - Actividade de utilizadores
 - Tabelas de apoio

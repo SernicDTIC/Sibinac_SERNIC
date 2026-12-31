@@ -19,6 +19,7 @@ import Administracao from './pages/Administracao.jsx';
 import TabelasApoio from './pages/TabelasApoio.jsx';
 import BemVindo from './pages/BemVindo.jsx';
 import PainelValidadeSenhas from './pages/PainelValidadeSenhas.jsx';
+import PainelGrupos from './pages/PainelGrupos.jsx';
 
 const TEMPO_INATIVIDADE_MS = 15 * 60 * 1000; // logout automático após 15 min sem actividade
 const CHAVE_INSTANCIA_DESKTOP = 'sibinac_desktop_instancia';
@@ -80,6 +81,7 @@ export default function App() {
   const [cadastroErro, setCadastroErro] = useState('');
   const [cadastroGuardando, setCadastroGuardando] = useState(false);
   const [painelSenhasAberto, setPainelSenhasAberto] = useState(false);
+  const [painelGruposAberto, setPainelGruposAberto] = useState(false);
 
   useEffect(() => {
     const aoOnline = () => setOnline(true);
@@ -291,6 +293,14 @@ export default function App() {
     setPainelSenhasAberto(false);
   }
 
+  function abrirPainelGrupos() {
+    setPainelGruposAberto(true);
+  }
+
+  function fecharPainelGrupos() {
+    setPainelGruposAberto(false);
+  }
+
   function fecharCadastroUtilizador() {
     if (cadastroGuardando) return;
     setCadastroErro('');
@@ -340,7 +350,8 @@ export default function App() {
           onSair={handleLogout}
           onCadastrarUsuario={abrirCadastroUtilizador}
           onAbrirPainelSenhas={abrirPainelSenhas}
-          modalAtivo={cadastroAberto || painelSenhasAberto}
+          onAbrirPainelGrupos={abrirPainelGrupos}
+          modalAtivo={cadastroAberto || painelSenhasAberto || painelGruposAberto}
         >
           {fichaAberta ? (
             <Ficha numeroRegisto={fichaAberta} onVoltar={() => setFichaAberta(null)} />
@@ -479,6 +490,11 @@ export default function App() {
             }}
           >
             <PainelValidadeSenhas onFechar={fecharPainelSenhas} />
+          </div>
+        )}
+        {painelGruposAberto && (
+          <div className="modal-grupos-overlay" role="presentation">
+            <PainelGrupos onFechar={fecharPainelGrupos} />
           </div>
         )}
       </>

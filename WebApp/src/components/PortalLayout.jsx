@@ -6,10 +6,12 @@ export default function PortalLayout({
   moduloAtivo,
   onCadastrarUsuario,
   onAbrirPainelSenhas,
+  onAbrirPainelGrupos,
   modalAtivo,
   children,
 }) {
   const podeCadastrar = (utilizador?.nivel ?? 1) >= 4;
+  const podeCriarGrupos = Number(utilizador?.nivel) === 5;
   const titulos = {
     dashboard: 'Dashboard',
     pesquisa: 'Consulta de Registos',
@@ -47,9 +49,16 @@ export default function PortalLayout({
       <div className="portal-corpo">
         <header className="portal-topo">
           <span className="portal-titulo">{tituloModulo}</span>
-          <span className="portal-sessao">
-            {utilizador?.username} • {utilizador?.nivelNome}
-          </span>
+          <div className="portal-topo-acoes">
+            {podeCriarGrupos && (
+              <button type="button" className="portal-botao-grupos" onClick={onAbrirPainelGrupos}>
+                Grupos e Permissões
+              </button>
+            )}
+            <span className="portal-sessao">
+              {utilizador?.username} • {utilizador?.nivelNome}
+            </span>
+          </div>
         </header>
         <main className="portal-conteudo">{children}</main>
         <footer className="portal-rodape">

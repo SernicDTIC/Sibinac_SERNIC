@@ -120,6 +120,19 @@ export function reporSenhaUsuario(id, password) {
   return api('/api/admin/usuarios/' + id + '/senha', { method: 'POST', body: { password } });
 }
 
+// Administração de grupos e permissões
+export function listarGrupos() {
+  return api('/api/admin/grupos');
+}
+
+export function listarPermissoes() {
+  return api('/api/admin/permissoes');
+}
+
+export function criarGrupo(dados) {
+  return api('/api/admin/grupos', { method: 'POST', body: dados });
+}
+
 // Tabelas de apoio
 export function tabelasApoio() {
   return api('/api/tabelas');

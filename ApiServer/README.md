@@ -80,12 +80,31 @@ Cria uma conta com o perfil escolhido pelo administrador. Requer sessão autenti
 }
 ```
 
-Perfis aceitos: `Consulta`, `Operador`, `Expert`, `Administrador` e `SuperAdmin`. Cada conta recebe inicialmente o grupo padrão correspondente ao perfil; administradores podem associar a conta a outros grupos na página `WebApp/criacao_grupo.html`. O campo `email` é opcional.
+Perfis aceitos: `Consulta`, `Operador`, `Expert`, `Administrador` e `SuperAdmin`. Cada conta recebe inicialmente o grupo padrão correspondente ao perfil. O campo `email` é opcional.
 
 Se a instalação já tiver a tabela `tbl_usuario` com a restrição antiga de perfis, execute `Database/migracao_perfis_usuario.sql` antes de usar o formulário. A migração converte `Visitante` para `Consulta` e `Perito` para `Expert`, e associa as contas aos grupos padrão.
 
 #### POST `/api/cadastro/usuarios` (compatibilidade)
 Cria uma conta com perfil `Consulta` para clientes antigos. Também requer nível de administrador. Novas telas devem usar `/api/admin/usuarios` e enviar o perfil explicitamente.
+
+### Grupos e permissões
+
+#### GET `/api/admin/grupos`
+Lista grupos e a quantidade de utilizadores associados. Requer nível de Administrador (4) ou superior.
+
+#### GET `/api/admin/permissoes`
+Lista as permissões disponíveis. Requer nível de Administrador (4) ou superior.
+
+#### POST `/api/admin/grupos`
+Cria um grupo e associa todas as permissões indicadas. Exclusivo para SuperAdmin (nível 5); a autorização é validada pela API.
+
+**Request Body:**
+```json
+{
+  "nome": "Peritos de Campo",
+  "permissaoIds": [1, 2]
+}
+```
 
 ### Autenticação
 

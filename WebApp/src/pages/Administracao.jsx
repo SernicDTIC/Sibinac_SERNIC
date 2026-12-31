@@ -108,6 +108,7 @@ export default function Administracao() {
       await reporSenhaUsuario(id, password);
       setAviso('Palavra-passe atualizada com sucesso.');
       setNovaSenha((s) => ({ ...s, [id]: '' }));
+      carregar();
     } catch (err) {
       setErro(err.message || 'Falha ao repor a palavra-passe.');
     }
@@ -116,7 +117,6 @@ export default function Administracao() {
   if (loading) return <div className="vazio">A carregar utilizadores…</div>;
 
   const aEditar = usuarios.find((u) => u.id === editando);
-
   return (
     <div className="admin">
       {erro && <div className="erro">{erro}</div>}
@@ -190,6 +190,9 @@ export default function Administracao() {
               <th>Nível</th>
               <th>Email</th>
               <th>Estado</th>
+              <th>Senha alterada</th>
+              <th>Expira em</th>
+              <th>Validade</th>
               <th>Último Acesso</th>
               <th>Ações</th>
             </tr>
@@ -197,6 +200,13 @@ export default function Administracao() {
           <tbody>
             {usuarios.map((u) => {
               const nivel = nivelDoPerfil(u.perfil);
+              const diasSenha = Number(u.password_days_remaining);
+              const senhaExpirada = u.password_expired === true || diasSenha <= 0;
+              const classeValidade = senhaExpirada
+                ? 'badge-falhou'
+                : diasSenha <= 7
+                  ? 'badge-em-captura'
+                  : 'badge-submetido';
               return (
                 <tr key={u.id} className={u.ativo !== 1 ? 'linha-inativa' : ''}>
                   <td>{u.nome || '—'}</td>
@@ -207,6 +217,13 @@ export default function Administracao() {
                   <td>
                     <span className={`badge-estado ${u.ativo === 1 ? 'badge-submetido' : 'badge-falhou'}`}>
                       {u.ativo === 1 ? 'Ativo' : 'Inativo'}
+                    </span>
+                  </td>
+                  <td className="mono">{formatarData(u.password_changed_at)}</td>
+                  <td className="mono">{formatarData(u.password_expires_at)}</td>
+                  <td>
+                    <span className={`badge-estado ${classeValidade}`}>
+                      {senhaExpirada ? 'Expirada' : `${diasSenha} ${diasSenha === 1 ? 'dia' : 'dias'}`}
                     </span>
                   </td>
                   <td className="mono">{formatarData(u.ultimo_acesso)}</td>

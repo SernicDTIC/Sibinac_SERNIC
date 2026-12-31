@@ -8,7 +8,7 @@ import {
   lerCache,
   guardarPendente,
 } from './db.js';
-import { getToken, setToken, login as apiLogin, logout as apiLogout, me, criarUsuario } from './api';
+import { getToken, setToken, login as apiLogin, logout as apiLogout, criarUsuario } from './api';
 import PortalLayout from './components/PortalLayout.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Pesquisa from './pages/Pesquisa.jsx';
@@ -17,6 +17,8 @@ import Fila from './pages/Fila.jsx';
 import Relatorios from './pages/Relatorios.jsx';
 import Administracao from './pages/Administracao.jsx';
 import TabelasApoio from './pages/TabelasApoio.jsx';
+import BemVindo from './pages/BemVindo.jsx';
+import PainelValidadeSenhas from './pages/PainelValidadeSenhas.jsx';
 
 const TEMPO_INATIVIDADE_MS = 15 * 60 * 1000; // logout automático após 15 min sem actividade
 const CHAVE_INSTANCIA_DESKTOP = 'sibinac_desktop_instancia';
@@ -58,13 +60,14 @@ export default function App() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [mostrarSenha, setMostrarSenha] = useState(false);
-  const [estado, setEstado] = useState('verificando'); // 'verificando' | 'form' | 'loading' | 'erro' | 'portal'
+  const [estado, setEstado] = useState('form'); // 'form' | 'loading' | 'erro' | 'portal'
   const [mensagem, setMensagem] = useState('');
   const [utilizador, setUtilizador] = useState(null);
   const [sessaoCache, setSessaoCache] = useState(null);
   const [online, setOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
   const [modulo, setModulo] = useState('dashboard');
   const [fichaAberta, setFichaAberta] = useState(null);
+  const [splashAberto, setSplashAberto] = useState(false);
   const [cadastroAberto, setCadastroAberto] = useState(false);
   const [cadastroForm, setCadastroForm] = useState({
     username: '',
@@ -73,8 +76,10 @@ export default function App() {
     perfil: 'Operador',
     email: '',
   });
+  const [cadastroConfirmacao, setCadastroConfirmacao] = useState('');
   const [cadastroErro, setCadastroErro] = useState('');
   const [cadastroGuardando, setCadastroGuardando] = useState(false);
+  const [painelSenhasAberto, setPainelSenhasAberto] = useState(false);
 
   useEffect(() => {
     const aoOnline = () => setOnline(true);
@@ -126,26 +131,25 @@ export default function App() {
           return;
         }
 
-        // Sessão já existente? Valida o token na API central.
         if (getToken()) {
-          try {
-            const dados = await me();
-            if (cancelado) return;
-            if (dados.autenticado) {
-              setUtilizador(dados.usuario);
-              setEstado('portal');
-              return;
-            }
-          } catch {
-            // API indisponível: cai para o formulário de login.
-          }
+          void apiLogout().catch(() => {});
           setToken(null);
         }
 
+        localStorage.removeItem(CHAVE_INSTANCIA_DESKTOP);
+        try {
+          await limparSessao();
+        } catch {
+          // A sessão de autenticação também é removida do localStorage.
+        }
+        if (cancelado) return;
+        setSessaoCache(null);
         setEstado('form');
       } catch {
         // IndexedDB indisponível: a PWA continua funcional online.
-        setEstado(getToken() ? 'form' : 'form');
+        setToken(null);
+        localStorage.removeItem(CHAVE_INSTANCIA_DESKTOP);
+        setEstado('form');
       }
     })();
 
@@ -170,6 +174,8 @@ export default function App() {
       };
       setToken(dados.token);
       setUtilizador(dados.usuario);
+      setModulo('dashboard');
+      setSplashAberto(true);
       setEstado('portal');
 
       try {
@@ -219,6 +225,7 @@ export default function App() {
     setToken(null);
     setUtilizador(null);
     setModulo('dashboard');
+    setSplashAberto(false);
     setFichaAberta(null);
     setPassword('');
     setEstado('form');
@@ -263,10 +270,25 @@ export default function App() {
     setFichaAberta(null);
   }
 
+  useEffect(() => {
+    if (estado !== 'portal' || !splashAberto) return undefined;
+    const temporizador = setTimeout(() => setSplashAberto(false), 2000);
+    return () => clearTimeout(temporizador);
+  }, [estado, splashAberto]);
+
   function abrirCadastroUtilizador() {
     setCadastroForm({ username: '', password: '', nome: '', perfil: 'Operador', email: '' });
+    setCadastroConfirmacao('');
     setCadastroErro('');
     setCadastroAberto(true);
+  }
+
+  function abrirPainelSenhas() {
+    setPainelSenhasAberto(true);
+  }
+
+  function fecharPainelSenhas() {
+    setPainelSenhasAberto(false);
   }
 
   function fecharCadastroUtilizador() {
@@ -277,10 +299,16 @@ export default function App() {
 
   async function guardarCadastroUtilizador(e) {
     e.preventDefault();
+    if (cadastroForm.password !== cadastroConfirmacao) {
+      setCadastroErro('A confirmação da palavra-passe não corresponde.');
+      return;
+    }
+
     setCadastroGuardando(true);
     setCadastroErro('');
     try {
       await criarUsuario(cadastroForm);
+      setCadastroConfirmacao('');
       setCadastroAberto(false);
     } catch (err) {
       setCadastroErro(err.message || 'Falha ao cadastrar utilizador.');
@@ -298,14 +326,6 @@ export default function App() {
     return () => document.removeEventListener('keydown', fecharComEscape);
   }, [cadastroAberto, cadastroGuardando]);
 
-  if (estado === 'verificando') {
-    return (
-      <div className="pagina">
-        <div className="cartao"><div className="sucesso"><p>A verificar sessão…</p></div></div>
-      </div>
-    );
-  }
-
   if (estado === 'portal') {
     return (
       <>
@@ -319,7 +339,8 @@ export default function App() {
           onSelecionarModulo={selecionarModulo}
           onSair={handleLogout}
           onCadastrarUsuario={abrirCadastroUtilizador}
-          modalAtivo={cadastroAberto}
+          onAbrirPainelSenhas={abrirPainelSenhas}
+          modalAtivo={cadastroAberto || painelSenhasAberto}
         >
           {fichaAberta ? (
             <Ficha numeroRegisto={fichaAberta} onVoltar={() => setFichaAberta(null)} />
@@ -337,6 +358,11 @@ export default function App() {
             <Dashboard onAbrirFicha={setFichaAberta} />
           )}
         </PortalLayout>
+        {splashAberto && (
+          <div className="welcome-splash-overlay">
+            <BemVindo utilizador={utilizador} />
+          </div>
+        )}
         {cadastroAberto && (
           <div className="modal-cadastro-overlay" role="presentation" onMouseDown={(e) => {
             if (e.target === e.currentTarget) fecharCadastroUtilizador();
@@ -387,6 +413,17 @@ export default function App() {
                     />
                   </label>
                   <label className="modal-cadastro-campo">
+                    <span>Confirmar palavra-passe</span>
+                    <input
+                      type="password"
+                      value={cadastroConfirmacao}
+                      onChange={(e) => setCadastroConfirmacao(e.target.value)}
+                      autoComplete="new-password"
+                      minLength={6}
+                      required
+                    />
+                  </label>
+                  <label className="modal-cadastro-campo">
                     <span>Nome completo</span>
                     <input
                       value={cadastroForm.nome}
@@ -431,6 +468,17 @@ export default function App() {
                 </div>
               </form>
             </section>
+          </div>
+        )}
+        {painelSenhasAberto && (
+          <div
+            className="modal-senhas-overlay"
+            role="presentation"
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) fecharPainelSenhas();
+            }}
+          >
+            <PainelValidadeSenhas onFechar={fecharPainelSenhas} />
           </div>
         )}
       </>

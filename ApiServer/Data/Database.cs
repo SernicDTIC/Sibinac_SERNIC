@@ -141,6 +141,11 @@ namespace Sibinac.Api.Data
                     "A relação de grupos de utilizadores não está inicializada. " +
                     "Execute Database/migracao_grupos_multiplos.sql na base PostgreSQL 'sibinac'.");
             }
+
+            cmd.CommandText = @"
+                ALTER TABLE sibinac.tbl_usuario
+                ADD COLUMN IF NOT EXISTS password_changed_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP;";
+            cmd.ExecuteNonQuery();
         }
 
         private static void SemearAdmin(NpgsqlConnection conn)
@@ -179,7 +184,9 @@ namespace Sibinac.Api.Data
             using var conn = Open();
             using var cmd = conn.CreateCommand();
             cmd.CommandText = @"
-                SELECT id, username, password_hash, nome, perfil, email, ativo
+                SELECT id, username, password_hash, nome, perfil, email, ativo,
+                       password_changed_at,
+                       (password_changed_at + INTERVAL '30 days' <= CURRENT_TIMESTAMP) AS password_expired
                 FROM tbl_usuario
                 WHERE LOWER(username) = LOWER(@u)
                 LIMIT 1;";
@@ -203,7 +210,8 @@ namespace Sibinac.Api.Data
                 atualizarHash.Parameters.AddWithValue("id", (long)uid);
                 atualizarHash.ExecuteNonQuery();
             }
-            AtualizarUltimoAcesso(conn, uid);
+            if (!Convert.ToBoolean(u["password_expired"]))
+                AtualizarUltimoAcesso(conn, uid);
             return u;
         }
 
@@ -912,6 +920,12 @@ namespace Sibinac.Api.Data
             using var conn = Open();
             return Consultar(conn, @"
                 SELECT u.id, u.username, u.nome, u.perfil, u.email, u.ativo, u.ultimo_acesso,
+                       u.password_changed_at,
+                       u.password_changed_at + INTERVAL '30 days' AS password_expires_at,
+                       GREATEST(0, CEIL(EXTRACT(EPOCH FROM
+                           (u.password_changed_at + INTERVAL '30 days' - CURRENT_TIMESTAMP)) / 86400.0))::int
+                           AS password_days_remaining,
+                       (u.password_changed_at + INTERVAL '30 days' <= CURRENT_TIMESTAMP) AS password_expired,
                        (SELECT COUNT(*) FROM tbl_usuario_grupo ug WHERE ug.id_usuario = u.id)
                            AS quantidade_grupos
                 FROM tbl_usuario u
@@ -1306,7 +1320,7 @@ namespace Sibinac.Api.Data
             Inicializar();
             using var conn = Open();
             using var cmd = conn.CreateCommand();
-            cmd.CommandText = "UPDATE tbl_usuario SET password_hash = @h WHERE id = @id;";
+            cmd.CommandText = "UPDATE tbl_usuario SET password_hash = @h, password_changed_at = CURRENT_TIMESTAMP WHERE id = @id;";
             cmd.Parameters.AddWithValue("h", HashPassword(password));
             cmd.Parameters.AddWithValue("id", (long)id);
             return cmd.ExecuteNonQuery() > 0;
@@ -1352,7 +1366,7 @@ namespace Sibinac.Api.Data
 
             using (var cmd = conn.CreateCommand())
             {
-                cmd.CommandText = "UPDATE tbl_usuario SET password_hash = @h WHERE id = @id;";
+                cmd.CommandText = "UPDATE tbl_usuario SET password_hash = @h, password_changed_at = CURRENT_TIMESTAMP WHERE id = @id;";
                 cmd.Parameters.AddWithValue("h", HashPassword(passwordNova));
                 cmd.Parameters.AddWithValue("id", (long)id);
                 cmd.ExecuteNonQuery();

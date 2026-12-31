@@ -1,9 +1,24 @@
 import React from 'react';
 import sibinacLogo from '../assets/sernic-logo.png';
 
-export default function PortalLayout({ utilizador, moduloAtivo, onCadastrarUsuario, modalAtivo, children }) {
+export default function PortalLayout({
+  utilizador,
+  moduloAtivo,
+  onCadastrarUsuario,
+  onAbrirPainelSenhas,
+  modalAtivo,
+  children,
+}) {
   const podeCadastrar = (utilizador?.nivel ?? 1) >= 4;
-  const tituloModulo = moduloAtivo === 'admin' ? 'Cadastrar Utilizador' : moduloAtivo || 'SIBINAC';
+  const titulos = {
+    dashboard: 'Dashboard',
+    pesquisa: 'Consulta de Registos',
+    fila: 'Fila Operacional',
+    relatorios: 'Relatórios',
+    admin: 'Administração',
+    tabelas: 'Tabelas de Apoio',
+  };
+  const tituloModulo = titulos[moduloAtivo] || 'SIBINAC';
 
   return (
     <div className={`portal ${modalAtivo ? 'portal-com-modal' : ''}`}>
@@ -21,6 +36,9 @@ export default function PortalLayout({ utilizador, moduloAtivo, onCadastrarUsuar
           <div className="sidebar-acoes">
             <button type="button" className="btn-cadastrar-usuario" onClick={onCadastrarUsuario}>
               Cadastrar Utilizador
+            </button>
+            <button type="button" className="btn-painel-senhas" onClick={onAbrirPainelSenhas}>
+              Validade de Senhas
             </button>
           </div>
         )}

@@ -92,6 +92,8 @@ Cria uma conta com perfil `Consulta` para clientes antigos. Também requer níve
 #### POST `/api/auth/login`
 Autentica utilizador e devolve token de sessão.
 
+As palavras-passe expiram 30 dias após a criação ou última redefinição/alteração. Uma senha expirada não inicia sessão; a API devolve HTTP 403 e orienta o utilizador a contactar um administrador.
+
 **Request Body:**
 ```json
 {
@@ -233,7 +235,7 @@ Exporta relatório em CSV.
 Devolve os perfis permitidos pela restrição `CHECK` de `tbl_usuario`. É público e não retorna dados de utilizadores.
 
 #### GET `/api/admin/usuarios`
-Lista utilizadores (nível ≥ 4), incluindo a quantidade de grupos associados.
+Lista utilizadores (nível ≥ 4), incluindo a quantidade de grupos associados, a data de alteração da senha, a data de expiração e os dias restantes.
 
 #### POST `/api/admin/usuarios`
 Cria novo utilizador com um dos perfis suportados.
@@ -306,7 +308,7 @@ Devolve histórico de actividade.
 
 Para uma base vazia, execute `Database/sibinac_db(actualizado).sql` na base `sibinac`. Para uma base existente que já tenha tabelas de domínio, mas ainda não tenha as tabelas de autenticação, execute `Database/migracao_usuarios_sibinac.sql`; a migração reutiliza `tbl_grupo(id, nome)` e `tbl_operador`, semeia permissões ausentes (tanto no formato `codigo`/`descricao` como em `nome_permissao`) e define os cinco perfis. Se já houver autenticação com perfis antigos, execute `Database/migracao_perfis_usuario.sql`. Em instalações existentes, execute também `Database/migracao_grupos_multiplos.sql` para criar a relação muitos-para-muitos e migrar os grupos actuais dos utilizadores.
 
-No arranque, `Database.Inicializar()` valida a existência de `sibinac.tbl_usuario` e `sibinac.tbl_usuario_grupo`, garante o identificador em `tbl_database_info` e assegura o utilizador administrador inicial associado ao grupo `Administradores`. A coluna legada `tbl_usuario.id_grupo` é mantida para compatibilidade com o Desktop; as associações múltiplas são armazenadas em `tbl_usuario_grupo`. Principais tabelas:
+No arranque, `Database.Inicializar()` valida a existência de `sibinac.tbl_usuario` e `sibinac.tbl_usuario_grupo`, adiciona idempotentemente `tbl_usuario.password_changed_at` quando necessário, garante o identificador em `tbl_database_info` e assegura o utilizador administrador inicial associado ao grupo `Administradores`. Em bases existentes, as senhas recebem como data inicial o momento da migração, iniciando então o prazo de 30 dias. A coluna legada `tbl_usuario.id_grupo` é mantida para compatibilidade com o Desktop; as associações múltiplas são armazenadas em `tbl_usuario_grupo`. Principais tabelas:
 
 - `tbl_usuario` / `tbl_usuario_grupo` / `tbl_grupo` / `tbl_grupo_permissao`
 - `tbl_sessao` / `tbl_auditoria` / `tbl_database_info`
@@ -319,6 +321,7 @@ No arranque, `Database.Inicializar()` valida a existência de `sibinac.tbl_usuar
 ## Segurança
 
 - **Autenticação**: Token JWT com expiração de 480 minutos
+- **Validade de senha**: Máximo de 30 dias; senhas expiradas são bloqueadas no login e redefinidas por um administrador
 - **Autorização**: Níveis de acesso baseados em perfil
 - **Auditoria**: Todas as operações são registadas
 - **Validação**: Inputs validados em todos os endpoints

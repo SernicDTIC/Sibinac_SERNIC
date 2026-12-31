@@ -96,6 +96,7 @@ WebApp/
 
 ### 7. Administração
 - Gestão de utilizadores
+- Painel de validade de senhas (expiração em 30 dias, dias restantes e redefinição administrativa)
 - Perfis e níveis de acesso
 - Actividade de utilizadores
 - Tabelas de apoio

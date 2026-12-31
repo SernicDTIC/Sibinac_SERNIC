@@ -168,6 +168,18 @@ app.MapPost("/api/auth/login", async (HttpContext ctx) =>
         return Results.Json(new { success = false, erro = "Credenciais inválidas." }, statusCode: 401);
     }
 
+    if (Convert.ToBoolean(usuario["password_expired"], CultureInfo.InvariantCulture))
+    {
+        var idExpirado = Convert.ToInt32(usuario["id"], CultureInfo.InvariantCulture);
+        Database.RegistarAuditoria(idExpirado, username, "LOGIN_SENHA_EXPIRADA");
+        return Results.Json(new
+        {
+            success = false,
+            passwordExpired = true,
+            erro = "A senha expirou. Contacte um administrador para redefini-la."
+        }, statusCode: 403);
+    }
+
     var token = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N");
     Database.RegistarSessao(Convert.ToInt32(usuario["id"]), token);
     Database.RegistarAuditoria(Convert.ToInt32(usuario["id"]), username, "LOGIN");

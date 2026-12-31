@@ -8,7 +8,7 @@ import {
   lerCache,
   guardarPendente,
 } from './db.js';
-import { getToken, setToken, login as apiLogin, logout as apiLogout, me } from './api';
+import { getToken, setToken, login as apiLogin, logout as apiLogout, me, criarUsuario } from './api';
 import PortalLayout from './components/PortalLayout.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Pesquisa from './pages/Pesquisa.jsx';
@@ -65,6 +65,16 @@ export default function App() {
   const [online, setOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
   const [modulo, setModulo] = useState('dashboard');
   const [fichaAberta, setFichaAberta] = useState(null);
+  const [cadastroAberto, setCadastroAberto] = useState(false);
+  const [cadastroForm, setCadastroForm] = useState({
+    username: '',
+    password: '',
+    nome: '',
+    perfil: 'Operador',
+    email: '',
+  });
+  const [cadastroErro, setCadastroErro] = useState('');
+  const [cadastroGuardando, setCadastroGuardando] = useState(false);
 
   useEffect(() => {
     const aoOnline = () => setOnline(true);
@@ -253,6 +263,41 @@ export default function App() {
     setFichaAberta(null);
   }
 
+  function abrirCadastroUtilizador() {
+    setCadastroForm({ username: '', password: '', nome: '', perfil: 'Operador', email: '' });
+    setCadastroErro('');
+    setCadastroAberto(true);
+  }
+
+  function fecharCadastroUtilizador() {
+    if (cadastroGuardando) return;
+    setCadastroErro('');
+    setCadastroAberto(false);
+  }
+
+  async function guardarCadastroUtilizador(e) {
+    e.preventDefault();
+    setCadastroGuardando(true);
+    setCadastroErro('');
+    try {
+      await criarUsuario(cadastroForm);
+      setCadastroAberto(false);
+    } catch (err) {
+      setCadastroErro(err.message || 'Falha ao cadastrar utilizador.');
+    } finally {
+      setCadastroGuardando(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!cadastroAberto) return undefined;
+    function fecharComEscape(event) {
+      if (event.key === 'Escape') fecharCadastroUtilizador();
+    }
+    document.addEventListener('keydown', fecharComEscape);
+    return () => document.removeEventListener('keydown', fecharComEscape);
+  }, [cadastroAberto, cadastroGuardando]);
+
   if (estado === 'verificando') {
     return (
       <div className="pagina">
@@ -273,6 +318,8 @@ export default function App() {
           moduloAtivo={fichaAberta ? 'pesquisa' : modulo}
           onSelecionarModulo={selecionarModulo}
           onSair={handleLogout}
+          onCadastrarUsuario={abrirCadastroUtilizador}
+          modalAtivo={cadastroAberto}
         >
           {fichaAberta ? (
             <Ficha numeroRegisto={fichaAberta} onVoltar={() => setFichaAberta(null)} />
@@ -290,6 +337,102 @@ export default function App() {
             <Dashboard onAbrirFicha={setFichaAberta} />
           )}
         </PortalLayout>
+        {cadastroAberto && (
+          <div className="modal-cadastro-overlay" role="presentation" onMouseDown={(e) => {
+            if (e.target === e.currentTarget) fecharCadastroUtilizador();
+          }}>
+            <section
+              className="modal-cadastro"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="titulo-cadastro-utilizador"
+            >
+              <div className="modal-cadastro-cabecalho">
+                <div>
+                  <span className="modal-cadastro-etiqueta">ADMINISTRAÇÃO</span>
+                  <h2 id="titulo-cadastro-utilizador">Cadastrar Utilizador</h2>
+                </div>
+                <button
+                  type="button"
+                  className="modal-cadastro-fechar"
+                  onClick={fecharCadastroUtilizador}
+                  aria-label="Fechar cadastro"
+                  disabled={cadastroGuardando}
+                >
+                  ×
+                </button>
+              </div>
+              <form className="modal-cadastro-formulario" onSubmit={guardarCadastroUtilizador}>
+                {cadastroErro && <div className="erro modal-cadastro-erro">{cadastroErro}</div>}
+                <div className="modal-cadastro-grelha">
+                  <label className="modal-cadastro-campo">
+                    <span>Nome de utilizador</span>
+                    <input
+                      value={cadastroForm.username}
+                      onChange={(e) => setCadastroForm({ ...cadastroForm, username: e.target.value })}
+                      autoComplete="username"
+                      required
+                      autoFocus
+                    />
+                  </label>
+                  <label className="modal-cadastro-campo">
+                    <span>Palavra-passe</span>
+                    <input
+                      type="password"
+                      value={cadastroForm.password}
+                      onChange={(e) => setCadastroForm({ ...cadastroForm, password: e.target.value })}
+                      autoComplete="new-password"
+                      minLength={6}
+                      required
+                    />
+                  </label>
+                  <label className="modal-cadastro-campo">
+                    <span>Nome completo</span>
+                    <input
+                      value={cadastroForm.nome}
+                      onChange={(e) => setCadastroForm({ ...cadastroForm, nome: e.target.value })}
+                      required
+                    />
+                  </label>
+                  <label className="modal-cadastro-campo">
+                    <span>Perfil</span>
+                    <select
+                      value={cadastroForm.perfil}
+                      onChange={(e) => setCadastroForm({ ...cadastroForm, perfil: e.target.value })}
+                    >
+                      <option value="SuperAdmin">SuperAdmin</option>
+                      <option value="Administrador">Administrador</option>
+                      <option value="Expert">Expert</option>
+                      <option value="Operador">Operador</option>
+                      <option value="Consulta">Consulta</option>
+                    </select>
+                  </label>
+                  <label className="modal-cadastro-campo modal-cadastro-campo-largo">
+                    <span>Email</span>
+                    <input
+                      type="email"
+                      value={cadastroForm.email}
+                      onChange={(e) => setCadastroForm({ ...cadastroForm, email: e.target.value })}
+                    />
+                  </label>
+                </div>
+                <div className="modal-cadastro-acoes">
+                  <button
+                    type="button"
+                    className="btn-secundario"
+                    onClick={fecharCadastroUtilizador}
+                    disabled={cadastroGuardando}
+                  >
+                    Cancelar
+                  </button>
+                  <button type="submit" className="btn-primario" disabled={cadastroGuardando}>
+                    {cadastroGuardando ? 'A GUARDAR…' : 'Cadastrar'}
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+        )}
       </>
     );
   }

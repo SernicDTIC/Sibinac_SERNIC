@@ -24,11 +24,11 @@ function Secao({ titulo, children, extra }) {
 }
 
 const CORES_ESTADO = {
-  'Em Captura': '#d97706',
-  'Segmentado': '#2563EB',
-  'Aguarda Pesquisa/ULF': '#7c3aed',
-  'Submetido': '#16a34a',
-  'Falhou': '#dc2626',
+  'Em Captura': '#315E8A',
+  'Segmentado': '#315E8A',
+  'Aguarda Pesquisa/ULF': '#315E8A',
+  'Submetido': '#315E8A',
+  'Falhou': '#315E8A',
 };
 
 export default function Dashboard({ onAbrirFicha }) {
